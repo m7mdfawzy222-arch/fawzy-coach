@@ -316,7 +316,7 @@ function clientPage(){
   '<div class="card"><h3>البرنامج</h3><select id="prs"><option value="">بدون</option>'+coach.programs.map(p=>'<option value="'+p.id+'"'+(c.programId===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+
   '<div class="mut" style="margin-top:6px">'+(pr?pr.days.length+' أيام':'')+'</div></div>'+
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
-  '<div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div></div>'+
+  '<div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div></div>'+
   '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>لينك العميل</h3><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
   '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
@@ -324,7 +324,7 @@ function clientPage(){
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights=c.weights.filter(x=>x.d!==today());c.weights.push({d:today(),w:v});save();render()};
-  document.getElementById('ts').onclick=()=>{c.kcal=num(document.getElementById('tk').value);c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف');render()};
+  document.getElementById('ts').onclick=()=>{c.kcal=num(document.getElementById('tk').value);c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
   document.getElementById('prs').onchange=e=>{c.programId=e.target.value||null;save();render()};
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
