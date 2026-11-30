@@ -55,6 +55,7 @@ nav button.on{color:var(--ac)}
 .alert.ok{background:#1b2a00;border-color:#3d5a00;color:#d8f5a0}
 .ex{direction:ltr;text-align:left;font-weight:700}
 .chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mac{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--mut,#9aa3a9);margin-top:2px}.mac span{white-space:nowrap}.mac b{color:var(--tx,#e8ecef)}
 .chk input{width:22px;height:22px;accent-color:var(--ac)}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
@@ -165,9 +166,27 @@ function save(){ if(coach) store.set('fc_coach',coach); if(me) store.set('fc_cli
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 
 /* ---------- link handling ---------- */
+function mergeImport(d){
+  if(!coach) coach={clients:[],programs:[]};
+  let n=0;
+  d.programs.forEach(p=>{if(!coach.programs.some(x=>x.id===p.id))coach.programs.push(p)});
+  d.clients.forEach(c=>{if(!coach.clients.some(x=>x.id===c.id)){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[]},c));n++}});
+  save(); return n;
+}
+async function importFromHash(h){
+  const bin=Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const ds=new DecompressionStream('deflate-raw'); const w=ds.writable.getWriter(); w.write(bin); w.close();
+  const txt=await new Response(ds.readable).text(); const d=JSON.parse(txt);
+  if(!d.clients||!d.programs) throw 0;
+  const add=d.clients.filter(c=>!(coach&&coach.clients.some(x=>x.id===c.id))).length;
+  if(!add){toast('العملاء دول موجودين عندك بالفعل');return}
+  if(!confirm('هتضيف '+add+' عملاء وبرامجهم؟ العملاء اللي عندك مش هيتمسحوا.')) return;
+  const n=mergeImport(d); view={tab:'clients'}; render(); toast('اتضاف '+n+' عميل');
+}
 function handleHash(){
   const h=location.hash.slice(1); if(!h) return;
   history.replaceState(null,'',location.pathname);
+  if(h.startsWith('i=')){ if(me&&!coach){toast('اللينك ده للمدرب');return} importFromHash(h.slice(2)).catch(()=>toast('لينك الاستيراد مش سليم')); return; }
   try{
     if(h.startsWith('c=')){
       const p=b64d(h.slice(2));
@@ -219,8 +238,8 @@ function chart(points,unit){
 }
 function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
 function bars(t,kcal,prot){
-  const b=(lab,v,g)=>{const pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+'</b><span class="mut">&nbsp;/ '+(g||'—')+'</span></div><div class="bar"><i class="'+(g&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
-  return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot)+'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
+  const b=(lab,v,g)=>{const pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+'</b><span class="mut">&nbsp;'+(g?'/ '+g:'· الهدف لسه متحددش')+'</span></div><div class="bar"><i class="'+(g&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
+  return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot)+((!kcal&&!prot)?'<div class="mut">مفيش أهداف سعرات أو بروتين متحددة لسه. هتتحدد من المدرب.</div>':'')+'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
 }
 function waLink(text){return 'https://wa.me/?text='+encodeURIComponent(text)}
 function weightsOf(o){return o.weights.slice().sort((a,b)=>a.d<b.d?-1:1)}
@@ -297,6 +316,7 @@ function clientPage(){
   '<div class="card"><h3>البرنامج</h3><select id="prs"><option value="">بدون</option>'+coach.programs.map(p=>'<option value="'+p.id+'"'+(c.programId===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+
   '<div class="mut" style="margin-top:6px">'+(pr?pr.days.length+' أيام':'')+'</div></div>'+
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
+  '<div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div></div>'+
   '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>لينك العميل</h3><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
   '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
@@ -304,6 +324,7 @@ function clientPage(){
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights=c.weights.filter(x=>x.d!==today());c.weights.push({d:today(),w:v});save();render()};
+  document.getElementById('ts').onclick=()=>{c.kcal=num(document.getElementById('tk').value);c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف');render()};
   document.getElementById('prs').onchange=e=>{c.programId=e.target.value||null;save();render()};
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
@@ -347,7 +368,7 @@ function morePage(){
   '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف العملاء اللي اتبعتلك (حتى لو واتساب غيّر اسمه أو امتداده). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi"></div>'+'<button class="btn bad full" id="rs">مسح كل البيانات</button>';
   document.getElementById('ex').onclick=()=>{const t=document.createElement('textarea');t.value=b64e(coach);document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ، الصقه في ملاحظة أو واتساب لنفسك')}catch(e){}t.remove()};
   document.getElementById('ib').onclick=()=>{try{const d=b64d(document.getElementById('im').value.trim());if(!d.clients)throw 0;if(confirm('هتستبدل البيانات الحالية؟')){coach=d;save();toast('تمت الاستعادة');go({tab:'home'})}}catch(e){toast('النسخة مش سليمة')}};
-  document.getElementById('fi').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.clients||!d.programs)throw 0;let n=0;d.programs.forEach(p=>{if(!coach.programs.some(x=>x.id===p.id))coach.programs.push(p)});d.clients.forEach(c=>{if(!coach.clients.some(x=>x.id===c.id)){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[]},c));n++}});save();toast('اتضاف '+n+' عميل');go({tab:'clients'})}catch(e){toast('الملف مش سليم')}};r.readAsText(f)};
+  document.getElementById('fi').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.clients||!d.programs)throw 0;const n=mergeImport(d);toast('اتضاف '+n+' عميل');go({tab:'clients'})}catch(e){toast('الملف مش سليم')}};r.readAsText(f)};
   document.getElementById('rs').onclick=()=>{if(confirm('تمسح كل البيانات؟')){store.del('fc_coach');coach=null;render()}};
 }
 
@@ -371,7 +392,7 @@ function foodPicker(){
 }
 function bindFoodPicker(){
   const draw=()=>{const q=foodQ.trim().toLowerCase();const r=(q?FOODS.filter(f=>f[0].includes(q)||f[1].toLowerCase().includes(q)):FOODS).slice(0,q?20:8);
-    document.getElementById('fr').innerHTML=r.map(f=>{const k=FOODS.indexOf(f);return '<div class="chk"><div class="sp"><b>'+esc(f[0])+'</b> <span class="mut">'+esc(f[2])+'</span><div class="mut">'+f[3]+' ك · بروتين '+f[4]+' · كارب '+f[5]+' · دهون '+f[6]+'</div></div><select data-q="'+k+'" style="width:70px"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select><button class="btn sm" data-add="'+k+'">+</button></div>'}).join('')||'<div class="empty">مفيش نتيجة، ضيف يدوي تحت</div>';
+    document.getElementById('fr').innerHTML=r.map(f=>{const k=FOODS.indexOf(f);return '<div class="chk"><div class="sp"><div><b>'+esc(f[0])+'</b></div><div class="mut">'+esc(f[2])+'</div><div class="mac"><span><b>'+f[3]+'</b> ك</span><span>بروتين <b>'+f[4]+'</b></span><span>كارب <b>'+f[5]+'</b></span><span>دهون <b>'+f[6]+'</b></span></div></div><select data-q="'+k+'" style="width:58px;flex:none;padding:8px 4px"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select><button class="btn sm" data-add="'+k+'">+</button></div>'}).join('')||'<div class="empty">مفيش نتيجة، ضيف يدوي تحت</div>';
     document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const f=FOODS[+b.dataset.add],q=+document.querySelector('[data-q="'+b.dataset.add+'"]').value;
       me.foods.push({id:uid(),d:today(),name:f[0]+(q!==1?' ×'+q:''),kcal:Math.round(f[3]*q),p:+(f[4]*q).toFixed(1),c:+(f[5]*q).toFixed(1),f:+(f[6]*q).toFixed(1)});save();toast('اتضافت');const y=window.scrollY;render();window.scrollTo(0,y)});};
   document.getElementById('fs').oninput=e=>{foodQ=e.target.value;draw()};draw();
