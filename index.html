@@ -292,7 +292,7 @@ function clientPage(){
   document.getElementById('ttl').textContent=c.name;
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+
   '<div class="alert '+(dl.need?'':'ok')+'"><b>'+(dl.need?'اقتراح Deload':'التقدم')+':</b> '+esc(dl.why)+(dl.need?'<br><span class="mut" style="color:inherit">'+esc(DELOAD_TIP)+'</span>':'')+'</div>'+
-  '<div class="card"><h3>الوزن</h3>'+chart(w,'kg')+(w.length?'<div class="mut">آخر وزن: '+w[w.length-1].w+' كجم'+(w.length>1?' · التغيير: '+(w[w.length-1].w-w[0].w).toFixed(1)+' كجم':'')+'</div>':'')+
+  (c.info||c.note?'<div class="card"><h3>بيانات العميل</h3>'+(c.info?'<div class="mut">'+esc(c.info)+'</div>':'')+(c.note?'<div class="mut" style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>':'')+'<div class="card"><h3>الوزن</h3>'+chart(w,'kg')+(w.length?'<div class="mut">آخر وزن: '+w[w.length-1].w+' كجم'+(w.length>1?' · التغيير: '+(w[w.length-1].w-w[0].w).toFixed(1)+' كجم':'')+'</div>':'')+
   '<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" style="flex:1"><button class="btn sm" id="wa">+</button></div></div>'+
   '<div class="card"><h3>البرنامج</h3><select id="prs"><option value="">بدون</option>'+coach.programs.map(p=>'<option value="'+p.id+'"'+(c.programId===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>'+
   '<div class="mut" style="margin-top:6px">'+(pr?pr.days.length+' أيام':'')+'</div></div>'+
@@ -344,9 +344,10 @@ function editPage(){
 function morePage(){
   app.innerHTML='<div class="card"><h3>نسخة احتياطية</h3><p class="mut">البيانات محفوظة على الموبايل ده بس. خد نسخة بشكل دوري.</p><button class="btn full" id="ex">نسخ بياناتي</button><div style="height:8px"></div><textarea id="im" rows="3" placeholder="الصق النسخة هنا للاستعادة"></textarea><div style="height:8px"></div><button class="btn sec full" id="ib">استعادة</button></div>'+
   '<div class="card"><h3>إزاي بيشتغل</h3><p class="mut">1) ضيف عميل وعيّنله برنامج. 2) ابعتله اللينك على واتساب. 3) هو بيسجل تمارينه وأكله. 4) هو بيبعتلك لينك تسجيلاته، تفتحه فتتحدث صفحته عندك.<br>التحديث بيتم بالواتساب، مش تلقائي لحد ما نضيف سيرفر.</p></div>'+
-  '<button class="btn bad full" id="rs">مسح كل البيانات</button>';
+  '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف JSON (زي ملف العملاء اللي اتبعتلك). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi" accept=".json,application/json"></div>'+'<button class="btn bad full" id="rs">مسح كل البيانات</button>';
   document.getElementById('ex').onclick=()=>{const t=document.createElement('textarea');t.value=b64e(coach);document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ، الصقه في ملاحظة أو واتساب لنفسك')}catch(e){}t.remove()};
   document.getElementById('ib').onclick=()=>{try{const d=b64d(document.getElementById('im').value.trim());if(!d.clients)throw 0;if(confirm('هتستبدل البيانات الحالية؟')){coach=d;save();toast('تمت الاستعادة');go({tab:'home'})}}catch(e){toast('النسخة مش سليمة')}};
+  document.getElementById('fi').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.clients||!d.programs)throw 0;let n=0;d.programs.forEach(p=>{if(!coach.programs.some(x=>x.id===p.id))coach.programs.push(p)});d.clients.forEach(c=>{if(!coach.clients.some(x=>x.id===c.id)){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[]},c));n++}});save();toast('اتضاف '+n+' عميل');go({tab:'clients'})}catch(e){toast('الملف مش سليم')}};r.readAsText(f)};
   document.getElementById('rs').onclick=()=>{if(confirm('تمسح كل البيانات؟')){store.del('fc_coach');coach=null;render()}};
 }
 
@@ -395,8 +396,8 @@ function clientToday(){
   }
   const d=me.prog.days[view.day];
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);
-    return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+exImg(e.n)+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
-    '<div class="setrow"><span></span><span>وزن (كجم)</span><span>تكرارات</span><span></span></div>'+
+    return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+exImg(e.n)+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(e.rest):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
+    (e.note?'<div class="mut" style="direction:ltr;text-align:left">'+esc(e.note)+'</div>':'')+'<div class="setrow"><span></span><span>وزن (كجم)</span><span>تكرارات</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow"><span>'+(i+1)+'</span><input inputmode="decimal" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder="'+(l?l.w:'')+'"><input inputmode="numeric" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder="'+(parseInt(e.reps)||'')+'"><span></span></div>').join('')+'</div>'}).join('')+
     '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
   document.getElementById('back').onclick=()=>go({tab:'today'});
