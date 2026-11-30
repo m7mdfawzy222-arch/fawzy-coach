@@ -13,7 +13,11 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px}
 body{padding-bottom:84px;max-width:640px;margin:0 auto;min-height:100vh}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-header h1{font-size:19px;margin:0;flex:1}
+header h1{font-size:19px;margin:0}
+.ximg{width:100%;border-radius:12px;margin:8px 0;background:var(--card2);display:block}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
+.chip{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:0;font-family:inherit;cursor:pointer}.chip.on{background:var(--ac);color:var(--acd);font-weight:800}
+.brand{text-align:center;padding:18px 10px;color:var(--mut)}.brand b{color:var(--ac);display:block;font-size:15px}
 .logo{width:34px;height:34px;border-radius:10px;background:var(--ac);color:var(--acd);display:grid;place-items:center;font-weight:900;font-size:18px;font-family:Arial}
 main{padding:14px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -60,11 +64,82 @@ svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 </style>
 </head>
 <body>
-<header><div class="logo">F</div><h1 id="ttl">Fawzy Coach</h1><span id="hr"></span></header>
+<header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><rect width="48" height="48" rx="12" fill="#b6f23a"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#0e1a00" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#0e1a00">FAWZY</text></svg><div class="sp"><h1 id="ttl">Fawzy Coach</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
 "use strict";
+/* Exercise library: [name, muscle group]. Images live in img/<slug>.jpg when available. */
+const EXTRA=[
+["Barbell Bench Press","Chest"],["Incline Barbell Bench Press","Chest"],["Dumbbell Bench Press","Chest"],["Incline Dumbbell Press","Chest"],["Decline Bench Press","Chest"],["Machine Chest Press","Chest"],["Incline Machine Press","Chest"],["Pec Deck Fly","Chest"],["Cable Crossover","Chest"],["Low to High Cable Fly","Chest"],["Dumbbell Fly","Chest"],["Push Up","Chest"],["Dips","Chest"],
+["Lat Pulldown","Back"],["Wide Grip Lat Pulldown","Back"],["Close Grip Lat Pulldown","Back"],["Pull Up","Back"],["Chin Up","Back"],["Seated Cable Row","Back"],["Barbell Row","Back"],["One Arm Dumbbell Row","Back"],["T-Bar Row","Back"],["Chest-Supported Row","Back"],["Straight Arm Pulldown","Back"],["Deadlift","Back"],["Romanian Deadlift","Hamstrings"],["Back Extension","Back"],["Shrug Machine","Traps"],["Dumbbell Shrug","Traps"],
+["Barbell Shoulder Press","Shoulders"],["Dumbbell Shoulder Press","Shoulders"],["Machine Shoulder Press","Shoulders"],["Dumbbell Lateral Raise","Shoulders"],["Cable Lateral Raise","Shoulders"],["Front Raise","Shoulders"],["Rear Delt Fly","Shoulders"],["Reverse Pec Deck","Shoulders"],["Face Pull","Shoulders"],["Upright Row","Shoulders"],
+["Barbell Curl","Biceps"],["EZ Bar Curl","Biceps"],["Dumbbell Curl","Biceps"],["Incline Dumbbell Curl","Biceps"],["Hammer Curl","Biceps"],["Preacher Curl","Biceps"],["Cable Curl","Biceps"],["Concentration Curl","Biceps"],
+["Triceps Pushdown","Triceps"],["Rope Pushdown","Triceps"],["Overhead Triceps Extension","Triceps"],["Cable Overhead Triceps Extension","Triceps"],["Skull Crusher","Triceps"],["Close Grip Bench Press","Triceps"],["Triceps Dips","Triceps"],["Triceps Kickback","Triceps"],["Wrist Curl","Forearms"],
+["Barbell Squat","Quads"],["Front Squat","Quads"],["Hack Squat","Quads"],["Leg Press","Quads"],["Leg Extension","Quads"],["Bulgarian Split Squat","Quads"],["Walking Lunge","Quads"],["Goblet Squat","Quads"],["Leg Curl","Hamstrings"],["Seated Leg Curl","Hamstrings"],["Stiff Leg Deadlift","Hamstrings"],["Hip Thrust","Glutes"],["Glute Bridge","Glutes"],["Cable Kickback","Glutes"],["Hip Abduction Machine","Glutes"],["Hip Adduction Machine","Adductors"],["Standing Calf Raise","Calves"],["Seated Calf Raise","Calves"],
+["Cable Rope Crunch","Abs"],["Crunch","Abs"],["Hanging Leg Raise","Abs"],["Plank","Abs"],["Russian Twist","Abs"],["Ab Wheel Rollout","Abs"],
+["Walking (flat)","Cardio"],["Treadmill Run","Cardio"],["Stationary Bike","Cardio"],["Elliptical","Cardio"],["Jump Rope","Cardio"]
+];
+/* Food list: [arabic name, english, serving, kcal, protein g, carbs g, fat g]. Typical average values, approximate. */
+const FOODS=[
+["بيض مسلوق","Boiled egg","1 بيضة",78,6,1,5],
+["عيش بلدي","Baladi bread","رغيف",250,8,50,2],
+["توست","Toast","شريحة",75,3,14,1],
+["أرز مطبوخ","Cooked rice","كوب 150 جم",195,4,42,0.5],
+["مكرونة مطبوخة","Cooked pasta","كوب 150 جم",235,8,46,1.5],
+["بطاطس مسلوقة","Boiled potato","100 جم",87,2,20,0.1],
+["بطاطا مشوية","Baked sweet potato","100 جم",90,2,21,0.2],
+["شوفان","Oats","40 جم جاف",150,5,27,3],
+["صدور فراخ مشوية","Grilled chicken breast","100 جم",165,31,0,3.6],
+["فخذ فراخ مشوي","Grilled chicken thigh","100 جم",215,26,0,12],
+["لحمة مشوية","Grilled beef","100 جم",250,26,0,16],
+["كفتة مشوية","Kofta","100 جم",250,17,5,18],
+["تونة بالماء","Tuna in water","علبة صغيرة",110,25,0,1],
+["سمك بلطي مشوي","Grilled tilapia","100 جم",128,26,0,3],
+["جبنة قريش","Cottage cheese","100 جم",98,11,3.4,4.3],
+["جبنة رومي","Romi cheese","30 جم",110,7,0.5,9],
+["جبنة بيضاء","White cheese","30 جم",80,4,1,6],
+["لبن كامل","Whole milk","كوب 240 مل",150,8,12,8],
+["زبادي","Plain yogurt","170 جم",100,6,8,4],
+["زبادي يوناني","Greek yogurt","170 جم",100,17,6,0.7],
+["فول مدمس","Ful medames","طبق 150 جم",165,11,26,2],
+["فلافل","Falafel","قرص",57,2.3,5.4,3.3],
+["عدس مطبوخ","Cooked lentils","كوب 200 جم",230,18,40,0.8],
+["حمص مسلوق","Boiled chickpeas","100 جم",164,9,27,2.6],
+["كشري","Koshari","طبق متوسط",480,14,85,9],
+["ملوخية","Molokhia","طبق 150 جم",80,5,8,3],
+["سلطة خضار","Veggie salad","طبق 150 جم",30,1.3,6,0.3],
+["موز","Banana","حبة متوسطة",105,1.3,27,0.4],
+["تفاح","Apple","حبة",95,0.5,25,0.3],
+["برتقال","Orange","حبة",62,1.2,15,0.2],
+["تمر","Dates","3 حبات",80,0.7,21,0.1],
+["بطيخ","Watermelon","200 جم",60,1.2,15,0.3],
+["عنب","Grapes","100 جم",69,0.7,18,0.2],
+["زيت زيتون","Olive oil","ملعقة كبيرة",120,0,0,14],
+["زبدة فول سوداني","Peanut butter","ملعقة كبيرة",95,4,3,8],
+["لوز","Almonds","30 جم",175,6,6,15],
+["عين جمل","Walnuts","30 جم",196,4.5,4,19.5],
+["عسل","Honey","ملعقة كبيرة",64,0,17,0],
+["سكر","Sugar","ملعقة صغيرة",16,0,4,0],
+["واي بروتين","Whey protein","سكوب 30 جم",120,24,3,1.5],
+["شاورما فراخ","Chicken shawarma sandwich","ساندوتش",450,28,40,18],
+["بيتزا","Pizza","شريحة",285,12,36,10],
+["بطاطس مقلية","French fries","100 جم",312,3.4,41,15]
+];
+
+/* Exercises with pictures: [name, group, image slug] */
+const EXIMG=[["Abduction", "Legs", "abduction"], ["Adduction", "Legs", "adduction"], ["Arm Circles", "Warm-up", "arm-circles"], ["Back Extension (Erector Spinae)", "Back", "back-extension"], ["Band Pull-Aparts", "Warm-up", "band-pull-apart"], ["Biceps Curl", "Arms", "biceps-curl"], ["Bodyweight Squats", "Warm-up", "bodyweight-squat"], ["Cable Rope Crunch", "Abs", "cable-rope-crunch"], ["Calf Stretch", "Stretch", "calf-stretch"], ["Cat-Cow", "Warm-up", "cat-cow"], ["Chest-Supported Row (Machine)", "Back", "chest-supported-row-machine"], ["Chest-Supported T-Bar Row", "Back", "chest-supported-t-bar-row"], ["Close Grip Row", "Back", "close-grip-row"], ["Cross-Body Shoulder Stretch", "Stretch", "cross-body-shoulder-stretch"], ["Doorway Chest Stretch", "Stretch", "doorway-chest-stretch"], ["Hammer Curl", "Arms", "hammer-curl"], ["Hamstring Stretch", "Stretch", "hamstring-stretch"], ["Hip Extension", "Legs", "hip-extension"], ["Incline Chest Press", "Chest", "incline-chest-press"], ["Incline Dumbbell Curl", "Arms", "incline-dumbbell-curl"], ["Lat Stretch", "Stretch", "lat-stretch"], ["Lateral Raises", "Shoulders", "lateral-raise"], ["Leg Extension", "Legs", "leg-extension"], ["Leg Press", "Legs", "leg-press"], ["Leg Swings", "Warm-up", "leg-swing"], ["Low-to-High Cable Fly", "Chest", "low-to-high-cable-fly"], ["Overhead Triceps Extension (Cable)", "Arms", "overhead-triceps-extension-cable"], ["Overhead Triceps Stretch", "Stretch", "overhead-triceps-stretch"], ["Pec Fly", "Chest", "pec-fly"], ["Plank", "Abs", "plank"], ["Quad Stretch", "Stretch", "quad-stretch"], ["Rear Delt Cable", "Shoulders", "rear-delt-cable"], ["Romanian Deadlift", "Legs", "romanian-deadlift"], ["Scap Push-Ups", "Warm-up", "scap-push-up"], ["Seated Calves", "Legs", "seated-calf-raise"], ["Front Shoulder Press Machine", "Shoulders", "shoulder-press-machine"], ["Standing Calves", "Legs", "standing-calf-raise"], ["Thoracic Rotations", "Warm-up", "thoracic-rotation"], ["Treadmill Flat Brisk Walk", "Cardio", "treadmill-flat-walk"], ["Triceps Pushdown", "Arms", "triceps-pushdown"], ["Walking Lunges", "Warm-up", "walking-lunge"], ["Wall Biceps Stretch", "Stretch", "wall-biceps-stretch"], ["Wide Lat Pulldown", "Back", "wide-lat-pulldown"], ["Leg Curl", "Legs", "leg-curl"], ["Incline Dumbbell Press", "Chest", "incline-dumbbell-press"]];
+
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const LIB=EXIMG.map(e=>({n:e[0],g:e[1],i:e[2]})).concat(EXTRA.filter(e=>!EXIMG.some(x=>x[0].toLowerCase()===e[0].toLowerCase())).map(e=>({n:e[0],g:e[1],i:null})));
+const libFind=n=>{n=(n||"").trim().toLowerCase();return LIB.find(e=>e.n.toLowerCase()===n)||null};
+const exImg=(n,c)=>{const e=libFind(n);return e&&e.i?'<img class="'+(c||'ximg')+'" data-s="'+e.i+'" alt="'+esc(n)+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="min-height:120px">':''};
+let imgLoad=null;
+function hydrate(){const els=[...document.querySelectorAll('img[data-s]')];if(!els.length)return;
+  const go=()=>els.forEach(i=>{const d=window.IMGS&&window.IMGS[i.dataset.s];if(d){i.src=d;i.style.minHeight=''}});
+  if(window.IMGS){go();return}
+  if(!imgLoad){imgLoad=new Promise(r=>{const sc=document.createElement('script');sc.src='1-images.js';sc.onload=r;sc.onerror=()=>{imgLoad=null};document.head.appendChild(sc)})}
+  imgLoad&&imgLoad.then(go)}
 /* ---------- storage (falls back to memory if the browser blocks it) ---------- */
 const mem = {};
 const store = {
@@ -142,10 +217,10 @@ function chart(points,unit){
    '<text x="4" y="'+(Y(mx)+4)+'">'+mx.toFixed(1)+'</text><text x="4" y="'+(Y(mn)+4)+'">'+mn.toFixed(1)+'</text>'+
    '<text x="'+p+'" y="'+(H-6)+'">'+points[0].d.slice(5)+'</text><text x="'+(W-p-24)+'" y="'+(H-6)+'">'+points[points.length-1].d.slice(5)+'</text></svg>';
 }
-function foodTotals(foods,d){const t={kcal:0,p:0};foods.filter(f=>f.d===d).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0});return t}
+function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
 function bars(t,kcal,prot){
   const b=(lab,v,g)=>{const pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+'</b><span class="mut">&nbsp;/ '+(g||'—')+'</span></div><div class="bar"><i class="'+(g&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
-  return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot);
+  return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot)+'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
 }
 function waLink(text){return 'https://wa.me/?text='+encodeURIComponent(text)}
 function weightsOf(o){return o.weights.slice().sort((a,b)=>a.d<b.d?-1:1)}
@@ -154,24 +229,24 @@ function weightsOf(o){return o.weights.slice().sort((a,b)=>a.d<b.d?-1:1)}
 function setup(){
   app.innerHTML='<div class="card"><h3>أهلاً يا كابتن 👋</h3><p class="mut">التطبيق ده ليك انت وعملاءك. كل العملاء وبرامجهم في مكان واحد، والعميل بيسجل تمارينه وأكله من موبايله.</p>'+
   '<button class="btn full" id="b1">ابدأ كمدرب</button><div style="height:8px"></div><button class="btn sec full" id="b2">جرب ببيانات تجريبية</button></div>'+
-  '<p class="mut" style="text-align:center">لو أنت عميل: افتح اللينك اللي المدرب بعتهولك.</p>';
+  '<div class="brand"><b>Train smart. Track everything.</b>اتمرن صح. سجّل كل حاجة.</div><p class="mut" style="text-align:center">لو أنت عميل: افتح اللينك اللي المدرب بعتهولك.</p>';
   document.getElementById('b1').onclick=()=>{coach={clients:[],programs:[]};save();go({tab:'home'})};
   document.getElementById('b2').onclick=()=>{coach=demo();save();go({tab:'home'})};
 }
 function demo(){
   const P1={id:uid(),name:'Push Pull Legs',days:[
-    {name:'Push',ex:[{n:'Bench Press',sets:4,reps:'8'},{n:'Shoulder Press',sets:3,reps:'10'},{n:'Triceps Pushdown',sets:3,reps:'12'}]},
-    {name:'Pull',ex:[{n:'Lat Pulldown',sets:4,reps:'10'},{n:'Seated Row',sets:3,reps:'10'},{n:'Biceps Curl',sets:3,reps:'12'}]},
-    {name:'Legs',ex:[{n:'Squat',sets:4,reps:'8'},{n:'Leg Press',sets:3,reps:'12'},{n:'Leg Curl',sets:3,reps:'12'}]}]};
+    {name:'Push',ex:[{n:'Incline Chest Press',sets:4,reps:'8'},{n:'Front Shoulder Press Machine',sets:3,reps:'10'},{n:'Triceps Pushdown',sets:3,reps:'12'}]},
+    {name:'Pull',ex:[{n:'Wide Lat Pulldown',sets:4,reps:'10'},{n:'Close Grip Row',sets:3,reps:'10'},{n:'Hammer Curl',sets:3,reps:'12'}]},
+    {name:'Legs',ex:[{n:'Romanian Deadlift',sets:4,reps:'8'},{n:'Leg Press',sets:3,reps:'12'},{n:'Leg Curl',sets:3,reps:'12'}]}]};
   const mk=(name,w0,kcal,prot)=>{const c={id:uid(),name,goal:'تنشيف',kcal,protein:prot,programId:P1.id,weights:[],sessions:[],foods:[],created:today()};
     for(let i=0;i<6;i++){const d=new Date(Date.now()-(35-i*7)*864e5);const ds=d.toISOString().slice(0,10);c.weights.push({d:ds,w:+(w0-i*.7).toFixed(1)});
-      const bw=60+i*(name==='عميل تجريبي 2'?0:2.5);c.sessions.push({d:ds,day:'Push',sets:[{ex:'Bench Press',i:1,w:bw,r:8},{ex:'Bench Press',i:2,w:bw,r:8}]})}
+      const bw=60+i*(name==='عميل تجريبي 2'?0:2.5);c.sessions.push({d:ds,day:'Push',sets:[{ex:'Incline Chest Press',i:1,w:bw,r:8},{ex:'Incline Chest Press',i:2,w:bw,r:8}]})}
     return c};
   return {programs:[P1],clients:[mk('عميل تجريبي 1',90,2200,160),mk('عميل تجريبي 2',82,2000,150)]};
 }
 function go(v){view=v;render()}
 function coachNav(){
-  const t=[['home','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>','الرئيسية'],['clients','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>','العملاء'],['programs','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v2h3v16H4V5h3zM8 10h8M8 14h8M8 18h5"/></svg>','البرامج'],['more','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>','المزيد']];
+  const t=[['home','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>','الرئيسية'],['clients','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>','العملاء'],['programs','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v2h3v16H4V5h3zM8 10h8M8 14h8M8 18h5"/></svg>','البرامج'],['lib','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v16H4zM11 4h5v16h-5zM18 5l3 .8-3.6 14.4-2.9-.8"/></svg>','المكتبة'],['more','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>','المزيد']];
   nav.innerHTML=t.map(x=>'<button class="'+(view.tab===x[0]||(view.tab==='client'&&x[0]==='clients')?'on':'')+'" data-t="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go({tab:b.dataset.t}));
 }
@@ -224,7 +299,7 @@ function clientPage(){
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
   '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>لينك العميل</h3><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
-  '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
+  '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
   '<div style="height:8px"></div><button class="btn sec full" id="cp">انسخ اللينك</button></div>'+
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
@@ -251,9 +326,9 @@ let draft=null;
 function editPage(){
   if(!draft||draft.src!==view.id){const p=view.id?coach.programs.find(x=>x.id===view.id):null;draft={src:view.id,p:p?JSON.parse(JSON.stringify(p)):{id:uid(),name:'',days:[{name:'Day 1',ex:[{n:'',sets:3,reps:'10'}]}]}}}
   const p=draft.p;
-  app.innerHTML='<div class="card"><label>اسم البرنامج</label><input id="pn" value="'+esc(p.name)+'"></div>'+
+  app.innerHTML='<datalist id="exl">'+LIB.map(e=>'<option value="'+esc(e.n)+'">').join('')+'</datalist><div class="card"><label>اسم البرنامج</label><input id="pn" value="'+esc(p.name)+'"></div>'+
   p.days.map((d,di)=>'<div class="card"><div class="row"><input class="dn" data-d="'+di+'" value="'+esc(d.name)+'" style="font-weight:800"><button class="btn sm bad" data-dd="'+di+'">حذف</button></div>'+
-   d.ex.map((e,ei)=>'<div class="row" style="margin-top:8px"><input class="en" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.n)+'" placeholder="Exercise" style="flex:3;direction:ltr"><input class="es" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.sets)+'" inputmode="numeric" style="flex:1" placeholder="Sets"><input class="er" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.reps)+'" style="flex:1" placeholder="Reps"><button class="btn sm bad" data-de="'+di+'.'+ei+'">×</button></div>').join('')+
+   d.ex.map((e,ei)=>'<div class="row" style="margin-top:8px;flex-wrap:wrap"><input list="exl" class="en" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.n)+'" placeholder="Exercise" style="flex:1 1 100%;direction:ltr"><input class="es" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.sets)+'" inputmode="numeric" style="flex:1" placeholder="Sets"><input class="er" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.reps)+'" style="flex:1" placeholder="Reps"><button class="btn sm bad" data-de="'+di+'.'+ei+'">×</button></div>').join('')+
    '<div style="height:8px"></div><button class="btn sm sec" data-ae="'+di+'">+ تمرين</button></div>').join('')+
   '<button class="btn sec full" id="ad">+ يوم</button><div style="height:8px"></div><button class="btn full" id="sv">حفظ البرنامج</button><div style="height:8px"></div><button class="btn sec full" id="x">إلغاء</button>';
   const sync=()=>{p.name=document.getElementById('pn').value;app.querySelectorAll('.dn').forEach(i=>p.days[i.dataset.d].name=i.value);
@@ -275,9 +350,36 @@ function morePage(){
   document.getElementById('rs').onclick=()=>{if(confirm('تمسح كل البيانات؟')){store.del('fc_coach');coach=null;render()}};
 }
 
+/* ---------- LIBRARY ---------- */
+let libQ='',libG='all';
+function libPage(){
+  document.getElementById('ttl').textContent='مكتبة التمارين';
+  const groups=['all'].concat([...new Set(LIB.map(e=>e.g))]);
+  app.innerHTML='<input id="lq" placeholder="ابحث عن تمرين (English)" style="direction:ltr;text-align:left" value="'+esc(libQ)+'"><div style="height:10px"></div><div>'+groups.map(g=>'<button class="chip '+(libG===g?'on':'')+'" data-g="'+g+'">'+(g==='all'?'الكل':g)+'</button>').join('')+'</div><div class="mut" id="lc"></div><div id="ll"></div>';
+  const draw=()=>{const q=libQ.toLowerCase();const r=LIB.filter(e=>(libG==='all'||e.g===libG)&&e.n.toLowerCase().includes(q));
+    setTimeout(hydrate,0);document.getElementById('lc').textContent=r.length+' تمرين، '+r.filter(e=>e.i).length+' بصورة';
+    document.getElementById('ll').innerHTML=r.map(e=>'<div class="card client" data-x="'+esc(e.n)+'">'+(e.i?'<img class="thumb" data-s="'+e.i+'" alt="">':'<div class="thumb"></div>')+'<div class="sp"><b class="tag">'+esc(e.n)+'</b><div class="mut">'+esc(e.g)+'</div></div></div>').join('')||'<div class="empty">مفيش نتيجة</div>';
+    document.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>{const e=libFind(c.dataset.x);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:16px';d.innerHTML='<div class="card" style="max-width:560px;width:100%;margin:0"><div class="ex">'+esc(e.n)+'</div><div class="mut">'+esc(e.g)+'</div>'+(e.i?exImg(e.n):'<div class="empty">مفيش صورة للتمرين ده لسه</div>')+'<button class="btn full" id="cl">إغلاق</button></div>';document.body.appendChild(d);hydrate();d.onclick=ev=>{if(ev.target===d||ev.target.id==='cl')d.remove()}});};
+  document.getElementById('lq').oninput=e=>{libQ=e.target.value;draw()};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{libG=b.dataset.g;libPage()});
+  draw();
+}
+let foodQ='';
+function foodPicker(){
+  return '<div class="card"><h3>ابحث في الأكل</h3><input id="fs" placeholder="مثلاً: فراخ، رز، بيض" value="'+esc(foodQ)+'"><div id="fr"></div><p class="mut">القيم تقريبية لمتوسط الحصة. عدّل الكمية حسب وجبتك.</p></div>';
+}
+function bindFoodPicker(){
+  const draw=()=>{const q=foodQ.trim().toLowerCase();const r=(q?FOODS.filter(f=>f[0].includes(q)||f[1].toLowerCase().includes(q)):FOODS).slice(0,q?20:8);
+    document.getElementById('fr').innerHTML=r.map(f=>{const k=FOODS.indexOf(f);return '<div class="chk"><div class="sp"><b>'+esc(f[0])+'</b> <span class="mut">'+esc(f[2])+'</span><div class="mut">'+f[3]+' ك · بروتين '+f[4]+' · كارب '+f[5]+' · دهون '+f[6]+'</div></div><select data-q="'+k+'" style="width:70px"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select><button class="btn sm" data-add="'+k+'">+</button></div>'}).join('')||'<div class="empty">مفيش نتيجة، ضيف يدوي تحت</div>';
+    document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const f=FOODS[+b.dataset.add],q=+document.querySelector('[data-q="'+b.dataset.add+'"]').value;
+      me.foods.push({id:uid(),d:today(),name:f[0]+(q!==1?' ×'+q:''),kcal:Math.round(f[3]*q),p:+(f[4]*q).toFixed(1),c:+(f[5]*q).toFixed(1),f:+(f[6]*q).toFixed(1)});save();toast('اتضافت');const y=window.scrollY;render();window.scrollTo(0,y)});};
+  document.getElementById('fs').oninput=e=>{foodQ=e.target.value;draw()};draw();
+}
+
+
 /* ---------- CLIENT VIEWS ---------- */
 function clientNav(){
-  const t=[['today','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>','تمرين'],['food','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M18 3c-2 2-3 5-3 8h3v10"/></svg>','الأكل'],['prog','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>','تقدمي'],['send','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>','إرسال']];
+  const t=[['today','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>','تمرين'],['food','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M18 3c-2 2-3 5-3 8h3v10"/></svg>','الأكل'],['lib','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v16H4zM11 4h5v16h-5zM18 5l3 .8-3.6 14.4-2.9-.8"/></svg>','المكتبة'],['prog','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>','تقدمي'],['send','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>','إرسال']];
   nav.innerHTML=t.map(x=>'<button class="'+(view.tab===x[0]?'on':'')+'" data-t="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');
   nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go({tab:b.dataset.t}));
 }
@@ -293,10 +395,10 @@ function clientToday(){
   }
   const d=me.prog.days[view.day];
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);
-    return '<div class="card"><div class="ex">'+esc(e.n)+'</div><div class="mut">'+e.sets+' × '+esc(e.reps)+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
+    return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+exImg(e.n)+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
     '<div class="setrow"><span></span><span>وزن (كجم)</span><span>تكرارات</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow"><span>'+(i+1)+'</span><input inputmode="decimal" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder="'+(l?l.w:'')+'"><input inputmode="numeric" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder="'+(parseInt(e.reps)||'')+'"><span></span></div>').join('')+'</div>'}).join('')+
-    '<button class="btn full" id="fin">حفظ الجلسة</button>';
+    '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
   document.getElementById('back').onclick=()=>go({tab:'today'});
   document.getElementById('fin').onclick=()=>{
     const sets=[];d.ex.forEach((e,ei)=>{for(let i=1;i<=e.sets;i++){const w=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="w"]').value),r=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="r"]').value);if(w!=null&&r!=null)sets.push({ex:e.n,i,w,r})}});
@@ -307,8 +409,9 @@ function clientFood(){
   document.getElementById('ttl').textContent='الأكل';
   const t=foodTotals(me.foods,today()), list=me.foods.filter(f=>f.d===today());
   app.innerHTML='<div class="card"><h3>النهارده</h3>'+bars(t,me.kcal,me.protein)+'</div>'+
-  '<div class="card"><h3>إضافة وجبة</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
+  foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>'<div class="chk"><span class="sp">'+esc(f.name)+'</span><span class="mut">'+f.kcal+' ك · '+f.p+' جم</span><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
+  bindFoodPicker();
   document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}me.foods.push({id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods=me.foods.filter(f=>f.id!==b.dataset.rm);save();render()});
 }
@@ -331,14 +434,15 @@ function clientSend(){
 
 /* ---------- render ---------- */
 function render(){
+  setTimeout(hydrate,0);
   window.scrollTo(0,0);
   document.getElementById('hr').innerHTML='';
   if(!coach&&!me){nav.innerHTML='';setup();return}
-  if(me&&!coach){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab]||clientToday)();return}
-  if(me&&coach&&['today','food','prog','send'].includes(view.tab)){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab])();return}
+  if(me&&!coach){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend,lib:libPage}[view.tab]||clientToday)();return}
+  if(me&&coach&&['today','food','prog','send','lib'].includes(view.tab)&&(view.tab!=='lib'||!coach||view.client)){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend,lib:libPage}[view.tab])();return}
   if(!coach){setup();return}
   coachNav();
-  ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,more:morePage}[view.tab]||coachHome)();
+  ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,more:morePage,lib:libPage}[view.tab]||coachHome)();
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 handleHash();
