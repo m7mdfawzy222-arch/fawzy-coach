@@ -416,15 +416,15 @@ function clientToday(){
     app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>go({tab:'today',day:+b.dataset.day}));return;
   }
   const d=me.prog.days[view.day];
-  app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);
+  app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
     return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+exImg(e.n)+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(e.rest):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
-    (e.note?'<div class="mut" style="direction:ltr;text-align:left">'+esc(e.note)+'</div>':'')+'<div class="setrow"><span></span><span>وزن (كجم)</span><span>تكرارات</span><span></span></div>'+
-    Array.from({length:e.sets},(_,i)=>'<div class="setrow"><span>'+(i+1)+'</span><input inputmode="decimal" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder="'+(l?l.w:'')+'"><input inputmode="numeric" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder="'+(parseInt(e.reps)||'')+'"><span></span></div>').join('')+'</div>'}).join('')+
+    (e.note?'<div class="mut" style="direction:ltr;text-align:left">'+esc(e.note)+'</div>':'')+'<div class="setrow"><span></span><span>وزن (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني':'تكرارات')+'</span><span></span></div>'+
+    Array.from({length:e.sets},(_,i)=>'<div class="setrow"><span>'+(i+1)+'</span><input inputmode="decimal" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder="'+(l?l.w:'')+'"><input inputmode="numeric" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder="'+(timed?esc(e.reps):(parseInt(e.reps)||''))+'"><span></span></div>').join('')+'</div>'}).join('')+
     '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
   document.getElementById('back').onclick=()=>go({tab:'today'});
   document.getElementById('fin').onclick=()=>{
-    const sets=[];d.ex.forEach((e,ei)=>{for(let i=1;i<=e.sets;i++){const w=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="w"]').value),r=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="r"]').value);if(w!=null&&r!=null)sets.push({ex:e.n,i,w,r})}});
-    if(!sets.length){toast('سجل مجموعة واحدة على الأقل');return}
+    const sets=[];let partial=false;d.ex.forEach((e,ei)=>{const timed=/sec/i.test(e.reps||'');for(let i=1;i<=e.sets;i++){const w=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="w"]').value),r=num(app.querySelector('[data-e="'+ei+'"][data-i="'+i+'"][data-k="r"]').value);if(timed?(r!=null):(w!=null&&r!=null))sets.push({ex:e.n,i,w:w==null?0:w,r});else if(w!=null||r!=null)partial=true}});
+    if(!sets.length){toast(partial?'كمّل الخانات الناقصة في مجموعة واحدة على الأقل. التمارين الزمنية زي البلانك محتاجة الثواني بس':'سجل مجموعة واحدة على الأقل');return}
     me.sessions.push({d:today(),day:d.name,sets});save();toast('اتحفظت الجلسة 💪');go({tab:'today'})};
 }
 function clientFood(){
