@@ -496,7 +496,7 @@ function clientPage(){
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
   '<div style="height:4px"></div><button class="btn full" id="mp">🍽 ضيف أكل / ابنِ خطة الأكل للعميل</button><div style="height:10px"></div><div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div>'+
   '<div class="row" style="margin-top:6px"><input id="tc" inputmode="numeric" placeholder="كارب (جم) - اختياري" value="'+(c.carb||'')+'" style="flex:1"><input id="tf" inputmode="numeric" placeholder="دهون (جم) - اختياري" value="'+(c.fat||'')+'" style="flex:1"></div><p class="mut">الكارب والدهون اختياريين. لو سيبتهم فاضيين، العميل بيشوف اللي اتصرف بس.</p></div>'+
-  '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
+  insightsHTML(c,'co')+'<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>ابعت الخطة للعميل (الطريقة المضمونة)</h3><p class="mut" id="ivs">لينك ربط لمرة واحدة، صالح 7 أيام. بعد ما العميل يفتحه، تسجيلاته توصلك لوحدها. ممكن تفصل الجهاز في أي وقت.</p><button class="btn full" id="iv">اعمل لينك ربط وابعته</button><div id="ivo"></div><div style="height:8px"></div><button class="btn sec full" id="rv">فصل أجهزة العميل</button></div>'+
   '<details class="card"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">لينك طويل بديل (ممكن يتقطع في واتساب)</summary><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
   '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
@@ -523,7 +523,7 @@ function clientPage(){
     else if(r.err==='nodoc')o2.textContent='مفيش بيانات للعميل ده على السحابة لسه (العميل ماربطش أو ماعملش مزامنة).';
     else if(r.err)o2.textContent='مقدرتش أجيب التسجيلات ('+r.err+')';
     else{o2.textContent='على السحابة: '+r.cw+' وزن · '+r.cs+' جلسة. عندك دلوقتي: '+r.w+' وزن · '+r.s+' جلسة.'+(r.added>0?' (وصل '+r.added+' جديد)':'');if(r.added>0&&manual){c.lastSync=today();render()}else if(r.added>0)render()}};
-  document.getElementById('plb').onclick=()=>doPull(true);doPull(false);
+  bindInsights(c,'co');document.getElementById('plb').onclick=()=>doPull(true);doPull(false);
   (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.innerHTML='<b style="color:var(--wr,#e8a33d)">مش مسجّل دخول جوجل.</b> أي تعديل في الخطة مش هيوصل للعميل المربوط. سجّل دخول من تبويب "أكتر".';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):'')+(c.cloudAt?' · الخطة اترفعت '+new Date(c.cloudAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):' · الخطة لسه ما اترفعتش من الجلسة دي'):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.gone=[...new Set([...(coach.gone||[]),c.id])];coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
 }
@@ -818,6 +818,40 @@ function clientFood(){normTargets();
     else{const k=num(document.getElementById('fe_k').value);if(k==null){toast('اكتب السعرات');return}f2.kcal=k;f2.p=num(document.getElementById('fe_pr').value)||0}
     foodEdit=null;save();render()});
 }
+
+/* ---------- progress insights (shared by client and coach pages) ---------- */
+const nf=n=>Math.round(n).toLocaleString('en-US');
+const sVol=s=>(s.sets||[]).reduce((a,t)=>a+(t.w>0&&t.r>0?t.w*t.r:0),0);
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function insights(sess){
+  sess=(sess||[]).filter(x=>x&&x.d&&Array.isArray(x.sets));
+  const a0=dAgo(28),b0=dAgo(56);
+  const cur=sess.filter(x=>x.d>a0),prev=sess.filter(x=>x.d>b0&&x.d<=a0);
+  const agg=l=>({n:l.length,vol:l.reduce((a,x)=>a+sVol(x),0),sets:l.reduce((a,x)=>a+x.sets.length,0)});
+  const last=sess.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  let cmp=null;
+  if(last.length>=2){const L=last[last.length-1];const P=last.slice(0,-1).reverse().find(x=>x.day===L.day)||last[last.length-2];
+    const best=x=>{const m={};x.sets.forEach(t=>{if(t.w>0&&t.r>0){const e=t.w*(1+t.r/30);m[t.ex]=Math.max(m[t.ex]||0,e)}});return m};
+    const bl=best(L),bp=best(P);const ex=Object.keys(bl).filter(k=>bp[k]);
+    if(ex.length){const ch=ex.map(k=>({k,p:(bl[k]/bp[k]-1)*100}));const avg=ch.reduce((a,x)=>a+x.p,0)/ch.length;
+      cmp={L,P,n:ex.length,avg,up:ch.filter(x=>x.p>0.5).length,down:ch.filter(x=>x.p<-0.5).length,volL:sVol(L),volP:sVol(P)}}}
+  const stalled=[];const m=bestByEx(sess);Object.keys(m).forEach(ex=>{const a=m[ex].slice(-3);if(a.length===3&&a[2]<=a[0])stalled.push(ex)});
+  return {cur:agg(cur),prev:agg(prev),cmp,stalled,exs:Object.keys(m)}}
+const pct=(a,b)=>b>0?Math.round((a/b-1)*100):null;
+const deltaTag=p=>p==null?'<span class="mut">—</span>':'<b style="color:'+(p>=0?'var(--ac)':'#ff7a7a')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</b>';
+function insightsHTML(o,pre){
+  const I=insights(o.sessions);
+  if(!I.cur.n&&!I.prev.n&&!I.cmp)return '<div class="card"><h3>إحصائيات</h3><div class="empty">سجل جلسة تمرين وهتظهر هنا مقارنة آخر 4 أسابيع.</div></div>';
+  const row=(lab,c,p)=>'<div class="chk" style="justify-content:space-between"><span class="mut">'+lab+'</span><span><b>'+nf(c)+'</b> '+deltaTag(pct(c,p))+'</span></div>';
+  let h='<div class="card"><h3>آخر 4 أسابيع مقابل اللي قبلها</h3>'+row('عدد الجلسات',I.cur.n,I.prev.n)+row('إجمالي المجموعات',I.cur.sets,I.prev.sets)+row('حجم التمرين (كجم × تكرار)',I.cur.vol,I.prev.vol)+(I.prev.n?'':'<p class="mut">مفيش جلسات في الـ4 أسابيع اللي قبلها للمقارنة.</p>')+'</div>';
+  if(I.cmp){const c=I.cmp;h+='<div class="card"><h3>آخر جلسة مقابل اللي قبلها</h3><div class="mut">'+esc(c.L.day||'')+' · <span dir="ltr">'+esc(c.L.d)+'</span> مقابل <span dir="ltr">'+esc(c.P.d)+'</span></div><div dir="ltr" style="font-size:26px;font-weight:800;margin:6px 0;text-align:right">'+(c.avg>=0?'+':'')+c.avg.toFixed(1)+'%</div><div class="mut">متوسط التغير في '+c.n+' تمرين (قوة تقديرية) · زاد '+c.up+' · نزل '+c.down+'</div><div class="mut">الحجم: '+nf(c.volL)+' مقابل '+nf(c.volP)+' كجم</div></div>'}
+  if(I.stalled.length)h+='<div class="card" style="border-color:#e8a33d"><h3>تمارين واقفة</h3><div class="mut">الوزن ماتحركش في آخر 3 جلسات: '+I.stalled.map(esc).join('، ')+'. جرّب تقلل الوزن شوية أو تزود التكرارات.</div></div>';
+  if(I.exs.length)h+='<div class="card"><h3>تقدم تمرين</h3><select id="'+pre+'xs" style="width:100%;margin-bottom:8px">'+I.exs.map(e=>'<option>'+esc(e)+'</option>').join('')+'</select><div id="'+pre+'xc"></div></div>';
+  return h}
+function bindInsights(o,pre){const sel=document.getElementById(pre+'xs');if(!sel)return;
+  const draw=()=>{const ex=sel.value;const pts=(o.sessions||[]).slice().sort((a,b)=>a.d<b.d?-1:1).map(s=>{const w=Math.max(0,...s.sets.filter(t=>t.ex===ex&&t.w>0).map(t=>t.w));return w>0?{d:s.d,w}:null}).filter(Boolean);
+    const h=document.getElementById(pre+'xc');h.innerHTML=pts.length<2?'<div class="empty">محتاج جلستين على الأقل للتمرين ده.</div>':chart(pts)+'<div class="mut">أعلى وزن في كل جلسة (كجم)</div>'};
+  sel.onchange=draw;draw()}
 function historyCard(m){
   const days={};const g=d=>days[d]||(days[d]={f:[],w:[],s:[]});
   (m.foods||[]).filter(f=>f&&!f.del&&f.d).forEach(f=>g(f.d).f.push(f));
@@ -838,8 +872,9 @@ function historyCard(m){
 function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
-  app.innerHTML='<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
+  app.innerHTML=insightsHTML(me,'cp')+'<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
   historyCard(me)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
+  bindInsights(me,'cp');
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}const wb=document.getElementById('wa');me.weights.push({d:today(),w:v,t:Date.now()});save();buzz(20);toast('✓ تم تسجيل الوزن');render()};
 }
 function clientSend(){
@@ -872,4 +907,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-</html>
+   </html>
