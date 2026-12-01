@@ -51,3 +51,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Each exercise shows a line "آخر مرة (date): 80 كجم × 10 · ..." from the newest saved session (stays until a newer session is saved). Not a grey placeholder on purpose (he misreads those as filled values).
 - Tap feedback: :active pressed state, touch-action: manipulation (no 300 ms tap delay), vibrate on tap, "✓ تم" toast on weight/food/measure/session save.
 - Measured headless (desktop, 300 sessions x 32 sets, 500 weights, 1500 foods, 500 KB stored): open workout 26->30 ms, back 5->3 ms, save session 16->19 ms, weight + 55->53 ms, food add 15->21 ms. Not throttled to phone speed.
+
+## 2026-12-01 6:28 PM: progress insights (goes into APK 3.0, web only for now)
+- New `insights()` / `insightsHTML()` / `bindInsights()`: last 4 weeks vs the 4 before (sessions, sets, volume), latest session vs previous (estimated strength change per common exercise), stalled exercises (3 sessions without a heavier weight), per-exercise progress chart. Shown on the client Progress tab and on the coach client page.
+- Planned next: new-client-from-template, visual refresh (calm dark cool theme), design review with TEST screenshots only.
