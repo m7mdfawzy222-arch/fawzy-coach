@@ -27,6 +27,7 @@ main{padding:14px 16px}
 .mut{color:var(--mut);font-size:13px}
 .btn:active,.chip:active,nav button:active,.fab:active{transform:scale(.96);filter:brightness(1.2);transition:transform .05s}
 html,body,button,.btn,.chip,input,select,a{touch-action:manipulation}
+.setrow input.pre{border-color:var(--ac)}
 .btn.busy{opacity:.65;pointer-events:none}
 .btn.done{background:#2e9e5b!important;color:#fff!important;animation:popd .35s}
 @keyframes popd{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
@@ -324,7 +325,7 @@ function daySig(dayIdx){try{return me.prog.days[dayIdx].ex.map(e=>e.n+':'+e.sets
 function draftKey(dayIdx){return (me&&me.prog&&me.prog.name||'')+'|'+dayIdx}
 let draftT=null;
 function draftSave(dayIdx){clearTimeout(draftT);draftT=setTimeout(()=>draftFlush(dayIdx),250)}
-function draftFlush(dayIdx){const vals={};app.querySelectorAll('input[data-k]').forEach(x=>{if(x.value!=='')vals[x.dataset.e+'-'+x.dataset.i+'-'+x.dataset.k]=x.value});
+function draftFlush(dayIdx){const vals={};app.querySelectorAll('input[data-k]').forEach(x=>{if(x.value!==''&&!(x.dataset.pre!=null&&x.value===x.dataset.pre))vals[x.dataset.e+'-'+x.dataset.i+'-'+x.dataset.k]=x.value});
   const ch={};app.querySelectorAll('select[data-ch]').forEach(x=>{if(x.value)ch[x.dataset.ch]=x.value});
   const d=draftsGet(),k=draftKey(dayIdx);
   if(!Object.keys(vals).length&&!Object.keys(ch).length){delete d[k]}else d[k]={st:(d[k]&&d[k].st)||Date.now(),mod:Date.now(),sig:daySig(dayIdx),vals,ch};
@@ -332,6 +333,11 @@ function draftFlush(dayIdx){const vals={};app.querySelectorAll('input[data-k]').
 function draftApply(dayIdx){const dr=draftsGet()[draftKey(dayIdx)];if(!dr||(dr.sig&&dr.sig!==daySig(dayIdx)))return 0;let n=0;
   app.querySelectorAll('input[data-k]').forEach(x=>{const v=dr.vals[x.dataset.e+'-'+x.dataset.i+'-'+x.dataset.k];if(v!=null){x.value=v;n++}});
   app.querySelectorAll('select[data-ch]').forEach(x=>{const v=dr.ch&&dr.ch[x.dataset.ch];if(v){x.value=v}});return n}
+function prefillLast(dayIdx){const d=me.prog.days[dayIdx];if(!d)return 0;let n=0;
+  d.ex.forEach((e,ei)=>{const ls=lastSets(e.n);if(!ls)return;const by={};ls.sets.forEach(t=>{by[t.i]=t});
+    for(let i=1;i<=e.sets;i++){const t=by[i];if(!t)continue;
+      [['w',t.w],['r',t.r]].forEach(([k,v])=>{const x=app.querySelector('input[data-e="'+ei+'"][data-i="'+i+'"][data-k="'+k+'"]');if(x&&x.value===''&&v!=null&&!(k==='w'&&!(v>0))){x.value=String(v);x.dataset.pre=String(v);x.classList.add('pre');n++}})}});
+  return n}
 function lastSets(ex){let r=null;me.sessions.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).some(s=>{const t=s.sets.filter(x=>x.ex===ex);if(t.length){r={d:s.d,sets:t.slice().sort((a,b)=>a.i-b.i)};return true}});return r}
 
 /* ---------- link handling ---------- */
@@ -735,7 +741,9 @@ function clientToday(){normTargets();
     (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' كجم × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
     '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
-  const dIdx=view.day;const nDr=draftApply(dIdx);
+  const dIdx=view.day;const nDr=draftApply(dIdx);const nPre=prefillLast(dIdx);
+  app.addEventListener('focusin',function _sf(e){if(!document.getElementById('fin')){app.removeEventListener('focusin',_sf);return}const x=e.target;if(x&&x.matches&&x.matches('input[data-k]')){try{x.select()}catch(_){}}});
+  app.addEventListener('input',function _pc(e){if(!document.getElementById('fin')){app.removeEventListener('input',_pc);return}const x=e.target;if(x&&x.classList&&x.classList.contains('pre')&&x.value!==x.dataset.pre)x.classList.remove('pre')});
   app.addEventListener('input',function _dr(e){if(view.tab!=='today'||view.day!==dIdx||!document.getElementById('fin')){app.removeEventListener('input',_dr);return}draftSave(dIdx)});
   app.addEventListener('change',function _dc(e){if(view.tab!=='today'||view.day!==dIdx||!document.getElementById('fin')){app.removeEventListener('change',_dc);return}draftSave(dIdx)});
   if(nDr)toast('رجّعتلك اللي كتبته قبل كده. لسه ما اتحفظش');
@@ -907,4 +915,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-   </html>
+</html>
