@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0F14">
-<title>Fawzy Coach</title>
+<title>Coach Fawzy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
@@ -71,7 +71,7 @@ svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 </style>
 </head>
 <body>
-<header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><rect width="48" height="48" rx="12" fill="#C6601F"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#FFF6E8" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#FFF6E8">FAWZY</text></svg><div class="sp"><h1 id="ttl">Fawzy Coach</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
+<header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><rect width="48" height="48" rx="12" fill="#C6601F"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#FFF6E8" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#FFF6E8">FAWZY</text></svg><div class="sp"><h1 id="ttl">Coach Fawzy</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -500,7 +500,7 @@ const wkey=w=>w.t?'t'+w.t:w.d+'|'+w.w;
 
 /* ---------- COACH VIEWS ---------- */
 function setup(){
-  app.innerHTML='<div class="card"><h3>Fawzy Coach</h3><p class="mut">التطبيق ده للكابتن محمد فوزي وعملائه. دخول المدرب بحساب جوجل بتاعه بس. العميل بيدخل من اللينك اللي المدرب بيبعتهوله.</p>'+
+  app.innerHTML='<div class="card"><h3>Coach Fawzy</h3><p class="mut">التطبيق ده للكابتن محمد فوزي وعملائه. دخول المدرب بحساب جوجل بتاعه بس. العميل بيدخل من اللينك اللي المدرب بيبعتهوله.</p>'+
   '<button class="btn full" id="b1">دخول المدرب (حساب جوجل)</button><p class="mut" id="su"></p></div>'+
   '<div class="brand"><b>Train smart. Track everything.</b>اتمرن صح. سجّل كل حاجة.</div><p class="mut" style="text-align:center">لو أنت عميل: افتح اللينك اللي المدرب بعتهولك.</p><p class="mut" style="text-align:center">لو اللينك فتح جوه واتساب، دوس على ⋯ فوق واختار "افتح في المتصفح" عشان تسجيلك يتحفظ صح.</p>';
   document.getElementById('b1').onclick=async()=>{const o=document.getElementById('su');o.textContent='بيفتح تسجيل الدخول...';
@@ -526,7 +526,7 @@ function coachHome(){
   const act=cs.filter(c=>c.sessions.some(s=>s.d===td)).length;
   const need=cs.filter(c=>deload(c.sessions).need);
   const idle=cs.filter(c=>{const l=c.sessions.map(s=>s.d).sort().pop();return !l||(Date.now()-new Date(l))/864e5>7});
-  document.getElementById('ttl').textContent='Fawzy Coach';
+  document.getElementById('ttl').textContent='Coach Fawzy';
   app.innerHTML='<button class="btn full" id="own" style="margin-bottom:10px">برنامجي (خاص بيا)</button><div class="stats"><div class="stat"><b>'+cs.length+'</b><span class="mut">عميل</span></div><div class="stat"><b>'+act+'</b><span class="mut">تمرن النهارده</span></div><div class="stat"><b>'+need.length+'</b><span class="mut">محتاج Deload</span></div></div>'+
   (need.length?'<div class="alert"><b>مقترح Deload:</b><br>'+need.map(c=>esc(c.name)+' — '+esc(deload(c.sessions).why)).join('<br>')+'</div>':'')+
   (idle.length?'<div class="card"><h3>مبقاش يسجل من +7 أيام</h3>'+idle.map(c=>'<div class="chk"><span class="sp">'+esc(c.name)+'</span><a class="btn sm sec" style="text-decoration:none" target="_blank" href="'+waLink('إزاي التمرين يا '+c.name+'؟ مسجلتش من فترة 💪')+'">واتساب</a></div>').join('')+'</div>':'')+
@@ -565,7 +565,7 @@ function clientPage(){
   insightsHTML(c,'co')+'<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>ابعت الخطة للعميل (الطريقة المضمونة)</h3><p class="mut" id="ivs">لينك ربط لمرة واحدة، صالح 7 أيام. بعد ما العميل يفتحه، تسجيلاته توصلك لوحدها. ممكن تفصل الجهاز في أي وقت.</p><button class="btn full" id="iv">اعمل لينك ربط وابعته</button><div id="ivo"></div><div style="height:8px"></div><button class="btn sec full" id="rv">فصل أجهزة العميل</button></div>'+
   '<details class="card"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">لينك طويل بديل (ممكن يتقطع في واتساب)</summary><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
-  '<a class="btn full" id="wal" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
+  '<a class="btn full" id="wal" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Coach Fawzy. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
   '<div style="height:8px"></div><button class="btn sec full" id="cp">انسخ اللينك</button></details>'+
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
@@ -584,7 +584,7 @@ function clientPage(){
   const cpEl=document.getElementById('cp');
   if(cpEl)cpEl.insertAdjacentHTML('afterend','<p class="mut" id="lw">حجم اللينك: '+link.length+' حرف</p>');
   if(window.CompressionStream)b64z(payload).then(z=>{if(!z)return;const k=base()+'#k='+z;if(k.length>=link.length)return;link=k;
-    const a=document.getElementById('wal');if(a)a.href=waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+k);
+    const a=document.getElementById('wal');if(a)a.href=waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Coach Fawzy. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+k);
     const lw=document.getElementById('lw');if(lw)lw.textContent='حجم اللينك: '+k.length+' حرف';}).catch(e=>{});
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   app.insertAdjacentHTML('beforeend','<button class="btn fab" id="fab">🍽 ضيف أكل</button>');document.getElementById('fab').onclick=()=>go({tab:'meals',id:c.id});
@@ -729,7 +729,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.19';
+const APPVER='2.20';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -742,7 +742,7 @@ function morePage(){
   app.innerHTML='<div class="card"><h3>نسخة احتياطية</h3><p class="mut">البيانات محفوظة على الموبايل ده بس. خد نسخة بشكل دوري.</p><button class="btn full" id="ex">نسخ بياناتي</button><div style="height:8px"></div><textarea id="im" rows="3" placeholder="الصق النسخة هنا للاستعادة"></textarea><div style="height:8px"></div><button class="btn sec full" id="ib">استعادة</button></div>'+
   '<div class="card"><h3>سجل الأخطاء</h3><p class="mut">لو حاجة وقفت أو ظهر خطأ، دوس نسخ وابعتلي النص. بيتحفظ على الموبايل ده بس ومفيهوش بيانات عملاء.</p><button class="btn sec full" id="elg">نسخ سجل الأخطاء</button></div>'+
   '<div class="card"><h3>إزاي بيشتغل</h3><p class="mut">1) ضيف عميل وعيّنله برنامج. 2) من صفحة العميل اعمل لينك ربط وابعته على واتساب. 3) العميل يفتحه مرة واحدة ويسجل تمارينه وأكله. 4) التسجيلات بتظهر عندك لوحدها بعد ما تدخل بحساب جوجل مرة. لو العميل مش مربوط، لسه ممكن يبعتلك لينك تسجيلات على واتساب.</p></div>'+
-  '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف العملاء اللي اتبعتلك (حتى لو واتساب غيّر اسمه أو امتداده). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi"></div>'+'<button class="btn bad full" id="rs">مسح بيانات الجهاز</button><div class="mut" style="margin-top:6px">بيمسح العملاء والبرامج والتسجيلات المحفوظة على الموبايل ده بس. السحابة والنسخة اللي على تليفون العميل مايتأثروش. خد نسخة الأول لو محتاجها.</div>'+'<div class="mut" style="margin-top:14px;text-align:center">Fawzy Coach · إصدار '+APPVER+'</div>';
+  '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف العملاء اللي اتبعتلك (حتى لو واتساب غيّر اسمه أو امتداده). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi"></div>'+'<button class="btn bad full" id="rs">مسح بيانات الجهاز</button><div class="mut" style="margin-top:6px">بيمسح العملاء والبرامج والتسجيلات المحفوظة على الموبايل ده بس. السحابة والنسخة اللي على تليفون العميل مايتأثروش. خد نسخة الأول لو محتاجها.</div>'+'<div class="mut" style="margin-top:14px;text-align:center">Coach Fawzy · إصدار '+APPVER+'</div>';
   document.getElementById('elg').onclick=()=>{const t=document.createElement('textarea');t.value=localStorage.getItem('fc_errlog')||'[] مفيش أخطاء';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){}t.remove()};
   syncCard();document.getElementById('ex').onclick=()=>{const t=document.createElement('textarea');t.value=b64e(coach);document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ، الصقه في ملاحظة أو واتساب لنفسك')}catch(e){}t.remove()};
   document.getElementById('ib').onclick=()=>{try{const d=b64d(document.getElementById('im').value.trim());if(!d.clients)throw 0;if(confirm('هتستبدل البيانات الحالية؟')){coach=d;save();toast('تمت الاستعادة');go({tab:'home'})}}catch(e){toast('النسخة مش سليمة')}};
@@ -837,7 +837,7 @@ function clientToday(){normTargets();
     return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+(alt?'<select data-ch="'+ei+'" style="margin:6px 0"><option value="">اختار التمرين اللي عملته</option>'+alt.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':exImg(e.n))+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(String(e.rest).replace(/^(\d+)\s*min$/i,(m,a)=>(a*60)+' s')):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div>'+((l&&!timed&&progHit(e,l))?'<div class="mut" style="color:var(--ok,#4fd1a5)">اقتراح: وصلت لأعلى تكرارات المدى المرة اللي فاتت. لو الفورمة كويسة جرّب تزود وزن بسيط (حوالي 2.5 كجم) واسأل الكابتن.</div>':'')+'<div style="height:8px"></div>'+
     (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' كجم × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
-    secHTML(d,['stat','cardio'])+'<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
+    secHTML(d,['stat','cardio'])+'<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Coach Fawzy</b>اتمرن صح. سجّل كل حاجة.</div>';
   app.querySelectorAll('input.tk').forEach(i=>i.onchange=()=>{me.ticks=me.ticks||{};if(i.checked)me.ticks[tkKey(i.dataset.k)]=1;else delete me.ticks[tkKey(i.dataset.k)];save();const m=i.closest('details').querySelector('.tkm');if(m)m.textContent=i.checked?'✓':'';buzz(15)});
   const dIdx=view.day;const nDr=draftApply(dIdx);const nPre=prefillLast(dIdx);
   app.addEventListener('focusin',function _sf(e){if(!document.getElementById('fin')){app.removeEventListener('focusin',_sf);return}const x=e.target;if(x&&x.matches&&x.matches('input[data-k]')){try{x.select()}catch(_){}}});
@@ -1017,7 +1017,7 @@ function render(){
   if(me&&!coach){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab]||clientToday)();return}
   if(me&&coach&&['today','food','prog','send'].includes(view.tab)){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab])();return}
   if(!coach){setup();return}
-  document.getElementById('ttl').textContent='Fawzy Coach';
+  document.getElementById('ttl').textContent='Coach Fawzy';
   coachNav();
   ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,meals:mealsPage,more:morePage,lib:libPage}[view.tab]||coachHome)();
 }
@@ -1027,4 +1027,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
- </html>
+</html>
