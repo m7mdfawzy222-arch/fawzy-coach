@@ -234,7 +234,7 @@ function syncCard(){
   const bks=()=>Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')).sort();
   const showBk=()=>{const b=bks();document.getElementById('bk').textContent=b.length?'آخر نسخة احتياطية: '+new Date(+b[b.length-1].split('_').pop()).toLocaleString('ar-EG')+' ('+b.length+' محفوظة). الرجوع بيرجّع الموبايل بس ومش بيمسح اللي اترفع.':'مفيش نسخة احتياطية لسه.'};showBk();
   const st=t=>document.getElementById('sst').textContent=t;
-  document.getElementById('gs').onclick=async()=>{try{await SYNC.coachSignIn();watching=false;await startWatch();st('تم الدخول. التسجيلات الجديدة هتظهر لوحدها.')}catch(e){st(e.message==='not-coach'?'الحساب ده مش حساب المدرب.':'مقدرتش أسجل الدخول: '+(e.code||e.message))}};
+  document.getElementById('gs').onclick=async()=>{try{st('بيفتح جوجل... اختار حسابك من القايمة.');await SYNC.coachSignIn();watching=false;await startWatch();st('تم الدخول بحساب '+((SYNC.auth.currentUser||{}).email||'')+'. التسجيلات الجديدة هتظهر لوحدها.')}catch(e){st(e.message==='not-coach'?'الحساب ده مش حساب المدرب.':'مقدرتش أسجل الدخول: '+(e.code||e.message))}};
   document.getElementById('pa').onclick=async()=>{try{const u=await SYNC.user();if(!SYNC.isCoach(u)){st('سجّل دخول جوجل الأول.');return}
     const nS=coach.clients.reduce((a,c)=>a+(c.sessions||[]).length,0);
     if(!confirm('هترفع '+coach.clients.length+' عميل و'+nS+' جلسة للسحابة. هتتاخد نسخة احتياطية على الموبايل الأول. نكمل؟'))return;
