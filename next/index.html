@@ -649,6 +649,7 @@ function clientToday(){
 }
 let foodEdit=null;
 function mealSum(items){const t={kcal:0,p:0,c:0,f:0};(items||[]).forEach(i=>{t.kcal+=i.kcal||0;t.p+=i.p||0;t.c+=i.c||0;t.f+=i.f||0});return t}
+let mealEdit=null;
 function mealsPage(){
   const c=coach.clients.find(x=>x.id===view.id); if(!c){go({tab:'clients'});return}
   if(!c.meals)c.meals=[];
@@ -658,7 +659,11 @@ function mealsPage(){
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+
   '<div class="card"><h3>إجمالي الخطة مقابل الهدف</h3>'+bars(tot,c.kcal,c.protein)+'</div>'+
   c.meals.map((m,mi)=>{const t=mealSum(m.items);return '<div class="card"><div class="row"><input class="mn2" data-m="'+mi+'" value="'+esc(m.name)+'" style="font-weight:800"><button class="btn sm bad" data-dm="'+mi+'">حذف</button></div>'+
-   (m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm bad" data-di="'+mi+'.'+ii+'">×</button></div>').join('')||'<div class="empty">لسه مفيش أصناف</div>')+
+   (m.items.map((it,ii)=>{const key=mi+'.'+ii;
+    if(mealEdit===key){const inp=(id,v,u)=>'<input id="'+id+'" inputmode="decimal" value="'+v+'" style="width:76px;padding:8px 6px"><span class="mut">'+u+'</span>';
+     const ctl=it.cnt?inp('me_c',it.q,esc(it.cnt)):inp('me_g',it.q,'جم')+(it.pc?inp('me_p',+(it.q/it.pc[1]).toFixed(2),esc(it.pc[0])):'');
+     return '<div class="chk"><span class="sp">'+esc(it.nm)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+ctl+'</span><button class="btn sm" data-mesv="'+key+'">حفظ</button><button class="btn sm sec" data-mecx>×</button></div>'}
+    return '<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm sec" data-meed="'+key+'">✏</button><button class="btn sm bad" data-di="'+key+'">×</button></div>'}).join('')||'<div class="empty">لسه مفيش أصناف</div>')+
    '<div class="mut">الوجبة: '+Math.round(t.kcal)+' ك · بروتين '+Math.round(t.p)+' جم · كارب '+Math.round(t.c)+' · دهون '+Math.round(t.f)+'</div></div>'}).join('')+
   '<button class="btn sec full" id="am">+ وجبة</button><div style="height:12px"></div>'+
   (c.meals.length?'<div class="row" style="align-items:center;gap:8px"><span>أضف صنف لوجبة:</span><select id="tm" style="flex:1">'+c.meals.map((m,mi)=>'<option value="'+mi+'"'+(mi===sel?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></div><div style="height:8px"></div>'+foodPicker():'<div class="card"><div class="mut">ضيف وجبة الأول، وبعدين ضيف أصنافها من البحث.</div></div>')+
@@ -669,6 +674,12 @@ function mealsPage(){
   app.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{sync2();c.meals.splice(+b.dataset.dm,1);view.meal=null;save();render()});
   app.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{sync2();const[mi,ii]=b.dataset.di.split('.');c.meals[+mi].items.splice(+ii,1);save();render()});
   const tm=document.getElementById('tm');if(tm)tm.onchange=()=>{view.meal=+tm.value};
+  app.querySelectorAll('[data-meed]').forEach(b=>b.onclick=()=>{sync2();mealEdit=b.dataset.meed;render()});
+  app.querySelectorAll('[data-mecx]').forEach(b=>b.onclick=()=>{mealEdit=null;render()});
+  app.querySelectorAll('[data-mesv]').forEach(b=>b.onclick=()=>{sync2();const[mi,ii]=b.dataset.mesv.split('.');const it=c.meals[+mi].items[+ii];if(!it)return;const pos=v=>{v=num(v);return v==null||v<=0?null:v};let q;
+    if(it.cnt)q=pos(document.getElementById('me_c').value);
+    else{const g=pos(document.getElementById('me_g').value);const pe=it.pc?document.getElementById('me_p'):null;const p0=it.pc?+(it.q/it.pc[1]).toFixed(2):null;const pv=pe?pos(pe.value):null;q=(pv!=null&&p0!=null&&pv!==p0)?pv*it.pc[1]:g}
+    if(q==null){toast('اكتب كمية صح');return}it.q=+q.toFixed(1);calcFood(it);mealEdit=null;save();render()});
   if(c.meals.length)bindFoodPicker(e2=>{sync2();const mi=+(document.getElementById('tm')?document.getElementById('tm').value:0)||0;c.meals[mi].items.push(e2)});
   document.getElementById('svm').onclick=async()=>{sync2();save();
     try{const u=await SYNC.user();if(SYNC.isCoach(u)){await SYNC.coachPush(c,progFor(c));toast('اتحفظت واتبعتت للعميل المربوط')}else toast('اتحفظت. لو العميل مش مربوط، ابعتله اللينك تاني عشان توصله الخطة')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
@@ -681,7 +692,7 @@ function clientFood(){
     const ctl=f.cnt?inp('fe_c',f.q,esc(f.cnt)):(f.u?inp('fe_g',f.q,'جم')+(f.pc?inp('fe_p',+(f.q/f.pc[1]).toFixed(2),esc(f.pc[0])):''):inp('fe_k',f.kcal,'ك')+inp('fe_pr',f.p,'بروتين'));
     return '<div class="chk"><span class="sp">'+esc(f.nm||f.name)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+ctl+'</span><button class="btn sm" data-esv="'+f.id+'">حفظ</button><button class="btn sm sec" data-ecx>×</button></div>'};
   app.innerHTML='<div class="card"><h3>النهارده</h3>'+bars(t,me.kcal,me.protein)+'</div>'+
-  (me.meals&&me.meals.length?'<div class="card"><h3>خطة الكابتن</h3>'+me.meals.map((m,mi)=>{const t2=mealSum(m.items);return '<div style="margin-bottom:10px"><b>'+esc(m.name)+'</b> <span class="mut">'+Math.round(t2.kcal)+' ك · بروتين '+Math.round(t2.p)+' جم</span>'+m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm" data-pl="'+mi+'.'+ii+'">+</button></div>').join('')+'</div>'}).join('')+'<div class="mut">دوس + عشان تسجل الصنف في أكلك النهارده، وبعدها تقدر تعدل الكمية من ✏ أو تضيف أي حاجة من البحث.</div></div>':'')+
+  (me.meals&&me.meals.length?'<div class="card"><h3>خطة الكابتن</h3>'+me.meals.map((m,mi)=>{const t2=mealSum(m.items);return '<div style="margin-bottom:10px"><div class="row"><b>'+esc(m.name)+'</b> <span class="mut">'+Math.round(t2.kcal)+' ك · بروتين '+Math.round(t2.p)+' جم</span><span class="sp"></span><button class="btn sm sec" data-pm="'+mi+'">سجل الوجبة كلها</button></div>'+m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm" data-pl="'+mi+'.'+ii+'">+</button></div>').join('')+'</div>'}).join('')+'<div class="mut">دوس + عشان تسجل الصنف في أكلك النهارده، وبعدها تقدر تعدل الكمية من ✏ أو تضيف أي حاجة من البحث.</div></div>':'')+
   foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>f.id===foodEdit?editRow(f):'<div class="chk"><span class="sp">'+esc(foodName(f))+'</span><span class="mut">'+f.kcal+' ك · '+f.p+' جم</span><button class="btn sm sec" data-ed="'+f.id+'">✏</button><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
   bindFoodPicker();
@@ -689,6 +700,7 @@ function clientFood(){
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{foodEdit=b.dataset.ed;render()});
   app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const[mi,ii]=b.dataset.pl.split('.');const it=me.meals[+mi].items[+ii];const e2={id:uid(),d:today(),nm:it.nm,q:it.q,u:it.u};if(it.pc)e2.pc=it.pc;if(it.cnt)e2.cnt=it.cnt;calcFood(e2);addFood(me,e2);save();toast('اتسجلت');render()});
+  app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{me.meals[+b.dataset.pm].items.forEach(it=>{const e2={id:uid(),d:today(),nm:it.nm,q:it.q,u:it.u};if(it.pc)e2.pc=it.pc;if(it.cnt)e2.cnt=it.cnt;calcFood(e2);addFood(me,e2)});save();toast('اتسجلت الوجبة');render()});
   app.querySelectorAll('[data-ecx]').forEach(b=>b.onclick=()=>{foodEdit=null;render()});
   app.querySelectorAll('[data-esv]').forEach(b=>b.onclick=()=>{const f2=me.foods.find(x=>x.id===b.dataset.esv);if(!f2)return;const pos=v=>{v=num(v);return v==null||v<=0?null:v};
     if(f2.u){let q;if(f2.cnt)q=pos(document.getElementById('fe_c').value);
