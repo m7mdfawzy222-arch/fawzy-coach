@@ -487,7 +487,10 @@ function newClient(){
     const mn=num($('mn').value),gl=$('gl').value,ga=gl==='keep'?0:num($('ga').value);
     if(bmr&&!dirtyTk&&mn!=null&&gl&&ga!=null)$('tk').value=Math.round(mn+(gl==='cut'?-ga:gl==='bulk'?ga:0));
     const tk=num($('tk').value);$('tf').textContent=tk!=null?('الهدف النهائي اللي هيتحفظ للعميل: '+Math.round(tk)+' سعر في اليوم'):'';let wn='';
-    if(tk!=null){if(bmr&&tk<bmr)wn='الهدف أقل من معدل الراحة المحسوب ('+Math.round(bmr)+'). راجع الرقم.';if(tk<(sx==='f'?1200:1500))wn+=(wn?' ':'')+'الرقم ده منخفض جداً. مش المفروض يتحدد من غير متابعة.'}
+    if(tk!=null){if(bmr&&tk<bmr)wn='الهدف أقل من معدل الراحة المحسوب ('+Math.round(bmr)+'). راجع الرقم.';if(tk<(sx==='f'?1200:1500))wn+=(wn?' ':'')+'الرقم ده منخفض جداً. مش المفروض يتحدد من غير متابعة.';
+      if(bmr&&act&&tk<bmr*act){const tdee=bmr*act,def=tdee-tk,pct=def/tdee*100;
+        if(pct>25)wn+=(wn?' ':'')+'العجز '+Math.round(def)+' ك في اليوم = '+Math.round(pct)+'% من سعرات الثبات. أكتر من 25% صعب الالتزام وممكن يخسّر عضل.';
+        if(w!=null){const wk=def*7/7700,lim=w*0.01;if(wk>lim)wn+=(wn?' ':'')+'النزول المتوقع '+wk.toFixed(1)+' كجم في الأسبوع، وده أسرع من 1% من وزن الجسم ('+lim.toFixed(1)+' كجم).'}}}
     $('wn').textContent=wn;
     if(w!=null&&!med){$('pn').textContent='المدى الشائع للي بيتمرن: 1.6 إلى 2.2 جم لكل كجم (ISSN 2017) = من '+Math.round(1.6*w)+' إلى '+Math.round(2.2*w)+' جم. اختار بنفسك:';$('pq').innerHTML=[1.6,2,2.2].map(r=>'<button class="btn sm sec" data-pr="'+Math.round(r*w)+'">'+Math.round(r*w)+' جم</button>').join('');$('pq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('tp').value=b.dataset.pr})}else{$('pq').innerHTML=''}};
   ['n','sx','ag','ht','wt','ac','md','gl','ga'].forEach(id=>{$(id).oninput=calc;$(id).onchange=calc});
@@ -593,12 +596,14 @@ function bindFoodPicker(onAdd){
     if(g)return{m:[f[3],f[4],f[5],f[6]].map(v=>v/+g),g0:+g,pc:null,cnt:null};return{m:[f[3],f[4],f[5],f[6]],g0:null,pc:null,cnt:f[2]}};
   const draw=()=>{const q=foodQ.trim().toLowerCase();const loc=(q?FOODS.filter(f=>f[0].includes(q)||f[1].toLowerCase().includes(q)):FOODS).slice(0,q?20:8);R=loc.concat(q?usda(q).slice(0,20):[]);const r=R;
     document.getElementById('fr').innerHTML=r.map(f=>{const k=R.indexOf(f);const t=meta(f);const inp=(cls,val,u)=>'<label style="display:flex;align-items:center;gap:4px;margin:0"><input class="'+cls+'" data-k="'+k+'" inputmode="decimal" value="'+val+'" style="width:70px;padding:8px 6px"><span class="mut">'+u+'</span></label>';
-      const ctl=t.cnt?inp('fc',1,'× '+esc(t.cnt)):inp('fg',t.g0,'جم')+(t.pc?inp('fp',+(t.g0/t.pc[1]).toFixed(2),esc(t.pc[0])):'');
+      const qg=t.cnt?'':'<button class="btn sm sec qg" data-k="'+k+'" data-step="25">+25</button><button class="btn sm sec qg" data-k="'+k+'" data-step="50">+50</button>';
+      const ctl=(t.cnt?inp('fc',1,'× '+esc(t.cnt)):inp('fg',t.g0,'جم')+(t.pc?inp('fp',+(t.g0/t.pc[1]).toFixed(2),esc(t.pc[0])):''))+qg;
       const lbl=f[1]==='USDA'?'<span class="tag">USDA</span> لكل 100 جم':'<span class="tag">تقديري</span> '+(t.cnt?'لكل '+esc(t.cnt):(t.g0?'لكل '+t.g0+' جم':esc(f[2])));
       return '<div class="chk"><div class="sp"><div><b>'+esc(f[0])+'</b></div><div class="mut">'+lbl+'</div><div class="mac"><span><b>'+f[3]+'</b> ك</span><span>بروتين <b>'+f[4]+'</b></span><span>كارب <b>'+f[5]+'</b></span><span>دهون <b>'+f[6]+'</b></span></div><div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">'+ctl+'</div></div><button class="btn sm" data-add="'+k+'">+</button></div>'}).join('')||'<div class="empty">مفيش نتيجة، ضيف يدوي تحت</div>';
     const val=v=>{v=parseFloat(String(v).replace(',','.'));return isNaN(v)||v<=0?null:v};
     document.querySelectorAll('.fg').forEach(i=>i.oninput=()=>{const t=meta(R[+i.dataset.k]);const p=document.querySelector('.fp[data-k="'+i.dataset.k+'"]');const g=val(i.value);if(p&&t.pc)p.value=g==null?'':+(g/t.pc[1]).toFixed(2)});
     document.querySelectorAll('.fp').forEach(i=>i.oninput=()=>{const t=meta(R[+i.dataset.k]);const gi=document.querySelector('.fg[data-k="'+i.dataset.k+'"]');const n=val(i.value);if(gi&&t.pc)gi.value=n==null?'':+(n*t.pc[1]).toFixed(1)});
+    document.querySelectorAll('.qg').forEach(b=>b.onclick=()=>{const gi=document.querySelector('.fg[data-k="'+b.dataset.k+'"]');if(!gi)return;const cur=val(gi.value)||0;gi.value=+(cur+(+b.dataset.step)).toFixed(1);gi.dispatchEvent(new Event('input'))});
     document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,f=R[+k],t=meta(f);let amt,nm;
       if(t.cnt){amt=val(document.querySelector('.fc[data-k="'+k+'"]').value);if(amt==null){toast('اكتب الكمية');return}nm=f[0]+(amt!==1?' ×'+amt+' '+t.cnt:'')}
       else{const g=val(document.querySelector('.fg[data-k="'+k+'"]').value);if(g==null){toast('اكتب الجرامات');return}amt=g;nm=f[0]+' · '+(+g.toFixed(1))+' جم';if(t.pc)nm+=' ('+(+(g/t.pc[1]).toFixed(2))+' '+t.pc[0]+')'}
