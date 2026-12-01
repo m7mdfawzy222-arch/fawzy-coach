@@ -459,6 +459,7 @@ function chart(points,unit){
 }
 function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d&&!f.del).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
 function addFood(me,e){const ex=me.foods.find(x=>x.d===e.d&&!x.del&&(e.nm?(x.nm===e.nm&&!!x.u&&x.cnt===e.cnt&&JSON.stringify(x.pc||null)===JSON.stringify(e.pc||null)):(!x.nm&&x.name===e.name)));if(ex){if(e.nm){ex.q+=e.q;calcFood(ex)}else{ex.kcal+=e.kcal;ex.p=+(ex.p+e.p).toFixed(1);ex.c=+((ex.c||0)+(e.c||0)).toFixed(1);ex.f=+((ex.f||0)+(e.f||0)).toFixed(1)}}else me.foods.push(e)}
+function planFood(it){if(it.nm&&it.u){const e2={id:uid(),d:today(),nm:it.nm,q:it.q,u:it.u};if(it.pc)e2.pc=it.pc;if(it.cnt)e2.cnt=it.cnt;calcFood(e2);return e2}return {id:uid(),d:today(),name:it.name||it.nm||'',kcal:Math.round(it.kcal||0),p:+(it.p||0),c:+(it.c||0),f:+(it.f||0)}}
 function calcFood(f){const mm=f.u.map(v=>v*f.q);f.kcal=Math.round(mm[0]);f.p=+mm[1].toFixed(1);f.c=+mm[2].toFixed(1);f.f=+mm[3].toFixed(1)}
 function foodName(f){if(!f.nm)return f.name;if(f.cnt)return f.nm+(f.q!==1?' ×'+(+f.q.toFixed(2))+' '+f.cnt:'');let r=f.nm+' · '+(+f.q.toFixed(1))+' جم';if(f.pc)r+=' ('+(+(f.q/f.pc[1]).toFixed(2))+' '+f.pc[0]+')';return r}
 function bars(t,kcal,prot,carb,fat){
@@ -873,8 +874,8 @@ function clientFood(){normTargets();
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
   const ry=document.getElementById('ry');if(ry)ry.onclick=()=>{yItems.forEach(it=>{const cp=Object.assign({},it,{id:uid(),d:today(),t:Date.now()});delete cp.del;addFood(me,cp)});save();toast('اتكرر أكل أمس');render()};
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{foodEdit=b.dataset.ed;render()});
-  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const[mi,ii]=b.dataset.pl.split('.');const it=me.meals[+mi].items[+ii];const e2={id:uid(),d:today(),nm:it.nm,q:it.q,u:it.u};if(it.pc)e2.pc=it.pc;if(it.cnt)e2.cnt=it.cnt;calcFood(e2);addFood(me,e2);save();toast('اتسجلت');render()});
-  app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{me.meals[+b.dataset.pm].items.forEach(it=>{const e2={id:uid(),d:today(),nm:it.nm,q:it.q,u:it.u};if(it.pc)e2.pc=it.pc;if(it.cnt)e2.cnt=it.cnt;calcFood(e2);addFood(me,e2)});save();toast('اتسجلت الوجبة');render()});
+  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const[mi,ii]=b.dataset.pl.split('.');const it=me.meals[+mi].items[+ii];addFood(me,planFood(it));save();toast('اتسجلت');render()});
+  app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{me.meals[+b.dataset.pm].items.forEach(it=>{addFood(me,planFood(it))});save();toast('اتسجلت الوجبة');render()});
   app.querySelectorAll('[data-ecx]').forEach(b=>b.onclick=()=>{foodEdit=null;render()});
   app.querySelectorAll('[data-esv]').forEach(b=>b.onclick=()=>{const f2=me.foods.find(x=>x.id===b.dataset.esv);if(!f2)return;const pos=v=>{v=num(v);return v==null||v<=0?null:v};
     if(f2.u){let q;if(f2.cnt)q=pos(document.getElementById('fe_c').value);
@@ -986,4 +987,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-                                                                                                                      </html>
+ </html>
