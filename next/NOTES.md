@@ -45,3 +45,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Cloud check: the client's weights/sessions/foods DID reach Firestore (client push works, 1 member bound). Coach side did not show them because the live listener was only attached at app start for clients that existed then, and there was no manual pull.
 - Fix: `ensureWatch()` attaches a listener for every client (also new ones, called from save(), after sign-in and on resume); the client page has "هات تسجيلات العميل دلوقتي" and pulls once on open, showing cloud vs local counts.
 - Sign-in: native app now uses explicit local persistence and a silent re-login (`GoogleAuth.refresh()`) when Firebase has no session but this device signed in as coach before (flag `fc_coach_google`). Cleared by explicit sign-out. UNTESTED on a device.
+
+## 2026-12-01 6:20 PM: workout draft, last-session reference, tap feedback (APK 2.9)
+- Workout page: typed weights/reps are saved as a draft on every input (localStorage `fc_drafts`, per program+day, no expiry), restored when he comes back, cleared when the session is saved. Ignored if the coach changed that day's exercises. Flushed on back, pagehide and when the app goes to background.
+- Each exercise shows a line "آخر مرة (date): 80 كجم × 10 · ..." from the newest saved session (stays until a newer session is saved). Not a grey placeholder on purpose (he misreads those as filled values).
+- Tap feedback: :active pressed state, touch-action: manipulation (no 300 ms tap delay), vibrate on tap, "✓ تم" toast on weight/food/measure/session save.
+- Measured headless (desktop, 300 sessions x 32 sets, 500 weights, 1500 foods, 500 KB stored): open workout 26->30 ms, back 5->3 ms, save session 16->19 ms, weight + 55->53 ms, food add 15->21 ms. Not throttled to phone speed.
