@@ -81,3 +81,6 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Personal page "برنامجي" (button at the top of the coach home). Data in coach.own only (program PDF v11, meals, targets 2650/200, weights, sessions, foods, ticks). It reuses the client workout/food/progress screens by setting the in-memory `me` to coach.own; save() never writes it to fc_client; it is not a client, is not in coach.clients/programs, and is not uploaded by the coach backup (which only sends c_/p_/meta). "المدرب" tab returns to the coach and restores the previous `me`.
 - Done ticks (warm-up 10 min, stretches, cardio) per day, stored in coach.own.ticks. Only on the personal page for now.
 - Removed the "add myself as client" button.
+
+## 2.15
+- Fix: "log whole meal" and single "+" on plan items did nothing when the item had no food-database fields (nm/q/u), as in the personal-page meals and the 2.13 add-myself meals (calcFood threw). New planFood(it) logs such items by their own kcal/protein/carb/fat. Totals now update; tested whole meal 641 kcal, single + 300 kcal, re-log merges.
