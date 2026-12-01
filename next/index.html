@@ -190,10 +190,18 @@ async function startWatch(){
 window.addEventListener('sync-ready',()=>{startWatch();if(me&&me.synced)clientSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.synced&&!coach)clientSync()});
 function syncCard(){
-  app.insertAdjacentHTML('afterbegin','<div class="card"><h3>المزامنة التلقائية</h3><p class="mut" id="sst">بتخلي تسجيلات العملاء توصلك لوحدها. محتاج تسجل دخول بحساب جوجل بتاعك مرة واحدة.</p><button class="btn full" id="gs">دخول بحساب جوجل</button><div style="height:8px"></div><button class="btn sec full" id="pa">رفع العملاء والبرامج للسحابة</button></div>');
+  app.insertAdjacentHTML('afterbegin','<div class="card"><h3>المزامنة التلقائية</h3><p class="mut" id="sst">بتخلي تسجيلات العملاء توصلك لوحدها. محتاج تسجل دخول بحساب جوجل بتاعك مرة واحدة.</p><button class="btn full" id="gs">دخول بحساب جوجل</button><div style="height:8px"></div><button class="btn sec full" id="pa">رفع العملاء والبرامج للسحابة (مع نسخة احتياطية)</button><div style="height:8px"></div><button class="btn sec full" id="rb">رجوع لآخر نسخة قبل الرفع</button><p class="mut" id="bk"></p></div>');
+  const bks=()=>Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')).sort();
+  const showBk=()=>{const b=bks();document.getElementById('bk').textContent=b.length?'آخر نسخة احتياطية: '+new Date(+b[b.length-1].split('_').pop()).toLocaleString('ar-EG')+' ('+b.length+' محفوظة). الرجوع بيرجّع الموبايل بس ومش بيمسح اللي اترفع.':'مفيش نسخة احتياطية لسه.'};showBk();
   const st=t=>document.getElementById('sst').textContent=t;
   document.getElementById('gs').onclick=async()=>{try{await SYNC.coachSignIn();watching=false;await startWatch();st('تم الدخول. التسجيلات الجديدة هتظهر لوحدها.')}catch(e){st(e.message==='not-coach'?'الحساب ده مش حساب المدرب.':'مقدرتش أسجل الدخول: '+(e.code||e.message))}};
-  document.getElementById('pa').onclick=async()=>{try{const u=await SYNC.user();if(!SYNC.isCoach(u)){st('سجّل دخول جوجل الأول.');return}for(const c of coach.clients)await SYNC.coachPush(c,programOf(c));watching=false;await startWatch();st('اترفع '+coach.clients.length+' عميل.')}catch(e){st('فشل الرفع: '+(e.code||e.message))}};
+  document.getElementById('pa').onclick=async()=>{try{const u=await SYNC.user();if(!SYNC.isCoach(u)){st('سجّل دخول جوجل الأول.');return}
+    const nS=coach.clients.reduce((a,c)=>a+(c.sessions||[]).length,0);
+    if(!confirm('هترفع '+coach.clients.length+' عميل و'+nS+' جلسة للسحابة. هتتاخد نسخة احتياطية على الموبايل الأول. نكمل؟'))return;
+    const ts=Date.now();localStorage.setItem('fc_coach_backup_'+ts,JSON.stringify(coach));bks().slice(0,-3).forEach(k=>localStorage.removeItem(k));
+    const bad=[];for(const c of coach.clients){const out=await SYNC.coachPush(c,programOf(c));for(const k of ['weights','sessions','foods'])if((out[k]||[]).length<(c[k]||[]).length)bad.push(c.id+':'+k)}
+    watching=false;await startWatch();showBk();st(bad.length?'اترفع، بس فيه فروق في: '+bad.join(', ')+'. ارجع للنسخة الاحتياطية وقولي.':'اترفع '+coach.clients.length+' عميل. اتأكدت إن كل التسجيلات اللي على الموبايل موجودة في السحابة.')}catch(e){st('فشل الرفع: '+(e.code||e.message))}};
+  document.getElementById('rb').onclick=()=>{const b=bks();if(!b.length){toast('مفيش نسخة');return}if(!confirm('هترجّع بيانات الموبايل لآخر نسخة احتياطية؟ اللي اترفع للسحابة هيفضل زي ما هو.'))return;coach=JSON.parse(localStorage.getItem(b[b.length-1]));save();toast('اتسترجعت');go({tab:'home'})};
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 
@@ -464,7 +472,8 @@ function clientToday(){
   }
   const d=me.prog.days[view.day];
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
-    return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+exImg(e.n)+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(e.rest):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
+    const alt=/\s+or\s+/i.test(e.n)?e.n.split(/\s+or\s+/i).map(x=>x.trim()).filter(Boolean):null;
+    return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+(alt?'<select data-ch="'+ei+'" style="margin:6px 0"><option value="">اختار التمرين اللي عملته</option>'+alt.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':exImg(e.n))+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(String(e.rest).replace(/^(\d+)\s*min$/i,(m,a)=>(a*60)+' s')):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div><div style="height:8px"></div>'+
     (e.note?'<div class="mut" style="direction:ltr;text-align:left">'+esc(e.note)+'</div>':'')+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
     '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
@@ -473,9 +482,9 @@ function clientToday(){
     app.querySelectorAll('.errmsg').forEach(x=>x.remove());app.querySelectorAll('input.err').forEach(x=>{x.classList.remove('err');x.style.borderColor=''});
     const sets=[];let first=null;
     const bad=(row,inp,msg)=>{inp.classList.add('err');inp.style.borderColor='#ff5a5f';if(!row.nextElementSibling||!row.nextElementSibling.classList.contains('errmsg')){const m=document.createElement('div');m.className='errmsg';m.style.cssText='color:#ff5a5f;font-size:12px;margin:2px 0 6px';m.textContent=msg;row.after(m)}if(!first)first=inp};
-    d.ex.forEach((e,ei)=>{const timed=/sec/i.test(e.reps||'');for(let i=1;i<=e.sets;i++){const row=app.querySelector('[data-row="'+ei+'-'+i+'"]'),wi=row.querySelector('[data-k="w"]'),ri=row.querySelector('[data-k="r"]');const w=num(wi.value),r=num(ri.value);
-      if(timed){if(r!=null)sets.push({ex:e.n,i,w:w==null?0:w,r});else if(w!=null)bad(row,ri,'اكتب الثواني اللي عملتها')}
-      else{if(w!=null&&r!=null)sets.push({ex:e.n,i,w,r});else if(w!=null)bad(row,ri,'اكتب التكرارات اللي عملتها');else if(r!=null)bad(row,wi,'اكتب الوزن اللي رفعته')}}});
+    d.ex.forEach((e,ei)=>{const timed=/sec/i.test(e.reps||'');const chs=app.querySelector('[data-ch="'+ei+'"]');const exn=chs&&chs.value?chs.value:e.n;if(chs&&!chs.value&&[...app.querySelectorAll('[data-row^="'+ei+'-"] input')].some(x=>x.value.trim())){bad(app.querySelector('[data-row="'+ei+'-1"]'),chs,'اختار أنهي تمرين عملته');return}for(let i=1;i<=e.sets;i++){const row=app.querySelector('[data-row="'+ei+'-'+i+'"]'),wi=row.querySelector('[data-k="w"]'),ri=row.querySelector('[data-k="r"]');const w=num(wi.value),r=num(ri.value);
+      if(timed){if(r!=null)sets.push({ex:exn,i,w:w==null?0:w,r});else if(w!=null)bad(row,ri,'اكتب الثواني اللي عملتها')}
+      else{if(w!=null&&r!=null)sets.push({ex:exn,i,w,r});else if(w!=null)bad(row,ri,'اكتب التكرارات اللي عملتها');else if(r!=null)bad(row,wi,'اكتب الوزن اللي رفعته')}}});
     if(first){first.scrollIntoView({block:'center'});first.focus();toast('فيه خانة ناقصة. اتعلّمت بالأحمر');return}
     if(!sets.length){toast('اكتب الوزن والتكرارات اللي عملتها فعلاً في مجموعة واحدة على الأقل');return}
     me.sessions.push({d:today(),day:d.name,sets});save();toast('اتحفظت الجلسة 💪');go({tab:'today'})};
