@@ -395,7 +395,7 @@ function clientPage(){
 }
 function programsPage(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">قوالب (اختياري)</h3><button class="btn sm" id="np">+ برنامج</button></div>'+
-  (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' أيام</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row"><button class="btn sm" data-as="'+p.id+'">تعيين لأكتر من عميل</button><button class="btn sm sec" data-ed="'+p.id+'">تعديل</button></div></div>').join('')||'<div class="empty">مفيش برامج</div>');
+  (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' يوم</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row"><button class="btn sm" data-as="'+p.id+'">تعيين لأكتر من عميل</button><button class="btn sm sec" data-ed="'+p.id+'">تعديل</button></div></div>').join('')||'<div class="empty">مفيش برامج</div>');
   document.getElementById('np').onclick=()=>go({tab:'edit',id:null});
   app.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>go({tab:'assign',id:b.dataset.as}));
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>go({tab:'edit',id:b.dataset.ed}));
@@ -633,6 +633,7 @@ function render(){
   if(me&&!coach){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab]||clientToday)();return}
   if(me&&coach&&['today','food','prog','send'].includes(view.tab)){clientNav();({today:clientToday,food:clientFood,prog:clientProg,send:clientSend}[view.tab])();return}
   if(!coach){setup();return}
+  document.getElementById('ttl').textContent='Fawzy Coach';
   coachNav();
   ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,more:morePage,lib:libPage}[view.tab]||coachHome)();
 }
