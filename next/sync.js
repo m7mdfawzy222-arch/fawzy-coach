@@ -4,6 +4,10 @@ import {getFirestore,doc,getDoc,getDocs,setDoc,collection,onSnapshot,runTransact
 // Web config is public by design. Security comes from Firestore rules + per-device binding.
 const app=initializeApp({apiKey:'AIzaSyAtzo3L6UAc53o9TUdL1ZsGMd2ypxh7n4Q',authDomain:'fawzy-coach.firebaseapp.com',projectId:'fawzy-coach',appId:'1:576684488871:web:7c357aa25d4835a9dc8382'});
 const auth=getAuth(app), db=getFirestore(app);
+// App Check is off until a reCAPTCHA v3 site key is put here (step 7). Leaving it empty
+// changes nothing; with a key it starts sending attestation tokens before enforcement is turned on.
+const APPCHECK_KEY='';
+if(APPCHECK_KEY){import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js').then(m=>{try{m.initializeAppCheck(app,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}).catch(()=>{})}
 const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
 const skey=s=>s.d+'|'+s.day+'|'+s.sets.map(t=>t.ex+t.i).join(',');
