@@ -8,7 +8,7 @@ const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
 const skey=s=>s.d+'|'+s.day+'|'+s.sets.map(t=>t.ex+t.i).join(',');
 function union(a,b,k){const m=new Map();(a||[]).concat(b||[]).forEach(x=>{const q=k(x);if(!m.has(q))m.set(q,x)});return [...m.values()]}
-const U={weights:(a,b)=>union(a,b,x=>x.d),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>union(a,b,x=>x.id)};
+const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>{const m=new Map();(a||[]).concat(b||[]).forEach(x=>{const q=m.get(x.id);if(!q)m.set(x.id,{...x});else if(x.del)q.del=true});return [...m.values()]}};
 function randCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,x=>{u();r(x)})});
 const S={
