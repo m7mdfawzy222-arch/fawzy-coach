@@ -791,7 +791,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.24';
+const APPVER='2.25';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -890,7 +890,7 @@ function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader(
 async function savePhoto(angle,file){const img=await shrinkImg(file);const ph={id:uid(),d:today(),angle,img};await idb.put(ph);
  const host=me&&!coach?me:(coach?coach.clients.find(x=>x.id===view.id):null);
  if(host){host.photoMeta=(host.photoMeta||[]).filter(x=>!(x.angle===angle&&x.d===ph.d));host.photoMeta.push({id:ph.id,d:ph.d,angle});save()}
- if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph)}catch(e){toast('الصورة اتحفظت على جهازك وهتتبعت مع المزامنة');render();return}}
+ if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph)}catch(e){toast('الصورة اتحفظت على جهازك بس لسه ما وصلتش للكابتن');render();return}}
  toast('اتحفظت الصورة');render()}
 async function hydratePhotos(){const els=[...document.querySelectorAll('img[data-ph]')];for(const el of els){try{const ph=await idb.get(el.dataset.ph);if(ph&&ph.img)el.src=ph.img}catch(e){}}}
 function photoCard(host,cid){const meta=(host.photoMeta||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
@@ -1117,6 +1117,23 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator
 handleHash();
 render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
+
+/* Back button: every screen change is a history entry, overlays too, so the phone Back goes one step back inside the app and only exits from the first (home) screen. */
+(function(){let lastKey=null,popping=false,ovs=[],skip=0;
+ const K=()=>JSON.stringify(view);
+ const _r=render;
+ try{history.replaceState({fc:1,v:JSON.parse(K())},'');lastKey=K()}catch(e){}
+ render=function(){const r=_r.apply(this,arguments);try{if(popping)return r;const k=K();
+  if(lastKey===null){history.replaceState({fc:1,v:JSON.parse(k)},'');lastKey=k}
+  else if(k!==lastKey){history.pushState({fc:1,v:JSON.parse(k)},'');lastKey=k}}catch(e){}return r};
+ const isOv=n=>n&&n.nodeType===1&&n.tagName==='DIV'&&/position:\s*fixed/.test(n.style.cssText)&&/inset:\s*0/.test(n.style.cssText);
+ new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(n=>{if(isOv(n)){ovs.push(n);history.pushState({fc:1,ov:1},'')}});
+  m.removedNodes.forEach(n=>{const i=ovs.indexOf(n);if(i>=0){ovs.splice(i,1);if(history.state&&history.state.ov){skip++;history.back()}}})})).observe(document.body,{childList:true});
+ window.addEventListener('popstate',e=>{
+  if(skip>0){skip--;return}
+  if(ovs.length){const n=ovs.pop();n.remove();return}
+  const st=e.state;if(st&&st.v){popping=true;try{view=st.v;lastKey=K();render()}finally{popping=false}}});
+})();
 </script>
 </body>
-</html>
+                                                                                                                   </html>
