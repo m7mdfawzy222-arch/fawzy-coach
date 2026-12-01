@@ -100,7 +100,7 @@ const S={
     const ref=doc(db,'clients',c.id);
     return runTransaction(db,async t=>{
       const s=await t.get(ref);const d=s.exists()?s.data():{weights:[],sessions:[],foods:[]};
-      const pos=v=>(+v>0?+v:null);const out={name:c.name,kcal:pos(c.kcal),protein:pos(c.protein),carb:pos(c.carb),fat:pos(c.fat),prog:clean(prog||c.prog||{}),meals:clean(c.meals||[]),updated:Date.now()};
+      const pos=v=>(+v>0?+v:null);const out={name:c.name,kcal:pos(c.kcal),protein:pos(c.protein),carb:pos(c.carb),fat:pos(c.fat),prog:clean(prog||c.prog||{}),meals:clean(c.meals||[]),updated:Date.now(),rests:clean(d.rests||[]),photos:clean(d.photos||[]),photoMeta:clean(d.photoMeta||[])};
       for(const k of ['weights','sessions','foods'])out[k]=clean(U[k](d[k],c[k]));
       t.set(ref,out);return out;
     });
@@ -137,10 +137,15 @@ const S={
     return runTransaction(db,async t=>{
       const s=await t.get(ref);const d=s.data();const out={};
       out.weights=clean(appendNew(d.weights,me.weights,x=>x.t?'t'+x.t:x.d+'|'+x.w));out.sessions=clean(appendNew(d.sessions,me.sessions,skey));out.foods=clean(appendFoods(d.foods,me.foods));
+      out.rests=clean([...new Set([...(d.rests||[]),...(me.rests||[])])].sort());
+      {const m=new Map();[...(d.photoMeta||[]),...(me.photoMeta||[])].forEach(x=>{if(x&&x.id!=null)m.set(x.id,{id:x.id,d:x.d,angle:x.angle})});out.photoMeta=clean([...m.values()])}
       out.updated=Date.now();t.update(ref,out);return {...d,...out};
     });
   },
-  merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);return into},
+  merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);
+    into.rests=[...new Set([...(into.rests||[]),...(from.rests||[])])].sort();
+    {const m=new Map();[...(into.photoMeta||[]),...(from.photoMeta||[])].forEach(x=>{if(x&&x.id!=null)m.set(x.id,{id:x.id,d:x.d,angle:x.angle})});into.photoMeta=[...m.values()]}
+    return into},
   async clientPullFull(cid){const s=await getDoc(doc(db,'clients',cid));return s.exists()?s.data():null},
   async clientPullCoach(cid){const s=await getDoc(doc(db,'clients',cid));const d=s.data()||{};return {meals:d.meals||[]}},
   mergeCoach,
@@ -155,6 +160,12 @@ const S={
     for(const p of coach.programs||[])await put('p_'+p.id,p,{mod:p.mod||0});
     await put('meta',{gone:coach.gone||[]},{gone:coach.gone||[]});
     return {n,sigs:sg}},
+  // Client: latest progress photo per angle lives in the client doc (private, same path as all client data). History stays on devices.
+  async photoPush(cid,ph){const u=await ready();if(!u)throw new Error('no-auth');
+    const ref=doc(db,'clients',cid);
+    return runTransaction(db,async t=>{const s=await t.get(ref);if(!s.exists())throw new Error('nodoc');const d=s.data();
+      const arr=(d.photos||[]).filter(x=>x.angle!==ph.angle);arr.push({id:ph.id,d:ph.d,angle:ph.angle,img:ph.img});
+      t.update(ref,{photos:clean(arr),updated:Date.now()});return arr.length})},
   async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
