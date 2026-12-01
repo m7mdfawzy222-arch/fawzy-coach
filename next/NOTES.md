@@ -11,6 +11,7 @@ Nothing here is secret. No keys, passwords or client data. Old versions and the 
 - 2.7-2.14: see earlier notes below.
 - 2.15: personal page "برنامجي" (own program, own meals, done ticks), meals logging fix for plan items without database fields, weight box fix for clients with no weight.
 - 2.16: import file can now UPDATE existing clients and programs. A file with "update":true replaces the program days, meals, kcal/protein targets and goal of clients whose id already exists; weights, sessions, foods and measures are kept. Without the flag it still only adds new clients. Also a guard so a session without a sets array cannot break the deload card.
+- 2.17: import from file is tolerant and tells you why it failed. It strips a UTF-8 BOM (the usual reason a .txt copy sent on WhatsApp read as "الملف مش سليم"), trims, and accepts extra text before/after the JSON. A file that still will not parse now shows its size, name and first characters; a JSON that is not a client file lists its keys. The More page shows the app version.
 Not tested on a device: 2.3 onward (no emulator available). Web copy is tested in headless Chrome.
 
 ## How it works
