@@ -134,13 +134,16 @@ const S={
   async clientPush(me){
     const u=await ready();if(!u)throw new Error('no-auth');
     const ref=doc(db,'clients',me.id);
-    return runTransaction(db,async t=>{
+    const run=extra=>runTransaction(db,async t=>{
       const s=await t.get(ref);const d=s.data();const out={};
       out.weights=clean(appendNew(d.weights,me.weights,x=>x.t?'t'+x.t:x.d+'|'+x.w));out.sessions=clean(appendNew(d.sessions,me.sessions,skey));out.foods=clean(appendFoods(d.foods,me.foods));
-      out.rests=clean([...new Set([...(d.rests||[]),...(me.rests||[])])].sort());
-      {const m=new Map();[...(d.photoMeta||[]),...(me.photoMeta||[])].forEach(x=>{if(x&&x.id!=null)m.set(x.id,{id:x.id,d:x.d,angle:x.angle})});out.photoMeta=clean([...m.values()])}
+      if(extra){out.rests=clean([...new Set([...(d.rests||[]),...(me.rests||[])])].sort());
+        const m=new Map();[...(d.photoMeta||[]),...(me.photoMeta||[])].forEach(x=>{if(x&&x.id!=null)m.set(x.id,{id:x.id,d:x.d,angle:x.angle})});out.photoMeta=clean([...m.values()])}
       out.updated=Date.now();t.update(ref,out);return {...d,...out};
     });
+    // Rules only let a client touch weights/sessions/foods/updated. Try the extra fields (rests, photo list) and fall back to logs only, so logs always sync.
+    if(S.extraOK!==false){try{const r=await run(true);S.extraOK=true;return r}catch(e){if(String(e&&e.code||e).indexOf('permission')<0)throw e;S.extraOK=false}}
+    return run(false);
   },
   merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);
     into.rests=[...new Set([...(into.rests||[]),...(from.rests||[])])].sort();
