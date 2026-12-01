@@ -25,6 +25,11 @@ main{padding:14px 16px}
 .row{display:flex;align-items:center;gap:10px}
 .sp{flex:1}
 .mut{color:var(--mut);font-size:13px}
+.btn:active,.chip:active,nav button:active,.fab:active{transform:scale(.96);filter:brightness(1.2);transition:transform .05s}
+html,body,button,.btn,.chip,input,select,a{touch-action:manipulation}
+.btn.busy{opacity:.65;pointer-events:none}
+.btn.done{background:#2e9e5b!important;color:#fff!important;animation:popd .35s}
+@keyframes popd{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 .btn{background:var(--ac);color:var(--acd);border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
 .btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
 .btn.sm{padding:9px 12px;min-height:40px;min-width:40px;font-size:13px;border-radius:10px}
@@ -272,7 +277,8 @@ async function pullClientLogs(c){
   catch(e){return {err:String(e&&e.code||e&&e.message||e)}}
 }
 window.addEventListener('sync-ready',()=>{startWatch();if(coach)coachBackupSync();if(me&&me.synced)clientSync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&coach&&window.SYNC){ensureWatch();coachBackupSync()}if(!document.hidden&&me&&me.synced&&!coach)clientSync()});
+addEventListener('pagehide',()=>{try{if(me&&view.tab==='today'&&view.day!=null&&document.getElementById('fin'))draftFlush(view.day)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{if(me&&view.tab==='today'&&view.day!=null&&document.getElementById('fin'))draftFlush(view.day)}catch(e){}}if(!document.hidden&&coach&&window.SYNC){ensureWatch();coachBackupSync()}if(!document.hidden&&me&&me.synced&&!coach)clientSync()});
 function syncCard(){
   app.insertAdjacentHTML('beforeend','<div class="card"><h3>ابدأ من جديد</h3><p class="mut">بيمسح كل العملاء وبياناتهم من الجهاز ده (وزن، تمارين، وجبات، لينكات). مكتبة التمارين والأكل والإعدادات والتطبيق نفسه بيفضلوا. الأول بينزّل ملف نسخة احتياطية.</p><button class="btn bad full" id="rst">ابدأ من جديد (مسح العملاء)</button></div>');
   document.getElementById('rst').onclick=()=>{if(!confirm('هتمسح كل العملاء وبياناتهم من الجهاز ده. هينزل ملف نسخة احتياطية الأول. متأكد؟'))return;
@@ -309,6 +315,24 @@ function clientDiff(c,out){
     const a=c[k]==null?'':String(c[k]),b=out[k]==null?'':String(out[k]);if(a!==b)bad.push(lab+': موبايل "'+a+'" - سحابة "'+b+'"')});
   return bad}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}}
+function ack(btn,label,ms){buzz(18);if(!btn||!btn.isConnected)return;const o=btn.textContent;btn.classList.add('done');btn.textContent=label||'✓ تم';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('done');btn.textContent=o}},ms||800)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.btn,.chip,[data-day]'))buzz(8)},{passive:true});
+// Workout draft: values typed on a workout page are kept (no expiry) until the session is saved. Ignored if the coach changed that day's exercises.
+function draftsGet(){const d=store.get('fc_drafts')||{};let ch=false;Object.keys(d).forEach(k=>{if(!d[k]||!d[k].vals){delete d[k];ch=true}});if(ch)store.set('fc_drafts',d);return d}
+function daySig(dayIdx){try{return me.prog.days[dayIdx].ex.map(e=>e.n+':'+e.sets).join('|')}catch(e){return ''}}
+function draftKey(dayIdx){return (me&&me.prog&&me.prog.name||'')+'|'+dayIdx}
+let draftT=null;
+function draftSave(dayIdx){clearTimeout(draftT);draftT=setTimeout(()=>draftFlush(dayIdx),250)}
+function draftFlush(dayIdx){const vals={};app.querySelectorAll('input[data-k]').forEach(x=>{if(x.value!=='')vals[x.dataset.e+'-'+x.dataset.i+'-'+x.dataset.k]=x.value});
+  const ch={};app.querySelectorAll('select[data-ch]').forEach(x=>{if(x.value)ch[x.dataset.ch]=x.value});
+  const d=draftsGet(),k=draftKey(dayIdx);
+  if(!Object.keys(vals).length&&!Object.keys(ch).length){delete d[k]}else d[k]={st:(d[k]&&d[k].st)||Date.now(),mod:Date.now(),sig:daySig(dayIdx),vals,ch};
+  store.set('fc_drafts',d)}
+function draftApply(dayIdx){const dr=draftsGet()[draftKey(dayIdx)];if(!dr||(dr.sig&&dr.sig!==daySig(dayIdx)))return 0;let n=0;
+  app.querySelectorAll('input[data-k]').forEach(x=>{const v=dr.vals[x.dataset.e+'-'+x.dataset.i+'-'+x.dataset.k];if(v!=null){x.value=v;n++}});
+  app.querySelectorAll('select[data-ch]').forEach(x=>{const v=dr.ch&&dr.ch[x.dataset.ch];if(v){x.value=v}});return n}
+function lastSets(ex){let r=null;me.sessions.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).some(s=>{const t=s.sets.filter(x=>x.ex===ex);if(t.length){r={d:s.d,sets:t.slice().sort((a,b)=>a.i-b.i)};return true}});return r}
 
 /* ---------- link handling ---------- */
 function mergeImport(d){
@@ -481,7 +505,7 @@ function clientPage(){
   document.getElementById('back').onclick=()=>go({tab:'clients'});
   document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await cpush(c,progFor(c));const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
   document.getElementById('rv').onclick=async()=>{if(!confirm('تفصل كل أجهزة '+c.name+'؟ هيحتاج لينك ربط جديد.'))return;try{const n=await SYNC.revoke(c.id);toast('اتفصل '+n+' جهاز')}catch(e){toast('فشل: '+(e.code||e.message))}};
-  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights.push({d:today(),w:v,t:Date.now()});save();render()};
+  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights.push({d:today(),w:v,t:Date.now()});save();buzz(20);toast('✓ تم تسجيل الوزن');render()};
   document.getElementById('mp').onclick=()=>go({tab:'meals',id:c.id});
   document.getElementById('ts').onclick=()=>{const k2=num(document.getElementById('tk').value);if(k2!=null&&k2<1000&&!confirm('هدف السعرات ('+Math.round(k2)+') قليل جداً ليوم كامل. متأكد إنه صح؟'))return;const p2=num(document.getElementById('tp').value),cb=num(document.getElementById('tc').value),ft=num(document.getElementById('tf').value);
     const lw=(c.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0];
@@ -576,7 +600,7 @@ function newClient(){
 function measuresCard(c){const ms=(c.measures||[]).slice().sort((a,b)=>b.t-a.t);
   return '<div class="card"><h3>قياسات الجسم</h3>'+(ms.length?ms.slice(0,4).map(m=>'<div class="chk" style="display:block"><span class="mut">'+m.d+'</span><div class="tag">'+MKEYS.filter(k=>m[k[0]]!=null).map(k=>k[1]+' '+m[k[0]]).join(' · ')+'</div></div>').join(''):'<div class="empty">لسه مفيش قياسات</div>')+
   '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">'+MKEYS.map(k=>'<input class="msn" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 30%">').join('')+'</div><button class="btn full" id="msa" style="margin-top:8px">حفظ القياسات</button></div>'}
-function bindMeasures(c){const b=document.getElementById('msa');if(!b)return;b.onclick=()=>{const m={};app.querySelectorAll('.msn').forEach(i=>{const v=num(i.value);if(v!=null)m[i.dataset.k]=v});if(!Object.keys(m).length){toast('اكتب قياس واحد على الأقل');return}(c.measures=c.measures||[]).push(Object.assign({id:uid(),d:today(),t:Date.now()},m));save();render()}}
+function bindMeasures(c){const b=document.getElementById('msa');if(!b)return;b.onclick=()=>{const m={};app.querySelectorAll('.msn').forEach(i=>{const v=num(i.value);if(v!=null)m[i.dataset.k]=v});if(!Object.keys(m).length){toast('اكتب قياس واحد على الأقل');return}(c.measures=c.measures||[]).push(Object.assign({id:uid(),d:today(),t:Date.now()},m));save();buzz(20);toast('✓ تم تسجيل القياس');render()}}
 function pickEx(cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:40;overflow:auto;padding:12px';let q='',g='all';
   const groups=['all'].concat([...new Set(LIB.map(e=>e.g))]);
   const draw=()=>{const r=LIB.filter(e=>(g==='all'||e.g===g)&&e.n.toLowerCase().includes(q.toLowerCase()));
@@ -708,10 +732,14 @@ function clientToday(){normTargets();
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
     const alt=/\s+or\s+/i.test(e.n)?e.n.split(/\s+or\s+/i).map(x=>x.trim()).filter(Boolean):null;
     return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+(alt?'<select data-ch="'+ei+'" style="margin:6px 0"><option value="">اختار التمرين اللي عملته</option>'+alt.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':exImg(e.n))+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(String(e.rest).replace(/^(\d+)\s*min$/i,(m,a)=>(a*60)+' s')):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div>'+((l&&!timed&&progHit(e,l))?'<div class="mut" style="color:var(--ok,#4fd1a5)">اقتراح: وصلت لأعلى تكرارات المدى المرة اللي فاتت. لو الفورمة كويسة جرّب تزود وزن بسيط (حوالي 2.5 كجم) واسأل الكابتن.</div>':'')+'<div style="height:8px"></div>'+
-    (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
+    (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' كجم × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
     '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
-  document.getElementById('back').onclick=()=>go({tab:'today'});
+  const dIdx=view.day;const nDr=draftApply(dIdx);
+  app.addEventListener('input',function _dr(e){if(view.tab!=='today'||view.day!==dIdx||!document.getElementById('fin')){app.removeEventListener('input',_dr);return}draftSave(dIdx)});
+  app.addEventListener('change',function _dc(e){if(view.tab!=='today'||view.day!==dIdx||!document.getElementById('fin')){app.removeEventListener('change',_dc);return}draftSave(dIdx)});
+  if(nDr)toast('رجّعتلك اللي كتبته قبل كده. لسه ما اتحفظش');
+  document.getElementById('back').onclick=()=>{draftFlush(dIdx);go({tab:'today'})};
   document.getElementById('fin').onclick=()=>{
     app.querySelectorAll('.errmsg').forEach(x=>x.remove());app.querySelectorAll('input.err').forEach(x=>{x.classList.remove('err');x.style.borderColor=''});
     const sets=[];let first=null;
@@ -721,7 +749,7 @@ function clientToday(){normTargets();
       else{if(w!=null&&r!=null)sets.push({ex:exn,i,w,r});else if(w!=null)bad(row,ri,'اكتب التكرارات اللي عملتها');else if(r!=null)bad(row,wi,'اكتب الوزن اللي رفعته')}}});
     if(first){first.scrollIntoView({block:'center'});first.focus();toast('فيه خانة ناقصة. اتعلّمت بالأحمر');return}
     if(!sets.length){toast('اكتب الوزن والتكرارات اللي عملتها فعلاً في مجموعة واحدة على الأقل');return}
-    const prs=prCheck(sets);me.sessions.push({d:today(),day:d.name,sets});save();toast(prs.length?'رقم قياسي جديد في '+prs.slice(0,2).join(' و')+' 🏆':'اتحفظت الجلسة 💪');go({tab:'today'})};
+    const prs=prCheck(sets);const fb=document.getElementById('fin');fb.classList.add('busy');me.sessions.push({d:today(),day:d.name,sets});{const dd=draftsGet();delete dd[draftKey(dIdx)];store.set('fc_drafts',dd)}save();buzz(25);toast(prs.length?'✓ تم الحفظ. رقم قياسي جديد في '+prs.slice(0,2).join(' و')+' 🏆':'✓ تم. اتحفظت الجلسة 💪');go({tab:'today'})};
 }
 let foodEdit=null;
 function mealSum(items){const t={kcal:0,p:0,c:0,f:0};(items||[]).forEach(i=>{t.kcal+=i.kcal||0;t.p+=i.p||0;t.c+=i.c||0;t.f+=i.f||0});return t}
@@ -776,7 +804,7 @@ function clientFood(){normTargets();
   bindFoodPicker();
   const rfp=document.getElementById('rfp');if(rfp)rfp.onclick=async()=>{toast('بحدّث...');syncBusy=false;await clientSync();render();toast(me.syncErr?'مقدرتش أحدّث: '+me.syncErr:'اتحدّثت: '+(me.meals||[]).length+' وجبات')};
   app.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const f=recentFoods()[+b.dataset.rec];if(!f)return;const cp=Object.assign({},f,{id:uid(),d:today(),t:Date.now()});delete cp.del;addFood(me,cp);save();toast('اتسجلت تاني');render()});
-  document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}addFood(me,{id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
+  document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}addFood(me,{id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();buzz(20);toast('✓ تم إضافة الأكل');render()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
   const ry=document.getElementById('ry');if(ry)ry.onclick=()=>{yItems.forEach(it=>{const cp=Object.assign({},it,{id:uid(),d:today(),t:Date.now()});delete cp.del;addFood(me,cp)});save();toast('اتكرر أكل أمس');render()};
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{foodEdit=b.dataset.ed;render()});
@@ -812,7 +840,7 @@ function clientProg(){
   const w=weightsOf(me), m=bestByEx(me.sessions);
   app.innerHTML='<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
   historyCard(me)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
-  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}me.weights.push({d:today(),w:v,t:Date.now()});save();render()};
+  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}const wb=document.getElementById('wa');me.weights.push({d:today(),w:v,t:Date.now()});save();buzz(20);toast('✓ تم تسجيل الوزن');render()};
 }
 function clientSend(){
   document.getElementById('ttl').textContent='إرسال للمدرب';
@@ -844,4 +872,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-                                                                                 </html>
+</html>
