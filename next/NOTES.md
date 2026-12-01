@@ -76,3 +76,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2.13
 - exdb data inlined in index.html (GitHub upload renamed exdb.js to 1-exdb.js / 3-exdb.js; those two stray files are in next/ and can be deleted later with the owner's OK).
 - "Add myself" also adds the meals (training-day plan from the owner's nutrition notes) and targets 2650 kcal / 200 g protein. Chicken breast raw values (120 kcal, 22.5 g protein, 2.6 g fat per 100 g) are typical USDA figures typed in by hand, not read from the app's USDA file.
+
+## 2.14
+- Personal page "برنامجي" (button at the top of the coach home). Data in coach.own only (program PDF v11, meals, targets 2650/200, weights, sessions, foods, ticks). It reuses the client workout/food/progress screens by setting the in-memory `me` to coach.own; save() never writes it to fc_client; it is not a client, is not in coach.clients/programs, and is not uploaded by the coach backup (which only sends c_/p_/meta). "المدرب" tab returns to the coach and restores the previous `me`.
+- Done ticks (warm-up 10 min, stretches, cardio) per day, stored in coach.own.ticks. Only on the personal page for now.
+- Removed the "add myself as client" button.
