@@ -203,14 +203,30 @@ let me = store.get('fc_client');     // client-side copy: {id,name,kcal,protein,
 let view = {tab:'home'};
 if(me&&!coach) view={tab:'today'};
 const app=document.getElementById('app'), nav=document.getElementById('nav');
-function save(){ if(coach) store.set('fc_coach',coach); if(me) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
+function touchMods(){const sc=o=>{const x={};Object.keys(o).forEach(k=>{if(!['weights','sessions','foods','measures','cloud','cloudAt','_sig','lastSync','mod'].includes(k))x[k]=o[k]});return JSON.stringify(x)};
+  [...(coach.clients||[]),...(coach.programs||[])].forEach(o=>{const g=sc(o);if(o._sig===undefined)o._sig=g;else if(o._sig!==g){o._sig=g;o.mod=Date.now()}})}
+function save(){ if(coach)touchMods(); if(coach) store.set('fc_coach',coach); if(me) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
 /* Coach: every plan change (targets, program, meals) is uploaded on its own a few seconds after it happens,
    so a linked client never keeps an old or half-built plan. Uploads only when signed in with the coach Google account. */
+let bkBusy=false;const bkSigs=store.get('fc_bk_sigs')||{};
+async function coachBackupSync(manual){
+  if(bkBusy||!coach||!window.SYNC)return {status:'busy'};bkBusy=true;
+  try{const u=await SYNC.user();if(!SYNC.isCoach(u))return {status:'signedout'};
+    // safety copy of the device data before merging anything
+    const ts=Date.now();try{localStorage.setItem('fc_coach_backup_'+ts,JSON.stringify(coach));Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    const remote=await SYNC.coachBackupPull();const st=SYNC.mergeCoach(coach,remote);
+    const r=await SYNC.coachBackupPush(coach,bkSigs);store.set('fc_bk_sigs',r.sigs);store.set('fc_coach',coach);
+    st.uploaded=r.n.up;st.tooBig=r.n.tooBig;st.status='ok';st.at=Date.now();store.set('fc_bk_last',{at:st.at,addedClients:st.addedClients,uploaded:st.uploaded});
+    if(st.addedClients||st.addedPrograms)render();return st}
+  catch(e){return {status:'error',code:String(e&&e.code||e&&e.message||e)}}
+  finally{bkBusy=false}
+}
 let cpT=null;const cpSig={},cpState={};
 const planSig=c=>JSON.stringify([c.name,c.kcal,c.protein,c.carb,c.fat,c.meals||[],c.programId,c.prog||null]);
 function schedCoachPush(){clearTimeout(cpT);cpT=setTimeout(coachAutoPush,2500)}
 async function coachAutoPush(){
   if(!window.SYNC||!coach)return;
+  coachBackupSync().then(r=>{cpState.bk=r&&r.status==='error'?r.code:null});
   try{const u=await SYNC.user();if(!SYNC.isCoach(u)){cpState.signedOut=true;return}cpState.signedOut=false;
     for(const c of coach.clients){const sg=planSig(c)+JSON.stringify(progFor(c));if(!(c.cloud||c.lastSync)||cpSig[c.id]===sg)continue;
       try{await cpush(c,progFor(c));cpSig[c.id]=sg;c.cloudAt=Date.now();cpState[c.id]=null}catch(e){cpState[c.id]=String(e&&e.code||e)}}
@@ -240,9 +256,15 @@ async function startWatch(){
     if(n1!==n0){c.lastSync=today();save();if(view.tab==='client'&&view.id===id||view.tab==='home'||view.tab==='clients')render()}
   });
 }
-window.addEventListener('sync-ready',()=>{startWatch();if(me&&me.synced)clientSync()});
+window.addEventListener('sync-ready',()=>{startWatch();if(coach)coachBackupSync();if(me&&me.synced)clientSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.synced&&!coach)clientSync()});
 function syncCard(){
+  app.insertAdjacentHTML('beforeend','<div class="card"><h3>ابدأ من جديد</h3><p class="mut">بيمسح كل العملاء وبياناتهم من الجهاز ده (وزن، تمارين، وجبات، لينكات). مكتبة التمارين والأكل والإعدادات والتطبيق نفسه بيفضلوا. الأول بينزّل ملف نسخة احتياطية.</p><button class="btn bad full" id="rst">ابدأ من جديد (مسح العملاء)</button></div>');
+  document.getElementById('rst').onclick=()=>{if(!confirm('هتمسح كل العملاء وبياناتهم من الجهاز ده. هينزل ملف نسخة احتياطية الأول. متأكد؟'))return;
+    try{const b=new Blob([JSON.stringify(coach,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='clients-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    try{localStorage.setItem('fc_coach_backup_reset_'+Date.now(),JSON.stringify(coach))}catch(e){}
+    coach.gone=[...new Set([...(coach.gone||[]),...coach.clients.map(c=>c.id)])];coach.clients=[];save();
+    coachBackupSync();go({tab:'home'});toast('اتمسح. التطبيق بدأ من جديد.')};
   app.insertAdjacentHTML('afterbegin','<div class="card"><h3>المزامنة التلقائية</h3><p class="mut" id="sst">بتخلي تسجيلات العملاء توصلك لوحدها. محتاج تسجل دخول بحساب جوجل بتاعك مرة واحدة.</p><button class="btn full" id="gs">دخول بحساب جوجل</button><div style="height:8px"></div><button class="btn sec full" id="pa">رفع العملاء والبرامج للسحابة (مع نسخة احتياطية)</button><div style="height:8px"></div><button class="btn sec full" id="rb">رجوع لآخر نسخة قبل الرفع</button><p class="mut" id="bk"></p></div>');
   const bks=()=>Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')).sort();
   const showBk=()=>{const b=bks();document.getElementById('bk').textContent=b.length?'آخر نسخة احتياطية: '+new Date(+b[b.length-1].split('_').pop()).toLocaleString('ar-EG')+' ('+b.length+' محفوظة). الرجوع بيرجّع الموبايل بس ومش بيمسح اللي اترفع.':'مفيش نسخة احتياطية لسه.'};showBk();
@@ -380,7 +402,7 @@ function setup(){
   document.getElementById('b1').onclick=async()=>{const o=document.getElementById('su');o.textContent='بيفتح تسجيل الدخول...';
     try{let u=await SYNC.user();if(!SYNC.isCoach(u))u=await SYNC.coachSignIn();
       if(!coach){coach={clients:[],programs:[]};save()}
-      o.textContent='';go({tab:'home'})}
+      o.textContent='بجيب بياناتك من السحابة...';const bk=await coachBackupSync();o.textContent='';go({tab:'home'});if(bk.status==='ok')toast(bk.addedClients?'رجعت '+bk.addedClients+' عميل من النسخة السحابية':'متزامن مع النسخة السحابية');else if(bk.status==='error')toast('النسخة السحابية: '+bk.code)}
     catch(e){o.textContent=(e&&e.message==='not-coach')?'الحساب ده مش حساب المدرب.':'مقدرتش أسجل الدخول: '+((e&&(e.code||e.message))||'')}};
 }
 function go(v){view=v;render()}
@@ -458,7 +480,7 @@ function clientPage(){
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   app.insertAdjacentHTML('beforeend','<button class="btn fab" id="fab">🍽 ضيف أكل</button>');document.getElementById('fab').onclick=()=>go({tab:'meals',id:c.id});
   (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.innerHTML='<b style="color:var(--wr,#e8a33d)">مش مسجّل دخول جوجل.</b> أي تعديل في الخطة مش هيوصل للعميل المربوط. سجّل دخول من تبويب "أكتر".';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):'')+(c.cloudAt?' · الخطة اترفعت '+new Date(c.cloudAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):' · الخطة لسه ما اترفعتش من الجلسة دي'):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
-  document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
+  document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.gone=[...new Set([...(coach.gone||[]),c.id])];coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
 }
 function programsPage(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">قوالب (اختياري)</h3><button class="btn sm" id="np">+ برنامج</button></div>'+
@@ -801,4 +823,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-</html>
+ </html>
