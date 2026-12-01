@@ -241,6 +241,7 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/
 const b64d=s=>{s=String(s).replace(/%3D/gi,'=').replace(/[^A-Za-z0-9_\-+\/=].*$/s,'').replace(/=+$/,'');return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))};
 async function b64z(o){const data=new TextEncoder().encode(JSON.stringify(o));const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(data);w.close();const buf=await new Response(cs.readable).arrayBuffer();const u=new Uint8Array(buf);let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function inflateB64(z){const bin=Uint8Array.from(atob(String(z).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(bin);w.close();return await new Response(ds.readable).text()}
+const ARRIVED_LINK=(location.hash||'').length>1;
 const base=()=>(location.hostname==='localhost'&&location.protocol==='https:')?'https://m7mdfawzy222-arch.github.io/fawzy-coach/next/':location.origin+location.pathname;
 const num=v=>{v=String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[\u200e\u200f\s٬]/g,'');v=v.replace(/([0-9])[،,]([0-9]{3})(?![0-9])/g,'$1$2').replace(/[٫،,]/g,'.');v=parseFloat(v);return isNaN(v)?null:v};
 
@@ -500,10 +501,10 @@ const wkey=w=>w.t?'t'+w.t:w.d+'|'+w.w;
 
 /* ---------- COACH VIEWS ---------- */
 function setup(){
-  app.innerHTML='<div class="card"><h3>Coach Fawzy</h3><p class="mut">التطبيق ده للكابتن محمد فوزي وعملائه. دخول المدرب بحساب جوجل بتاعه بس. العميل بيدخل من اللينك اللي المدرب بيبعتهوله.</p>'+
-  '<button class="btn full" id="b1">دخول المدرب (حساب جوجل)</button><p class="mut" id="su"></p></div>'+
+  app.innerHTML='<div class="card"><h3>Coach Fawzy</h3><p class="mut">التطبيق ده لكوتش فوزي وعملائه. '+(ARRIVED_LINK?'العميل بيدخل من اللينك اللي المدرب بعتهوله.':'دخول المدرب بحساب جوجل بتاعه بس. العميل بيدخل من اللينك اللي المدرب بيبعتهوله.')+'</p>'+
+  (ARRIVED_LINK?'':'<button class="btn full" id="b1">دخول المدرب (حساب جوجل)</button>')+'<p class="mut" id="su"></p></div>'+
   '<div class="brand"><b>Train smart. Track everything.</b>اتمرن صح. سجّل كل حاجة.</div><p class="mut" style="text-align:center">لو أنت عميل: افتح اللينك اللي المدرب بعتهولك.</p><p class="mut" style="text-align:center">لو اللينك فتح جوه واتساب، دوس على ⋯ فوق واختار "افتح في المتصفح" عشان تسجيلك يتحفظ صح.</p>';
-  document.getElementById('b1').onclick=async()=>{const o=document.getElementById('su');o.textContent='بيفتح تسجيل الدخول...';
+  const b1el=document.getElementById('b1');if(b1el)b1el.onclick=async()=>{const o=document.getElementById('su');o.textContent='بيفتح تسجيل الدخول...';
     try{let u=await SYNC.user();if(!SYNC.isCoach(u))u=await SYNC.coachSignIn();
       if(!coach){coach={clients:[],programs:[]};save()}
       ensureWatch();o.textContent='بجيب بياناتك من السحابة...';const bk=await coachBackupSync();o.textContent='';go({tab:'home'});if(bk.status==='ok')toast(bk.addedClients?'رجعت '+bk.addedClients+' عميل من النسخة السحابية':'متزامن مع النسخة السحابية');else if(bk.status==='error')toast('النسخة السحابية: '+bk.code)}
@@ -729,7 +730,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.20';
+const APPVER='2.21';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1027,4 +1028,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-</html>
+ </html>
