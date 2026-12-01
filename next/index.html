@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px;di
 header h1{font-size:19px;margin:0}
 .ximg{width:100%;border-radius:12px;margin:8px 0;background:var(--card2);display:block}
 .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
-.chip{display:inline-block;min-height:36px;padding:9px 13px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:0;font-family:inherit;cursor:pointer}.chip.on{background:var(--ac);color:var(--acd);font-weight:800}
+.chip{display:inline-block;min-height:40px;padding:11px 14px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:0;font-family:inherit;cursor:pointer}.chip.on{background:var(--ac);color:var(--acd);font-weight:800}
 .brand{text-align:center;padding:18px 10px;color:var(--mut)}.brand b{color:var(--ac);display:block;font-size:15px}
 .logo{width:34px;height:34px;border-radius:10px;background:var(--ac);color:var(--acd);display:grid;place-items:center;font-weight:900;font-size:18px;font-family:Arial}
 main{padding:14px 16px}
@@ -54,9 +54,9 @@ nav button.on{color:var(--ac)}
 .alert{border-radius:14px;padding:12px;margin-bottom:12px;background:#3a2a08;border:1px solid var(--warn);color:#ffe2b0}
 .alert.ok{background:#0F3D3E;border-color:#2E6F73;color:#EADCC8}
 .ex{direction:ltr;text-align:left;font-weight:700}
-.chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk{display:flex;align-items:center;gap:10px;padding:12px 0;min-height:48px;border-bottom:1px solid var(--line)}
 .mac{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--mut,#9aa3a9);margin-top:2px}.mac span{white-space:nowrap}.mac b{color:var(--tx,#e8ecef)}
-.chk input{width:22px;height:22px;accent-color:var(--ac)}
+.chk input{width:40px;min-width:40px;height:40px;min-height:40px;flex:none;accent-color:var(--ac)}
 .fab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 4px 14px #0008;min-height:48px;border-radius:99px;padding:12px 18px}.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.today b{display:block;font-size:20px}.today .mut{font-size:12px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 svg text{fill:var(--mut);font-size:10px;font-family:Arial}
@@ -203,7 +203,20 @@ let me = store.get('fc_client');     // client-side copy: {id,name,kcal,protein,
 let view = {tab:'home'};
 if(me&&!coach) view={tab:'today'};
 const app=document.getElementById('app'), nav=document.getElementById('nav');
-function save(){ if(coach) store.set('fc_coach',coach); if(me) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); }
+function save(){ if(coach) store.set('fc_coach',coach); if(me) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
+/* Coach: every plan change (targets, program, meals) is uploaded on its own a few seconds after it happens,
+   so a linked client never keeps an old or half-built plan. Uploads only when signed in with the coach Google account. */
+let cpT=null;const cpSig={},cpState={};
+const planSig=c=>JSON.stringify([c.name,c.kcal,c.protein,c.carb,c.fat,c.meals||[],c.programId,c.prog||null]);
+function schedCoachPush(){clearTimeout(cpT);cpT=setTimeout(coachAutoPush,2500)}
+async function coachAutoPush(){
+  if(!window.SYNC||!coach)return;
+  try{const u=await SYNC.user();if(!SYNC.isCoach(u)){cpState.signedOut=true;return}cpState.signedOut=false;
+    for(const c of coach.clients){const sg=planSig(c)+JSON.stringify(progFor(c));if(!(c.cloud||c.lastSync)||cpSig[c.id]===sg)continue;
+      try{await cpush(c,progFor(c));cpSig[c.id]=sg;c.cloudAt=Date.now();cpState[c.id]=null}catch(e){cpState[c.id]=String(e&&e.code||e)}}
+    store.set('fc_coach',coach)}catch(e){}
+}
+async function cpush(c,p){const o=await SYNC.coachPush(c,p);c.cloud=true;cpSig[c.id]=planSig(c)+JSON.stringify(p);c.cloudAt=Date.now();return o}
 /* ---------- cloud sync (Firebase) ---------- */
 let pushT=null,syncBusy=false;
 function schedulePush(){clearTimeout(pushT);pushT=setTimeout(clientSync,1500)}
@@ -239,7 +252,7 @@ function syncCard(){
     const nS=coach.clients.reduce((a,c)=>a+(c.sessions||[]).length,0);
     if(!confirm('هترفع '+coach.clients.length+' عميل و'+nS+' جلسة للسحابة. هتتاخد نسخة احتياطية على الموبايل الأول. نكمل؟'))return;
     const ts=Date.now();localStorage.setItem('fc_coach_backup_'+ts,JSON.stringify(coach));bks().slice(0,-3).forEach(k=>localStorage.removeItem(k));
-    const bad=[];for(const c of coach.clients){const out=await SYNC.coachPush(c,progFor(c));clientDiff(c,out).forEach(x=>bad.push(c.name+' — '+x))}
+    const bad=[];for(const c of coach.clients){const out=await cpush(c,progFor(c));clientDiff(c,out).forEach(x=>bad.push(c.name+' — '+x))}
     watching=false;await startWatch();showBk();st(bad.length?'اترفع، بس الفحص لقى فروق بين الموبايل والسحابة: '+bad.join(' | ')+'. النسخة الاحتياطية موجودة، ارجع لها وقولي.':'اترفع '+coach.clients.length+' عميل. فحصت كل سجل بالـ ID والمحتوى (أوزان وجلسات وأكل وبيانات العميل) ومفيش أي فرق.')}catch(e){st('فشل الرفع: '+(e.code||e.message))}};
   document.getElementById('rb').onclick=()=>{const b=bks();if(!b.length){toast('مفيش نسخة');return}const bkAt=b[b.length-1].split('_')[1];if(!confirm('استرجاع النسخة الاحتياطية الأخيرة ('+new Date(+bkAt).toLocaleString('ar-EG')+'):\n\n• بيرجّع بيانات المدرب على الموبايل زي ما كانت وقت النسخة: كل العملاء وبرامجهم وجلساتهم وأكلهم وأوزانهم. أي عميل أو تعديل اتضاف بعد النسخة دي هيختفي من الموبايل.\n• السحابة مش هتتغير خالص. اللي اترفع هيفضل مرفوع، والاسترجاع مش بيمسحه.\n\nنكمل؟'))return;coach=JSON.parse(localStorage.getItem(b[b.length-1]));save();toast('اتسترجعت');go({tab:'home'})};
 }
@@ -286,7 +299,7 @@ function handleHash(){
     if(h.startsWith('j=')){
       if(coach&&!confirm('ده لينك ربط عميل. تفتحه كعميل على الجهاز ده؟')) return;
       const code=h.slice(2); toast('بربط الجهاز...');
-      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,prog:d.prog,synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
+      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,carb:d.carb??null,fat:d.fat??null,prog:d.prog,meals:d.meals||[],synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
       if(window.SYNC)tryClaim();else window.addEventListener('sync-ready',tryClaim,{once:true});
       return;
     }
@@ -429,7 +442,7 @@ function clientPage(){
   '<div class="card"><h3>ربط الموبايل (مزامنة تلقائية)</h3><p class="mut" id="ivs">لينك ربط لمرة واحدة، صالح 7 أيام. بعد ما العميل يفتحه، تسجيلاته توصلك لوحدها. ممكن تفصل الجهاز في أي وقت.</p><button class="btn full" id="iv">اعمل لينك ربط</button><div id="ivo"></div><div style="height:8px"></div><button class="btn sec full" id="rv">فصل أجهزة العميل</button></div>'+
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
-  document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await SYNC.coachPush(c,progFor(c));const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
+  document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await cpush(c,progFor(c));const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
   document.getElementById('rv').onclick=async()=>{if(!confirm('تفصل كل أجهزة '+c.name+'؟ هيحتاج لينك ربط جديد.'))return;try{const n=await SYNC.revoke(c.id);toast('اتفصل '+n+' جهاز')}catch(e){toast('فشل: '+(e.code||e.message))}};
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights.push({d:today(),w:v,t:Date.now()});save();render()};
   document.getElementById('mp').onclick=()=>go({tab:'meals',id:c.id});
@@ -443,7 +456,7 @@ function clientPage(){
   document.getElementById('bp').onclick=()=>{draft=null;go({tab:'edit',cid:c.id})};bindMeasures(c);
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   app.insertAdjacentHTML('beforeend','<button class="btn fab" id="fab">🍽 ضيف أكل</button>');document.getElementById('fab').onclick=()=>go({tab:'meals',id:c.id});
-  (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" عشان تشوف حالة الربط.';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):''):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
+  (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.innerHTML='<b style="color:var(--wr,#e8a33d)">مش مسجّل دخول جوجل.</b> أي تعديل في الخطة مش هيوصل للعميل المربوط. سجّل دخول من تبويب "أكتر".';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):'')+(c.cloudAt?' · الخطة اترفعت '+new Date(c.cloudAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):' · الخطة لسه ما اترفعتش من الجلسة دي'):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
 }
 function programsPage(){
@@ -559,7 +572,7 @@ function editPage(){
   document.getElementById('sv').onclick=async()=>{sync();if(!p.name.trim()){toast('اكتب اسم البرنامج');return}p.days.forEach(d=>d.ex=d.ex.filter(e=>e.n.trim()));
     if(cl){if(!p.days.some(d=>d.ex.length)){toast('ضيف تمرين واحد على الأقل');return}p.owner=cl.id;cl.sched=draft.sched.slice();cl.programId=p.id}
     const i=coach.programs.findIndex(x=>x.id===p.id);if(i>=0)coach.programs[i]=p;else coach.programs.push(p);const noimg=[...new Set(p.days.flatMap(d=>d.ex.filter(e=>!libFind(e.n)).map(e=>e.n)))];save();draft=null;
-    if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await SYNC.coachPush(cl,progFor(cl))}catch(e){}}
+    if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
 function morePage(){
@@ -701,7 +714,7 @@ function mealsPage(){
     if(q==null){toast('اكتب كمية صح');return}it.q=+q.toFixed(1);calcFood(it);mealEdit=null;save();render()});
   if(c.meals.length)bindFoodPicker(e2=>{sync2();const mi=+(document.getElementById('tm')?document.getElementById('tm').value:0)||0;c.meals[mi].items.push(e2)});
   document.getElementById('svm').onclick=async()=>{sync2();save();
-    try{const u=await SYNC.user();if(SYNC.isCoach(u)){await SYNC.coachPush(c,progFor(c));toast('اتحفظت واتبعتت للعميل المربوط')}else toast('اتحفظت. لو العميل مش مربوط، ابعتله اللينك تاني عشان توصله الخطة')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
+    try{const u=await SYNC.user();if(SYNC.isCoach(u)){await cpush(c,progFor(c));toast('اتحفظت واتبعتت للعميل المربوط')}else toast('اتحفظت. لو العميل مش مربوط، ابعتله اللينك تاني عشان توصله الخطة')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
     go({tab:'client',id:c.id})};
 }
 function clientFood(){
