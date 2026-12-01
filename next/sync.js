@@ -52,7 +52,7 @@ const S={
     const ref=doc(db,'clients',c.id);
     return runTransaction(db,async t=>{
       const s=await t.get(ref);const d=s.exists()?s.data():{weights:[],sessions:[],foods:[]};
-      const out={name:c.name,kcal:c.kcal??null,protein:c.protein??null,carb:c.carb??null,fat:c.fat??null,prog:clean(prog||c.prog||{}),meals:clean(c.meals||[]),updated:Date.now()};
+      const pos=v=>(+v>0?+v:null);const out={name:c.name,kcal:pos(c.kcal),protein:pos(c.protein),carb:pos(c.carb),fat:pos(c.fat),prog:clean(prog||c.prog||{}),meals:clean(c.meals||[]),updated:Date.now()};
       for(const k of ['weights','sessions','foods'])out[k]=clean(U[k](d[k],c[k]));
       t.set(ref,out);return out;
     });
