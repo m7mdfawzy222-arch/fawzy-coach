@@ -57,7 +57,7 @@ nav button.on{color:var(--ac)}
 .chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .mac{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--mut,#9aa3a9);margin-top:2px}.mac span{white-space:nowrap}.mac b{color:var(--tx,#e8ecef)}
 .chk input{width:22px;height:22px;accent-color:var(--ac)}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
+.fab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 4px 14px #0008;min-height:48px;border-radius:99px;padding:12px 18px}.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.today b{display:block;font-size:20px}.today .mut{font-size:12px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 .dl{display:flex;gap:6px;flex-wrap:wrap}
@@ -223,7 +223,7 @@ async function startWatch(){
   SYNC.watch(coach.clients.map(c=>c.id),(id,d,err)=>{
     const c=coach.clients.find(x=>x.id===id); if(!c||!d)return;
     const n0=c.weights.length+c.sessions.length+c.foods.length;
-    SYNC.merge(c,d); const n1=c.weights.length+c.sessions.length+c.foods.length;
+    SYNC.merge(c,d,true); const n1=c.weights.length+c.sessions.length+c.foods.length;
     if(n1!==n0){c.lastSync=today();save();if(view.tab==='client'&&view.id===id||view.tab==='home'||view.tab==='clients')render()}
   });
 }
@@ -413,6 +413,7 @@ function clientPage(){
   const ft=foodTotals(c.foods,today());
   document.getElementById('ttl').textContent=c.name;
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+
+  '<div class="card"><h3>حالة الربط</h3><div class="mut" id="lks">بشيّك...</div></div>'+
   '<div class="alert '+(dl.need?'':'ok')+'"><b>'+(dl.need?'اقتراح Deload':'التقدم')+':</b> '+esc(dl.why)+(dl.need?'<br><span class="mut" style="color:inherit">'+esc(DELOAD_TIP)+'</span>':'')+'</div>'+
   (c.info||c.note?'<div class="card"><h3>بيانات العميل</h3>'+(c.info?'<div class="mut">'+esc(c.info)+'</div>':'')+(c.note?'<div class="mut" style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>':'')+'<div class="card"><h3>الوزن</h3>'+chart(w,'kg')+(w.length?'<div class="mut">آخر وزن: '+w[w.length-1].w+' كجم'+(w.length>1?' · التغيير: '+(w[w.length-1].w-w[0].w).toFixed(1)+' كجم':'')+'</div>':'')+
   '<p class="mut">وزن العميل بيوصلك لوحده بس لو العميل فتح لينك الربط (مزامنة تلقائية). لو فتح لينك واتساب القديم، بيوصلك بلينك التسجيلات من تبويب إرسال عنده.</p><div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" style="flex:1"><button class="btn sm" id="wa">+</button></div></div>'+
@@ -441,6 +442,8 @@ function clientPage(){
     c.kcal=k2;c.protein=p2;c.carb=cb;c.fat=ft;save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
   document.getElementById('bp').onclick=()=>{draft=null;go({tab:'edit',cid:c.id})};bindMeasures(c);
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
+  app.insertAdjacentHTML('beforeend','<button class="btn fab" id="fab">🍽 ضيف أكل</button>');document.getElementById('fab').onclick=()=>go({tab:'meals',id:c.id});
+  (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" عشان تشوف حالة الربط.';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):''):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
 }
 function programsPage(){
@@ -637,7 +640,9 @@ function clientToday(){
   if(view.day==null){
     const sc=me.prog.sched,hasS=!!(sc&&sc.some(x=>x!==''));const tdn=new Date().getDay();
     const wk=hasS?'<div class="card"><h3>جدول الأسبوع</h3>'+WEEK_ORDER.map(n=>{const v=sc[n],isT=n===tdn;const lab=v==='r'?'راحة':(v===''||v==null?'—':esc((me.prog.days[+v]||{name:'—'}).name));return '<button class="btn '+(isT?'':'sec ')+'full" style="margin-bottom:6px;text-align:start;display:flex;justify-content:space-between" '+(v!==''&&v!=null&&v!=='r'?'data-day="'+v+'"':'data-rest="1"')+'><b>'+wdName(n)+(isT?' (النهارده)':'')+'</b><span>'+lab+'</span></button>'}).join('')+'</div>':'';
-    app.innerHTML=(dl.need?'<div class="alert"><b>اقتراح:</b> '+esc(dl.why)+'<br>'+esc(DELOAD_TIP)+'</div>':'')+wk+'<div class="card"><h3>'+esc(me.prog.name)+'</h3><p class="mut">'+(hasS?'كل التمارين (لو عايز تمرين مختلف عن الجدول)':'اختار تمرين النهارده')+'</p>'+
+    const tdy=today(),ft0=foodTotals(me.foods,tdy),didS=me.sessions.some(x=>x.d===tdy),lastW=(me.weights||[]).slice().sort((a,b)=>a.d<b.d?1:-1)[0];
+    const todayCard='<div class="card"><h3>النهارده</h3><div class="today"><div><b>'+(didS?'✓':'—')+'</b><span class="mut">'+(didS?'تمرين اتسجل':'لسه متمرنتش')+'</span></div><div><b>'+Math.round(ft0.kcal)+(me.kcal?' / '+me.kcal:'')+'</b><span class="mut">سعرات أكلتها</span></div><div><b>'+(lastW?lastW.w:'—')+'</b><span class="mut">'+(lastW?'آخر وزن (كجم)':'مفيش وزن اتسجل')+'</span></div></div></div>';
+    app.innerHTML=todayCard+(dl.need?'<div class="alert"><b>اقتراح:</b> '+esc(dl.why)+'<br>'+esc(DELOAD_TIP)+'</div>':'')+wk+'<div class="card"><h3>'+esc(me.prog.name)+'</h3><p class="mut">'+(hasS?'كل التمارين (لو عايز تمرين مختلف عن الجدول)':'اختار تمرين النهارده')+'</p>'+
       me.prog.days.map((d,i)=>'<button class="btn sec full" style="margin-bottom:8px;text-align:start" data-day="'+i+'"><span class="tag">'+esc(d.name)+'</span> <span class="mut">· '+d.ex.length+' تمارين</span></button>').join('')+'</div>';
     app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>go({tab:'today',day:+b.dataset.day}));app.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>toast('اليوم ده راحة أو لسه متحددش'));return;
   }
