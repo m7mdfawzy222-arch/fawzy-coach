@@ -1,9 +1,29 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signInAnonymously,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signInAnonymously,onAuthStateChanged,signOut,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,getDocs,setDoc,collection,onSnapshot,runTransaction,writeBatch,deleteDoc,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 // Web config is public by design. Security comes from Firestore rules + per-device binding.
 const app=initializeApp({apiKey:'AIzaSyAtzo3L6UAc53o9TUdL1ZsGMd2ypxh7n4Q',authDomain:'fawzy-coach.firebaseapp.com',projectId:'fawzy-coach',appId:'1:576684488871:web:7c357aa25d4835a9dc8382'});
-const auth=getAuth(app), db=getFirestore(app);
+const NATIVE=(typeof window!=='undefined')&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+// In the Android WebView use explicit local persistence (no popup/redirect iframe), so the sign-in survives app restarts.
+let auth;try{auth=NATIVE?initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}):getAuth(app)}catch(e){auth=getAuth(app)}
+const db=getFirestore(app);
+const GFLAG='fc_coach_google';
+const flagGet=()=>{try{return localStorage.getItem(GFLAG)==='1'}catch(e){return false}};
+const flagSet=v=>{try{v?localStorage.setItem(GFLAG,'1'):localStorage.removeItem(GFLAG)}catch(e){}};
+let restoreP=null;
+// Silent re-login for the coach on the phone: if Firebase lost its session, ask the native Google plugin
+// for a fresh token of the last signed-in account (no picker). Only runs if this device signed in as coach before.
+function silentRestore(){
+  if(restoreP)return restoreP;
+  restoreP=(async()=>{try{
+    if(!NATIVE||!flagGet())return null;
+    const GA=window.Capacitor.Plugins&&window.Capacitor.Plugins.GoogleAuth;if(!GA)return null;
+    try{await GA.initialize({clientId:'576684488871-quufva8tcmi2ovel06a901s2m0du46f1.apps.googleusercontent.com',scopes:['profile','email'],grantOfflineAccess:false})}catch(e){}
+    const g=await GA.refresh();const idToken=g&&(g.idToken||(g.authentication&&g.authentication.idToken));if(!idToken)return null;
+    const r=await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+    if(!(r.user&&r.user.email===COACH)){await signOut(auth);return null}
+    return r.user}catch(e){return null}finally{setTimeout(()=>{restoreP=null},60000)}})();
+  return restoreP}
 // App Check is off until a reCAPTCHA v3 site key is put here (step 7). Leaving it empty
 // changes nothing; with a key it starts sending attestation tokens before enforcement is turned on.
 // reCAPTCHA v3 site key for this domain already exists; the App Check provider could not be
@@ -24,7 +44,7 @@ const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>un
 function appendNew(server,local,keyf){const out=Array.isArray(server)?server.slice():[];const have=new Set();out.forEach(x=>{if(x&&typeof x==='object')have.add(keyf(x))});(Array.isArray(local)?local:[]).forEach(x=>{if(!x||typeof x!=='object')return;const q=keyf(x);if(!have.has(q)){have.add(q);out.push(x)}});return out}
 function appendFoods(server,local){const out=Array.isArray(server)?server.slice():[];const res=resolveFoods(server);(Array.isArray(local)?local:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=res.get(x.id);if(!q){out.push(x);res.set(x.id,x)}else if(stable(q)!==stable(x)&&!(q.del&&!x.del)){out.push(x);res.set(x.id,x)}});return out}
 function randCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
-const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,x=>{u();r(x)})});
+const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,async x=>{u();if(x||!NATIVE||!flagGet()){r(x);return}r(await silentRestore())})});
 
 // ---- Coach backup (private, coach-only path coach/*) ----
 const LOGS=['weights','sessions','foods','measures'];
@@ -73,8 +93,8 @@ const S={
       r=await signInWithPopup(auth,new GoogleAuthProvider());
     }
     if(!S.isCoach(r.user)){await signOut(auth);throw new Error('not-coach')}
-    return r.user},
-  async signOut(){await signOut(auth)},
+    flagSet(true);return r.user},
+  async signOut(){flagSet(false);await signOut(auth)},
   // Coach: write plan fields and union logs in one transaction.
   async coachPush(c,prog){
     const ref=doc(db,'clients',c.id);
@@ -121,6 +141,7 @@ const S={
     });
   },
   merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);return into},
+  async clientPullFull(cid){const s=await getDoc(doc(db,'clients',cid));return s.exists()?s.data():null},
   async clientPullCoach(cid){const s=await getDoc(doc(db,'clients',cid));const d=s.data()||{};return {meals:d.meals||[]}},
   mergeCoach,
   async coachBackupPull(){const ss=await getDocs(collection(db,'coach'));const r={clients:[],programs:[],gone:[]};
