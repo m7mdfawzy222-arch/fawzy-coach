@@ -250,7 +250,7 @@ if(me&&!coach) view={tab:'today'};
 const app=document.getElementById('app'), nav=document.getElementById('nav');
 function touchMods(){const sc=o=>{const x={};Object.keys(o).forEach(k=>{if(!['weights','sessions','foods','measures','cloud','cloudAt','_sig','lastSync','mod'].includes(k))x[k]=o[k]});return JSON.stringify(x)};
   [...(coach.clients||[]),...(coach.programs||[])].forEach(o=>{const g=sc(o);if(o._sig===undefined)o._sig=g;else if(o._sig!==g){o._sig=g;o.mod=Date.now()}})}
-function save(){ if(coach)touchMods(); if(coach) store.set('fc_coach',coach); if(coach&&window.SYNC)ensureWatch(); if(me) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
+function save(){ if(coach)touchMods(); if(coach) store.set('fc_coach',coach); if(coach&&window.SYNC)ensureWatch(); if(me&&!me.own) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
 /* Coach: every plan change (targets, program, meals) is uploaded on its own a few seconds after it happens,
    so a linked client never keeps an old or half-built plan. Uploads only when signed in with the coach Google account. */
 let bkBusy=false;const bkSigs=store.get('fc_bk_sigs')||{};
@@ -507,12 +507,12 @@ function coachHome(){
   const need=cs.filter(c=>deload(c.sessions).need);
   const idle=cs.filter(c=>{const l=c.sessions.map(s=>s.d).sort().pop();return !l||(Date.now()-new Date(l))/864e5>7});
   document.getElementById('ttl').textContent='Fawzy Coach';
-  app.innerHTML='<div class="stats"><div class="stat"><b>'+cs.length+'</b><span class="mut">عميل</span></div><div class="stat"><b>'+act+'</b><span class="mut">تمرن النهارده</span></div><div class="stat"><b>'+need.length+'</b><span class="mut">محتاج Deload</span></div></div>'+
+  app.innerHTML='<button class="btn full" id="own" style="margin-bottom:10px">برنامجي (خاص بيا)</button><div class="stats"><div class="stat"><b>'+cs.length+'</b><span class="mut">عميل</span></div><div class="stat"><b>'+act+'</b><span class="mut">تمرن النهارده</span></div><div class="stat"><b>'+need.length+'</b><span class="mut">محتاج Deload</span></div></div>'+
   (need.length?'<div class="alert"><b>مقترح Deload:</b><br>'+need.map(c=>esc(c.name)+' — '+esc(deload(c.sessions).why)).join('<br>')+'</div>':'')+
   (idle.length?'<div class="card"><h3>مبقاش يسجل من +7 أيام</h3>'+idle.map(c=>'<div class="chk"><span class="sp">'+esc(c.name)+'</span><a class="btn sm sec" style="text-decoration:none" target="_blank" href="'+waLink('إزاي التمرين يا '+c.name+'؟ مسجلتش من فترة 💪')+'">واتساب</a></div>').join('')+'</div>':'')+
   '<div class="row" style="margin:6px 0 10px"><h3 style="margin:0" class="sp">العملاء</h3><button class="btn sm" id="add">+ عميل</button></div>'+
   (cs.length?cs.map(clientCard).join(''):'<div class="empty">لسه مفيش عملاء. اضغط + عميل</div>');
-  bindClients(); document.getElementById('add').onclick=()=>go({tab:'newclient'});
+  bindClients(); document.getElementById('add').onclick=()=>go({tab:'newclient'});document.getElementById('own').onclick=enterOwn;
 }
 function coachClients(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">العملاء</h3><button class="btn sm" id="add">+ عميل</button></div>'+(coach.clients.map(clientCard).join('')||'<div class="empty">مفيش عملاء</div>');
@@ -574,7 +574,16 @@ function clientPage(){
 }
 
 const SECN={warm:'إحماء (Warm-up)',dyn:'إطالات ديناميك (Dynamic)',stat:'إطالات ثابتة (Static)',cardio:'كارديو (Cardio)'};
-function secHTML(d,keys){return keys.map(k=>{const a=(d[k]||[]).filter(x=>String(x).trim());if(!a.length)return '';return '<details class="card dsec" data-sec="'+k+'"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">'+SECN[k]+' <span class="mut" style="margin-inline-start:8px">'+a.length+'</span></summary><ul style="margin:6px 0;padding-inline-start:20px" dir="auto">'+a.map(x=>'<li style="margin:4px 0">'+esc(x)+'</li>').join('')+'</ul></details>'}).join('')}
+const tkKey=k=>today()+'|'+view.day+'|'+k;
+function secHTML(d,keys){return keys.map(k=>{const a=(d[k]||[]).filter(x=>String(x).trim());if(!a.length)return '';const tk=!!(me&&me.ticks);const done=tk&&me.ticks[tkKey(k)];return '<details class="card dsec" data-sec="'+k+'"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">'+SECN[k]+(k==='warm'&&tk?' - 10 دقايق':'')+' <span class="mut" style="margin-inline-start:8px">'+a.length+'</span>'+(tk?'<span class="tkm" style="margin-inline-start:auto">'+(done?'✓':'')+'</span>':'')+'</summary>'+(tk?'<label class="chk" style="min-height:44px"><input type="checkbox" class="tk" data-k="'+k+'"'+(done?' checked':'')+'><span class="sp">تم</span></label>':'')+'<ul style="margin:6px 0;padding-inline-start:20px" dir="auto">'+a.map(x=>'<li style="margin:4px 0">'+esc(x)+'</li>').join('')+'</ul></details>'}).join('')}
+
+/* ===== Personal page (برنامجي): private, lives in coach.own, never a client, never synced ===== */
+let _realMe=null;
+function ownMeals(){return [{name:'الفطار (12:00-12:30)',items:[{name:'5 بيض (250 جم)',kcal:357,p:31.5,c:1.8,f:23.8},{name:'4 توست أسمر (25 جم للشريحة)',kcal:240,p:12,c:44,f:1.8},{name:'ملعقة صغيرة سمنة بلدي (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'الغدا',items:[{name:'صدور فراخ نية 250 جم',kcal:300,p:56.3,c:0,f:6.5},{name:'أرز مطبوخ 200 جم',kcal:260,p:5.4,c:56.4,f:0.6},{name:'ملعقة صغيرة سمنة (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'العشا',items:[{name:'صدور فراخ نية 250 جم',kcal:300,p:56.3,c:0,f:6.5},{name:'أرز مطبوخ 200 جم',kcal:260,p:5.4,c:56.4,f:0.6},{name:'ملعقة صغيرة سمنة (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'موز (2 قبل التمرين مع القهوة، 2 بعده)',items:[{name:'4 موز (متوسط 118 جم)',kcal:420,p:5.2,c:107.6,f:1.6}]},{name:'قريش كامل الدسم 300 جم',items:[{name:'قريش كامل الدسم 300 جم',kcal:294,p:33.3,c:10.2,f:12.9}]},{name:'بدائل ويوم الراحة (ملاحظة)',items:[]}]}
+function ensureOwn(){if(coach.own&&coach.own.prog)return coach.own;const t=TPLS.find(x=>x.id==='tpl-own');
+  coach.own={id:'own',own:true,name:'محمد',synced:false,kcal:2650,protein:200,prog:{name:'برنامج محمد',days:JSON.parse(JSON.stringify(t.days)),sched:t.sched.slice()},meals:ownMeals(),weights:[],foods:[],sessions:[],measures:[],ticks:{}};save();return coach.own}
+function enterOwn(){ensureOwn();_realMe=me;me=coach.own;go({tab:'today'})}
+function exitOwn(){me=_realMe;_realMe=null;go({tab:'home'})}
 function programsPage(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">قوالب (اختياري)</h3><button class="btn sm" id="np">+ برنامج</button></div>'+
   (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' يوم</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row"><button class="btn sm" data-as="'+p.id+'">تعيين لأكتر من عميل</button><button class="btn sm sec" data-ed="'+p.id+'">تعديل</button></div></div>').join('')||'<div class="empty">مفيش برامج</div>');
@@ -595,8 +604,7 @@ const MKEYS=[['waist','وسط'],['chest','صدر'],['hips','ورك'],['arm','د�
 function newClient(){
   document.getElementById('ttl').textContent='عميل جديد';
   const mf=MKEYS.map(k=>'<input class="ms" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 30%">').join('');
-  app.innerHTML='<div class="card"><h3>أنا (المدرب)</h3><p class="mut">بيضيفك كعميل ببرنامجك الشخصي (PDF v11) ووجبات يوم التمرين، من غير استيراد ولا ملف. هدفك 2650 سعر و200 جم بروتين. مش بيلمس أي عميل تاني.</p><button class="btn full" id="me">ضيف نفسي كعميل ببرنامجي</button></div>'+
-  '<div class="card"><h3>بيانات العميل</h3><label>الاسم</label><input id="n">'+
+  app.innerHTML='<div class="card"><h3>بيانات العميل</h3><label>الاسم</label><input id="n">'+
   '<div class="row" style="gap:8px"><div style="flex:1"><label>النوع</label><select id="sx"><option value="">اختار</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div style="flex:1"><label>السن</label><input id="ag" inputmode="numeric"></div></div>'+
   '<div class="row" style="gap:8px"><div style="flex:1"><label>الطول (سم)</label><input id="ht" inputmode="decimal"></div><div style="flex:1"><label>الوزن (كجم)</label><input id="wt" inputmode="decimal"></div></div>'+
   '<label>النشاط والتمرين</label><select id="ac"><option value="">اختار</option>'+ACT.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select>'+
@@ -636,8 +644,6 @@ function newClient(){
   ['ga','gl','mn'].forEach(id=>{const o=$(id).oninput;const f=$(id).onchange;$(id).addEventListener('input',()=>{if(id!=='mn')dirtyTk=false})});
   calc();
   $('x').onclick=()=>go({tab:'clients'});
-  $('me').onclick=()=>{if(coach.clients.some(x=>x.own)&&!confirm('انت مضاف قبل كده. تضيف نسخة تانية؟'))return;const t=TPLS.find(x=>x.id==='tpl-own'),cid=uid(),pid=uid();const pr={id:pid,owner:cid,name:'برنامج محمد',days:JSON.parse(JSON.stringify(t.days))};coach.programs.push(pr);
-    coach.clients.push({id:cid,own:true,name:'محمد (أنا)',goal:'ثبات',kcal:2650,protein:200,meals:[{name:'الفطار (12:00-12:30)',items:[{name:'5 بيض (250 جم)',kcal:357,p:31.5,c:1.8,f:23.8},{name:'4 توست أسمر (25 جم للشريحة)',kcal:240,p:12,c:44,f:1.8},{name:'ملعقة صغيرة سمنة بلدي (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'الغدا',items:[{name:'صدور فراخ نية 250 جم',kcal:300,p:56.3,c:0,f:6.5},{name:'أرز مطبوخ 200 جم',kcal:260,p:5.4,c:56.4,f:0.6},{name:'ملعقة صغيرة سمنة (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'العشا',items:[{name:'صدور فراخ نية 250 جم',kcal:300,p:56.3,c:0,f:6.5},{name:'أرز مطبوخ 200 جم',kcal:260,p:5.4,c:56.4,f:0.6},{name:'ملعقة صغيرة سمنة (5 جم)',kcal:44,p:0,c:0,f:4.9}]},{name:'موز (2 قبل التمرين مع القهوة، 2 بعده)',items:[{name:'4 موز (متوسط 118 جم)',kcal:420,p:5.2,c:107.6,f:1.6}]},{name:'قريش كامل الدسم 300 جم',items:[{name:'قريش كامل الدسم 300 جم',kcal:294,p:33.3,c:10.2,f:12.9}]},{name:'بدائل ويوم الراحة (ملاحظة)',items:[]}],programId:pid,sched:t.sched.slice(),weights:[],sessions:[],foods:[],measures:[],created:today(),profile:{}});save();toast('✓ اتضفت. البرنامج جاهز');go({tab:'client',id:cid})};
   $('s').onclick=()=>{const n=$('n').value.trim();if(!n){toast('اكتب الاسم');return}
     const w=num($('wt').value),a=num($('ag').value),h=num($('ht').value),t=Date.now();
     const tkv=num($('tk').value);if(tkv!=null&&tkv<1000&&!confirm('هدف السعرات ('+Math.round(tkv)+') قليل جداً ليوم كامل. متأكد إنه صح؟'))return;
@@ -763,8 +769,9 @@ function bindFoodPicker(onAdd){
 /* ---------- CLIENT VIEWS ---------- */
 function clientNav(){
   const t=[['today','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>','تمرين'],['food','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M18 3c-2 2-3 5-3 8h3v10"/></svg>','الأكل'],['prog','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>','تقدمي'],['send','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>','إرسال']];
+  if(me&&me.own){const i=t.findIndex(x=>x[0]==='send');if(i>=0)t.splice(i,1);t.push(['ownx','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>','المدرب'])}
   nav.innerHTML=t.map(x=>'<button class="'+(view.tab===x[0]?'on':'')+'" data-t="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');
-  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go({tab:b.dataset.t}));
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.t==='ownx'?exitOwn():go({tab:b.dataset.t}));
 }
 function progHit(e,l){const m=String(e.reps||'').match(/(\d+)\s*$/);const up=m?+m[1]:null;return up!=null&&l.w>0&&l.r>=up}
 function prCheck(sets){const out=[];const prev={};me.sessions.forEach(s=>s.sets.forEach(t=>{if(t.w>(prev[t.ex]||0))prev[t.ex]=t.w}));const seen={};sets.forEach(t=>{if(t.w>0&&prev[t.ex]>0&&t.w>prev[t.ex]&&!seen[t.ex]){seen[t.ex]=1;out.push(t.ex)}});return out}
@@ -790,6 +797,7 @@ function clientToday(){normTargets();
     (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' كجم × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
     secHTML(d,['stat','cardio'])+'<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
+  app.querySelectorAll('input.tk').forEach(i=>i.onchange=()=>{me.ticks=me.ticks||{};if(i.checked)me.ticks[tkKey(i.dataset.k)]=1;else delete me.ticks[tkKey(i.dataset.k)];save();const m=i.closest('details').querySelector('.tkm');if(m)m.textContent=i.checked?'✓':'';buzz(15)});
   const dIdx=view.day;const nDr=draftApply(dIdx);const nPre=prefillLast(dIdx);
   app.addEventListener('focusin',function _sf(e){if(!document.getElementById('fin')){app.removeEventListener('focusin',_sf);return}const x=e.target;if(x&&x.matches&&x.matches('input[data-k]')){try{x.select()}catch(_){}}});
   app.addEventListener('input',function _pc(e){if(!document.getElementById('fin')){app.removeEventListener('input',_pc);return}const x=e.target;if(x&&x.classList&&x.classList.contains('pre')&&x.value!==x.dataset.pre)x.classList.remove('pre')});
@@ -978,4 +986,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-   </html>
+                                                                                                                      </html>
