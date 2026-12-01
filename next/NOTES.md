@@ -1,0 +1,35 @@
+# Fawzy Coach (rebuild at /fawzy-coach/next/) - notes and changelog
+
+Nothing here is secret. No keys, passwords or client data. Old versions and the old app at /fawzy-coach/ are kept as rollback.
+
+## Versions (APK files in this folder, all kept)
+- 2.1 / 2.2: first APKs of the rebuild. 2.2 crashed on Google sign-in (plugin never initialised).
+- 2.3: fixes the crash (GoogleAuth initialize before signIn). Opens and no longer crashes. Same signing key as every release.
+- 2.4: built, not recommended (missing later fixes).
+- 2.5: auto-upload of plan changes, invite-open fix (meals, carb, fat), Google picker always shown, Today card, floating add-food button, link status card, history card.
+- 2.6: 2.5 plus: invite card first, long link demoted, link decoding tolerant, target 0 treated as unset, invite keeps existing local logs, redesigned history card.
+Not tested on a device: 2.3 onward (no emulator available). Web copy is tested in headless Chrome.
+
+## How it works
+- Coach = only Google account m7md.fawzy222@gmail.com. Clients never sign in with Google.
+- Invite link (#j=CODE): short, single use, valid 7 days. The client device signs in anonymously, binds to the client record, then reads the plan and writes its logs.
+- Long link (#c=...): carries the whole plan inside the URL. Can be thousands of characters and WhatsApp can cut it ("اللينك مش سليم"). Use the invite link instead.
+- The client keeps everything in the browser (localStorage). Opening the plain URL later works. A new link is needed after switching browser/device, clearing site data, private mode, or the coach disconnecting the device.
+- Coach app uploads plan changes (meals, targets, program) about 2.5 s after each change for clients that are cloud-linked, only while signed in with Google. The meal page save button reads the cloud back and shows how many meals arrived.
+- Logs (weights, sessions, foods) are append-style: foods are versions of the same id, the newest version wins, delete is sticky.
+
+## Firestore rules
+- Published: coach full access, client may only update weights, sessions, foods and updated of its own doc, never targets or the plan. Logs may only grow.
+- Drafted, NOT published: stricter append-only (old entries must stay identical, max 500 new entries per write). Draft file is kept outside the repo. Live test script exists. Publish only after the test passes.
+- Free Spark plan only, no billing.
+
+## Open / on hold
+- Rules append-only upgrade (see above).
+- API key HTTP-referrer restriction and App Check: on hold until the phone app is confirmed working. Do not enforce App Check before that.
+- GitHub secret-scanning alert #1 is about the public Firebase web key. Not a secret by design. Close it after the key restriction.
+- App name and logo are parked. Rejected names: Kaptin, Tamrin. Candidates: Zelzal, Haybah, Gabbar, Jabbar.
+
+## Known issues
+- Google sign-in in the APK: the cause of "nothing happens" is not confirmed. 2.5+ clears the cached account so the picker always appears.
+- A client opened through the long link is not cloud-linked until it opens an invite.
+- The coach's local data lives on the phone/browser it was entered in (APK and web are separate copies).
