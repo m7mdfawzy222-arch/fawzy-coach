@@ -154,7 +154,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-const base=()=>location.origin+location.pathname;
+const base=()=>(location.hostname==='localhost'&&location.protocol==='https:')?'https://m7mdfawzy222-arch.github.io/fawzy-coach/next/':location.origin+location.pathname;
 const num=v=>{v=String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٫،,]/g,'.').replace(/[\u200e\u200f\s]/g,'');v=parseFloat(v);return isNaN(v)?null:v};
 
 /* ---------- state ---------- */
