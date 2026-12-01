@@ -93,6 +93,7 @@ const S={
     });
   },
   merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);return into},
+  async clientPullCoach(cid){const s=await getDoc(doc(db,'clients',cid));const d=s.data()||{};return {meals:d.meals||[]}},
   async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
