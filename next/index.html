@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px;di
 header h1{font-size:19px;margin:0}
 .ximg{width:100%;border-radius:12px;margin:8px 0;background:var(--card2);display:block}
 .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
-.chip{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:0;font-family:inherit;cursor:pointer}.chip.on{background:var(--ac);color:var(--acd);font-weight:800}
+.chip{display:inline-block;min-height:36px;padding:9px 13px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:0;font-family:inherit;cursor:pointer}.chip.on{background:var(--ac);color:var(--acd);font-weight:800}
 .brand{text-align:center;padding:18px 10px;color:var(--mut)}.brand b{color:var(--ac);display:block;font-size:15px}
 .logo{width:34px;height:34px;border-radius:10px;background:var(--ac);color:var(--acd);display:grid;place-items:center;font-weight:900;font-size:18px;font-family:Arial}
 main{padding:14px 16px}
@@ -27,10 +27,10 @@ main{padding:14px 16px}
 .mut{color:var(--mut);font-size:13px}
 .btn{background:var(--ac);color:var(--acd);border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
 .btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
-.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.sm{padding:9px 12px;min-height:40px;min-width:40px;font-size:13px;border-radius:10px}
 .btn.full{width:100%}
 .btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
-input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+input,select,textarea{min-height:40px;width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
 input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;max-width:640px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
@@ -68,6 +68,12 @@ svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 <header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><rect width="48" height="48" rx="12" fill="#C6601F"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#FFF6E8" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#FFF6E8">FAWZY</text></svg><div class="sp"><h1 id="ttl">Fawzy Coach</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
 <main id="app"></main>
 <nav id="nav"></nav>
+<script>
+/* local error log: last 20 errors kept on the device only (More > diagnostics), shown as a calm toast */
+(function(){function lg(m){try{var a=JSON.parse(localStorage.getItem('fc_errlog')||'[]');a.push({t:Date.now(),m:String(m).slice(0,300)});localStorage.setItem('fc_errlog',JSON.stringify(a.slice(-20)))}catch(e){}}
+window.addEventListener('error',function(e){lg((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;lg('promise: '+((r&&(r.code||r.message))||r))})})();
+</script>
 <script type="module" src="sync.js"></script>
 <script>
 "use strict";
@@ -555,8 +561,10 @@ function editPage(){
 }
 function morePage(){
   app.innerHTML='<div class="card"><h3>نسخة احتياطية</h3><p class="mut">البيانات محفوظة على الموبايل ده بس. خد نسخة بشكل دوري.</p><button class="btn full" id="ex">نسخ بياناتي</button><div style="height:8px"></div><textarea id="im" rows="3" placeholder="الصق النسخة هنا للاستعادة"></textarea><div style="height:8px"></div><button class="btn sec full" id="ib">استعادة</button></div>'+
+  '<div class="card"><h3>سجل الأخطاء</h3><p class="mut">لو حاجة وقفت أو ظهر خطأ، دوس نسخ وابعتلي النص. بيتحفظ على الموبايل ده بس ومفيهوش بيانات عملاء.</p><button class="btn sec full" id="elg">نسخ سجل الأخطاء</button></div>'+
   '<div class="card"><h3>إزاي بيشتغل</h3><p class="mut">1) ضيف عميل وعيّنله برنامج. 2) من صفحة العميل اعمل لينك ربط وابعته على واتساب. 3) العميل يفتحه مرة واحدة ويسجل تمارينه وأكله. 4) التسجيلات بتظهر عندك لوحدها بعد ما تدخل بحساب جوجل مرة. لو العميل مش مربوط، لسه ممكن يبعتلك لينك تسجيلات على واتساب.</p></div>'+
   '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف العملاء اللي اتبعتلك (حتى لو واتساب غيّر اسمه أو امتداده). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi"></div>'+'<button class="btn bad full" id="rs">مسح بيانات الجهاز</button><div class="mut" style="margin-top:6px">بيمسح العملاء والبرامج والتسجيلات المحفوظة على الموبايل ده بس. السحابة والنسخة اللي على تليفون العميل مايتأثروش. خد نسخة الأول لو محتاجها.</div>';
+  document.getElementById('elg').onclick=()=>{const t=document.createElement('textarea');t.value=localStorage.getItem('fc_errlog')||'[] مفيش أخطاء';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){}t.remove()};
   syncCard();document.getElementById('ex').onclick=()=>{const t=document.createElement('textarea');t.value=b64e(coach);document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ، الصقه في ملاحظة أو واتساب لنفسك')}catch(e){}t.remove()};
   document.getElementById('ib').onclick=()=>{try{const d=b64d(document.getElementById('im').value.trim());if(!d.clients)throw 0;if(confirm('هتستبدل البيانات الحالية؟')){coach=d;save();toast('تمت الاستعادة');go({tab:'home'})}}catch(e){toast('النسخة مش سليمة')}};
   document.getElementById('fi').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.clients||!d.programs)throw 0;const n=mergeImport(d);toast('اتضاف '+n+' عميل');go({tab:'clients'})}catch(e){toast('الملف مش سليم')}};r.readAsText(f)};
