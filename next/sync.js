@@ -12,6 +12,7 @@ const APPCHECK_KEY='';
 if(APPCHECK_KEY){import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js').then(m=>{try{m.initializeAppCheck(app,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}).catch(()=>{})}
 const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
 const skey=s=>(s&&s.d)+'|'+(s&&s.day)+'|'+((s&&Array.isArray(s.sets))?s.sets.map(t=>(t&&t.ex)+''+(t&&t.i)).join(','):'');
 function union(a,b,k){const m=new Map();(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(x=>{if(!x||typeof x!=='object')return;const q=k(x);if(!m.has(q))m.set(q,x)});return [...m.values()]}
 // Food entries are a versioned log: an edit or delete appends a new version of the same id, the
@@ -24,6 +25,33 @@ function appendNew(server,local,keyf){const out=Array.isArray(server)?server.sli
 function appendFoods(server,local){const out=Array.isArray(server)?server.slice():[];const res=resolveFoods(server);(Array.isArray(local)?local:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=res.get(x.id);if(!q){out.push(x);res.set(x.id,x)}else if(stable(q)!==stable(x)&&!(q.del&&!x.del)){out.push(x);res.set(x.id,x)}});return out}
 function randCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,x=>{u();r(x)})});
+
+// ---- Coach backup (private, coach-only path coach/*) ----
+const LOGS=['weights','sessions','foods','measures'];
+const RUNTIME=['cloud','cloudAt','_sig','lastSync'];
+const scalarOf=c=>{const o={};Object.keys(c||{}).forEach(k=>{if(!LOGS.includes(k)&&!RUNTIME.includes(k)&&k!=='mod')o[k]=c[k]});return o};
+const mkey=x=>stable(x);
+function mergeClientRec(l,r){
+  const rNewer=(r.mod||0)>(l.mod||0);
+  if(rNewer){const sc=scalarOf(r);Object.keys(sc).forEach(k=>{l[k]=sc[k]});l.mod=r.mod}
+  else{const sc=scalarOf(r);Object.keys(sc).forEach(k=>{if(l[k]===undefined)l[k]=sc[k]})}
+  l.weights=union(l.weights,r.weights,x=>x.t?'t'+x.t:x.d+'|'+x.w);
+  l.sessions=union(l.sessions,r.sessions,skey);
+  l.foods=U.foods(l.foods,r.foods);
+  l.measures=union(l.measures,r.measures,mkey);
+  if(r.lastSync&&(!l.lastSync||r.lastSync>l.lastSync))l.lastSync=r.lastSync;
+  return l}
+// Merge a remote backup into the local coach object. Never removes local data.
+function mergeCoach(coach,remote){
+  const st={addedClients:0,mergedClients:0,addedPrograms:0};
+  const gone=new Set([...(coach.gone||[]),...((remote&&remote.gone)||[])]);coach.gone=[...gone];
+  (remote.clients||[]).forEach(r=>{if(!r||r.id==null)return;const l=(coach.clients||[]).find(x=>x.id===r.id);
+    if(l){mergeClientRec(l,r);st.mergedClients++}
+    else if(!gone.has(r.id)){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[],measures:[]},r));st.addedClients++}});
+  (remote.programs||[]).forEach(p=>{if(!p||p.id==null)return;const i=(coach.programs||[]).findIndex(x=>x.id===p.id);
+    if(i<0){coach.programs.push(p);st.addedPrograms++}
+    else if((p.mod||0)>(coach.programs[i].mod||0))coach.programs[i]=p});
+  return st}
 const S={
   auth,db,
   async user(){return await ready()},
@@ -94,6 +122,18 @@ const S={
   },
   merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);return into},
   async clientPullCoach(cid){const s=await getDoc(doc(db,'clients',cid));const d=s.data()||{};return {meals:d.meals||[]}},
+  mergeCoach,
+  async coachBackupPull(){const ss=await getDocs(collection(db,'coach'));const r={clients:[],programs:[],gone:[]};
+    ss.forEach(d=>{const x=d.data();try{if(d.id.startsWith('c_'))r.clients.push(JSON.parse(x.json));else if(d.id.startsWith('p_'))r.programs.push(JSON.parse(x.json));else if(d.id==='meta')r.gone=x.gone||[]}catch(e){}});return r},
+  // Upload only what changed since the last upload from this device (sigs kept by the caller).
+  async coachBackupPush(coach,sigs){const u=await ready();const n={up:0,skipped:0,tooBig:[]};const sg=sigs||{};
+    const put=async(id,obj,extra)=>{const json=JSON.stringify(obj);const s=json.length+':'+hash(json);if(sg[id]===s){n.skipped++;return}
+      if(json.length>900000){n.tooBig.push(id);return}
+      await setDoc(doc(db,'coach',id),{json,updated:Date.now(),...(extra||{})});sg[id]=s;n.up++};
+    for(const c of coach.clients||[]){const o={...c};RUNTIME.forEach(k=>{if(k!=='lastSync')delete o[k]});await put('c_'+c.id,o,{mod:c.mod||0})}
+    for(const p of coach.programs||[])await put('p_'+p.id,p,{mod:p.mod||0});
+    await put('meta',{gone:coach.gone||[]},{gone:coach.gone||[]});
+    return {n,sigs:sg}},
   async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
