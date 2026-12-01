@@ -578,7 +578,7 @@ function libPage(){
   draw();
 }
 let foodQ='';
-function recentFoods(){const seen=new Set(),out=[];(me.foods||[]).filter(f=>!f.del&&f.nm).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(f=>{const k=f.nm+'|'+(f.cnt||'')+'|'+f.q;if(seen.has(f.nm))return;seen.add(f.nm);out.push(f)});return out.slice(0,6)}
+function recentFoods(){const seen=new Set(),out=[];((me&&me.foods)||[]).filter(f=>!f.del&&f.nm).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(f=>{const k=f.nm+'|'+(f.cnt||'')+'|'+f.q;if(seen.has(f.nm))return;seen.add(f.nm);out.push(f)});return out.slice(0,6)}
 function foodPicker(){
   const rc=recentFoods();
   return '<div class="card"><h3>ابحث في الأكل</h3>'+(rc.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+rc.map((f,i)=>'<button class="chip" data-rec="'+i+'">'+esc(foodName(f))+'</button>').join('')+'</div><p class="mut">دوس على أي واحدة عشان تسجلها تاني بنفس الكمية.</p>':'')+'<input id="fs" placeholder="مثلاً: فراخ، رز، بيض" value="'+esc(foodQ)+'"><div id="fr"></div><p class="mut">القيم تقريبية لمتوسط الحصة. نتايج USDA بالإنجليزي لكل 100 جم (المصدر: USDA FoodData Central). عدّل الكمية حسب وجبتك.</p></div>';
