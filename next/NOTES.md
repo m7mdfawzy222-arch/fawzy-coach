@@ -33,3 +33,10 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Google sign-in in the APK: the cause of "nothing happens" is not confirmed. 2.5+ clears the cached account so the picker always appears.
 - A client opened through the long link is not cloud-linked until it opens an invite.
 - The coach's local data lives on the phone/browser it was entered in (APK and web are separate copies).
+
+## 2026-12-01 evening: coach backup/sync + reset (APK 2.7)
+- Coach backup: Firestore `coach/*` (c_<clientId>, p_<programId>, meta) readable/writable only by the coach Google account. Rule published 5:34 PM (current rules + `match /coach/{doc} { allow read, write: if isCoach(); }`). Verified by REST: anon write/read/list 403, coach write/read/list 200.
+- Merge never deletes local data: remote-only clients added unless in `gone`; logs unioned; scalars latest-wins by `mod`; programs by `mod`. Safety copy (last 3) in localStorage `fc_coach_backup_*` before each merge.
+- `ابدأ من جديد` button (sync/send card): downloads a clients backup file, then clears clients only (programs/libraries/settings kept). Removed ids go to `gone`.
+- Cloud client docs + invites wiped on user's request after a private export (not in repo). Stricter append-only rules still NOT published (draft proposed2/3).
+- Nothing was deleted from repo or APK history. Untested on a physical device.
