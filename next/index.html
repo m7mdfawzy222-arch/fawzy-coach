@@ -390,6 +390,8 @@ function mergeImport(d){
   d.clients.forEach(c=>{const i=coach.clients.findIndex(x=>x.id===c.id);
     if(i<0){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[]},c));n++}
     else if(up){const o=coach.clients[i];['programId','kcal','protein','meals','goal'].forEach(k=>{if(c[k]!==undefined)o[k]=c[k]});u++}});
+  coach.clients.forEach(c=>{const pr=coach.programs.find(x=>x.id===c.programId);
+    if(pr&&!pr.owner&&coach.clients.filter(x=>x.programId===pr.id).length===1){pr.owner=c.id}});
   save(); return {added:n,updated:u};
 }
 function impMsg(r){const a=r.added||0,b=r.updated||0;if(!a&&!b)return 'مفيش جديد، كل ده موجود عندك';return (a?'اتضاف '+a+' عميل':'')+(a&&b?' و':'')+(b?'اتحدّث '+b+' عميل':'')}
@@ -543,7 +545,7 @@ function clientPage(){
   '<div class="alert '+(dl.need?'':'ok')+'"><b>'+(dl.need?'اقتراح Deload':'التقدم')+':</b> '+esc(dl.why)+(dl.need?'<br><span class="mut" style="color:inherit">'+esc(DELOAD_TIP)+'</span>':'')+'</div>'+
   (c.info||c.note?'<div class="card"><h3>بيانات العميل</h3>'+(c.info?'<div class="mut">'+esc(c.info)+'</div>':'')+(c.note?'<div class="mut" style="margin-top:6px">'+esc(c.note)+'</div>':'')+'</div>':'')+'<div class="card"><h3>الوزن</h3>'+chart(w,'kg')+(w.length?'<div class="mut">آخر وزن: '+w[w.length-1].w+' كجم'+(w.length>1?' · التغيير: '+(w[w.length-1].w-w[0].w).toFixed(1)+' كجم':'')+'</div>':'')+
   '<p class="mut">وزن العميل بيوصلك لوحده بس لو العميل فتح لينك الربط (مزامنة تلقائية). لو فتح لينك واتساب القديم، بيوصلك بلينك التسجيلات من تبويب إرسال عنده.</p><div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" style="flex:1"><button class="btn sm" id="wa">+</button></div></div>'+
-  '<div class="card"><h3>البرنامج</h3>'+(pr&&pr.owner===c.id?'<div class="mut">'+esc(pr.name)+' · '+pr.days.length+' أيام · '+pr.days.reduce((a,d)=>a+d.ex.length,0)+' تمرين</div>':'<div class="mut">'+(pr?'مرتبط بقالب: '+esc(pr.name):'لسه مفيش برنامج')+'</div>')+'<div style="height:8px"></div><button class="btn full" id="bp">'+(pr&&pr.owner===c.id?'عدّل برنامج وجدول العميل':'ابنِ برنامج للعميل')+'</button></div>'+
+  '<div class="card"><h3>البرنامج</h3>'+(pr&&pr.owner===c.id?'<div class="mut">'+esc(pr.name)+' · '+pr.days.length+' أيام · '+pr.days.reduce((a,d)=>a+d.ex.length,0)+' تمرين</div>':'<div class="mut">'+(pr?'مرتبط بقالب: '+esc(pr.name)+' · '+pr.days.length+' أيام · '+pr.days.reduce((a,d)=>a+d.ex.length,0)+' تمرين · '+pr.days.map(d=>esc(d.name)).join(' / '):'لسه مفيش برنامج')+'</div>')+(pr?pr.days.map(d=>'<div class="mut" style="margin-top:4px">'+esc(d.name)+' · '+d.ex.length+' تمرين</div>').join(''):'')+'<div style="height:8px"></div><button class="btn full" id="bp">'+(pr&&pr.owner===c.id?'عدّل برنامج وجدول العميل':'ابنِ برنامج للعميل')+'</button></div>'+
   measuresCard(c)+
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
   '<div style="height:4px"></div><button class="btn full" id="mp">🍽 ضيف أكل / ابنِ خطة الأكل للعميل</button><div style="height:10px"></div><div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div>'+
@@ -711,7 +713,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.17';
+const APPVER='2.18';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1009,4 +1011,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
- </html>
+   </html>
