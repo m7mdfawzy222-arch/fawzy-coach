@@ -156,6 +156,13 @@ TPLS.push({id:'tpl-own',name:'Mohamed own program (PDF v11)',sched:['1','2','r',
   {n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'65% of 1RM. Thursday only, added at the end.'},
   {n:'Leg Curl',sets:2,reps:'12',rest:'90',tempo:'3-1-1',note:'60% of 1RM. Thursday only, added at the end.'}],warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],dyn:[],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm'],cardio:['Treadmill - Flat Brisk Walk: 25 min right after weights, speed 5.5-6 km/h, no incline']}]});
 const DEFSEC={up:{warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm']},lg:{warm:['Leg Swings - x10 each leg', 'Walking Lunges - x10', 'Bodyweight Squats - x12'],stat:['Hamstring Stretch - 30 sec each leg', 'Quad Stretch - 30 sec each leg', 'Calf Stretch - 30 sec each leg']}};
+/* Stretch library + cardio types (spec: coach picks stretch with hold seconds + sets; coach sets cardio type/speed/duration). Stored as plain strings in d.stat / d.cardio so links, sync and client rendering stay compatible. */
+const STRETCHES=[['Doorway Chest Stretch','علوي',30,1],['Lat Stretch','علوي',30,1],['Cross-Body Shoulder Stretch','علوي',30,1],['Overhead Triceps Stretch','علوي',30,1],['Wall Biceps Stretch','علوي',30,1],['Upper Trapezius Stretch','علوي',30,1],['Levator Scapulae Stretch','علوي',30,1],['Neck Side Stretch','علوي',20,1],["Child's Pose",'علوي',30,1],['Cobra Stretch','علوي',20,1],['Forearm Wrist Stretch','علوي',20,1],['Hamstring Stretch','رجل',30,1],['Quad Stretch','رجل',30,1],['Calf Stretch','رجل',30,1],['Hip Flexor Stretch','رجل',30,1],['Glute Stretch','رجل',30,1],['Butterfly Stretch','رجل',30,1],['Pigeon Stretch','رجل',30,1],['Adductor Stretch','رجل',30,1],['IT Band Stretch','رجل',30,1],['Standing Side Stretch','جسم كامل',20,1],['Spinal Twist Stretch','جسم كامل',20,1],['Downward Dog Hold','جسم كامل',30,1]].map(a=>({n:a[0],g:a[1],sec:a[2],sets:a[3]}));
+const CARDIO_T=['Treadmill Walk','Treadmill Incline Walk','Treadmill Run','Outdoor Walk','Outdoor Run','Cycling','Elliptical','StairMaster','Rowing','Swimming','Jump Rope'];
+const stFmt=(n,sec,sets)=>n+(sec?' - '+sec+' sec':'')+(sets>1?' ×'+sets:'');
+const stParse=s=>{const m=/^(.*?)\s+-\s+(\d+)\s*sec(?:\s*×\s*(\d+))?(\s+each\s+(?:arm|leg|side))?\s*$/i.exec(String(s));return m?{n:m[1],sec:+m[2],sets:m[3]?+m[3]:1,side:m[4]||''}:{n:String(s),sec:null,sets:1,side:''}};
+const cdFmt=(ty,dur,sp)=>ty+(dur?': '+dur+' min':'')+(sp?' · '+sp+' km/h':'');
+const cdParse=s=>{const m=/^(.*?):\s*(\d+)\s*min(?:\s*·\s*([\d.]+)\s*km\/h)?\s*$/.exec(String(s));return m?{ty:m[1],dur:+m[2],sp:m[3]?+m[3]:null}:{ty:String(s),dur:null,sp:null}};
 
 const EXTRA=[
 ["Barbell Bench Press","Chest"],["Incline Barbell Bench Press","Chest"],["Dumbbell Bench Press","Chest"],["Incline Dumbbell Press","Chest"],["Decline Bench Press","Chest"],["Machine Chest Press","Chest"],["Incline Machine Press","Chest"],["Pec Deck Fly","Chest"],["Cable Crossover","Chest"],["Low to High Cable Fly","Chest"],["Dumbbell Fly","Chest"],["Push Up","Chest"],["Dips","Chest"],
@@ -411,7 +418,7 @@ async function importFromHash(h){
 function applyClientPlan(p){
   if(!p||!p.id)throw new Error('bad-link');
   if(coach && !confirm('ده لينك عميل. تفتحه كعميل على الجهاز ده؟ (بيانات الكوتش هتفضل محفوظة)')) return;
-  me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},me&&me.id===p.id?me:{},{id:p.id,name:p.name,kcal:p.kcal,protein:p.protein,prog:p.prog}); if(p.meals)me.meals=p.meals;
+  me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null,ticks:{}},me&&me.id===p.id?me:{},{id:p.id,name:p.name,kcal:p.kcal,protein:p.protein,prog:p.prog}); if(p.meals)me.meals=p.meals;
   save(); view={tab:'today'}; render(); toast('تم فتح برنامجك');
 }
 function handleHash(){
@@ -422,7 +429,7 @@ function handleHash(){
     if(h.startsWith('j=')){
       if(coach&&!confirm('ده لينك ربط عميل. تفتحه كعميل على الجهاز ده؟')) return;
       const code=h.slice(2); toast('بربط الجهاز...');
-      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},me&&me.id===d.id?me:{},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,carb:d.carb??null,fat:d.fat??null,prog:d.prog,meals:d.meals||[],synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
+      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null,ticks:{}},me&&me.id===d.id?me:{},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,carb:d.carb??null,fat:d.fat??null,prog:d.prog,meals:d.meals||[],synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
       if(window.SYNC)tryClaim();else window.addEventListener('sync-ready',tryClaim,{once:true});
       return;
     }
@@ -642,6 +649,7 @@ function newClient(){
   '<label>مقدار العجز أو الزيادة في اليوم (مش الهدف النهائي)</label><div class="row" style="gap:6px"><input id="ga" inputmode="numeric" style="flex:1"><button class="btn sm sec" data-q="300">300</button><button class="btn sm sec" data-q="500">500</button></div>'+
   '<label>السعرات المستهدفة (قابلة للتعديل)</label><input id="tk" inputmode="numeric"><div id="tf" class="mut"></div><div id="wn" class="mut" style="color:var(--warn)"></div>'+
   '<label>بروتين مستهدف (جم)</label><input id="tp" inputmode="numeric"><div class="row" style="gap:6px;margin-top:6px" id="pq"></div><p class="mut" id="pn">لو حطيت الوزن هتظهر الأرقام المقترحة.</p></div>'+
+  '<div class="card"><h3>البرنامج (اختياري)</h3><p class="mut">اختار قالب يتبني منه برنامج العميل على طول، أو سيبه فاضي وتبنيه بنفسك بعد الحفظ.</p><select id="ntpl"><option value="">من غير قالب (هبنيه بنفسي)</option>'+TPLS.concat(coach.programs.filter(x=>!x.owner)).map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select></div>'+
   '<button class="btn full" id="s">حفظ وبناء البرنامج</button><div style="height:8px"></div><button class="btn sec full" id="x">إلغاء</button>';
   const $=id=>document.getElementById(id);let dirtyMn=false,dirtyTk=false;
   const calc=()=>{const sx=$('sx').value,a=num($('ag').value),h=num($('ht').value),w=num($('wt').value),act=+$('ac').value,med=$('md').checked;
@@ -678,7 +686,12 @@ function newClient(){
     if(w!=null)c.weights.push({d:today(),w,t});
     const m={};app.querySelectorAll('.ms').forEach(i=>{const v=num(i.value);if(v!=null)m[i.dataset.k]=v});
     if(Object.keys(m).length)c.measures.push(Object.assign({id:uid(),d:today(),t},m));
-    coach.clients.push(c);save();go({tab:'edit',cid:c.id})};
+    const tid=$('ntpl')?$('ntpl').value:'';
+    coach.clients.push(c);
+    if(tid){const t=TPLS.find(x=>x.id===tid)||coach.programs.find(x=>x.id===tid&&!x.owner);
+      if(t){const pr={id:uid(),owner:c.id,name:'برنامج '+c.name,days:JSON.parse(JSON.stringify(t.days))};coach.programs.push(pr);c.programId=pr.id;c.sched=t.sched?t.sched.slice():autoSched(t.days.length);
+        save();toast('اتحفظ العميل واتبنى برنامجه من القالب');go({tab:'client',id:c.id});return}}
+    save();go({tab:'edit',cid:c.id})};
 }
 function measuresCard(c){const ms=(c.measures||[]).slice().sort((a,b)=>b.t-a.t);
   return '<div class="card"><h3>قياسات الجسم</h3>'+(ms.length?ms.slice(0,4).map(m=>'<div class="chk" style="display:block"><span class="mut">'+m.d+'</span><div class="tag">'+MKEYS.filter(k=>m[k[0]]!=null).map(k=>k[1]+' '+m[k[0]]).join(' · ')+'</div></div>').join(''):'<div class="empty">لسه مفيش قياسات</div>')+
@@ -691,6 +704,13 @@ function pickEx(cb){const d=document.createElement('div');d.style.cssText='posit
     d.querySelector('#pkx').onclick=()=>d.remove();const qi=d.querySelector('#pkq');qi.oninput=ev=>{q=ev.target.value;draw();const n=d.querySelector('#pkq');n.focus();n.setSelectionRange(q.length,q.length)};
     d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;draw()});d.querySelectorAll('[data-p]').forEach(c=>c.onclick=()=>{d.remove();cb(c.dataset.p)});hydrate()};
   document.body.appendChild(d);draw()}
+function pickStretch(cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:40;overflow:auto;padding:12px';let q='',g='all';
+  const groups=['all'].concat([...new Set(STRETCHES.map(e=>e.g))]);
+  const draw=()=>{const r=STRETCHES.filter(e=>(g==='all'||e.g===g)&&e.n.toLowerCase().includes(q.toLowerCase()));
+    d.innerHTML='<div class="card" style="max-width:640px;margin:0 auto"><div class="row"><b class="sp">اختار إطالة من القايمة</b><button class="btn sm sec" id="pkx">إغلاق</button></div><input id="pkq" placeholder="ابحث (English)" style="direction:ltr;text-align:left;margin:8px 0" value="'+esc(q)+'"><div>'+groups.map(x=>'<button class="chip '+(g===x?'on':'')+'" data-g="'+esc(x)+'">'+(x==='all'?'الكل':esc(x))+'</button>').join('')+'</div><div class="mut">'+r.length+' إطالة</div>'+r.map(e=>'<div class="card client" data-p="'+esc(e.n)+'" style="margin:8px 0"><div class="sp"><b class="tag">'+esc(e.n)+'</b><div class="mut">'+esc(e.g)+' · '+e.sec+' ثانية'+(e.sets>1?' × '+e.sets:'')+'</div></div></div>').join('')+'</div>';
+    d.querySelector('#pkx').onclick=()=>d.remove();const qi=d.querySelector('#pkq');qi.oninput=ev=>{q=ev.target.value;draw();const nq=d.querySelector('#pkq');nq.focus();nq.setSelectionRange(q.length,q.length)};
+    d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;draw()});d.querySelectorAll('[data-p]').forEach(c=>c.onclick=()=>{d.remove();cb(STRETCHES.find(x=>x.n===c.dataset.p))})};
+  document.body.appendChild(d);draw()}
 let draft=null;
 function editPage(){
   const cl=view.cid?coach.clients.find(x=>x.id===view.cid):null;if(view.cid&&!cl){go({tab:'clients'});return}
@@ -700,20 +720,34 @@ function editPage(){
     else{const q=view.id?coach.programs.find(x=>x.id===view.id):null;p=q?JSON.parse(JSON.stringify(q)):{id:uid(),name:'',days:[{name:'Day 1',ex:[{n:'',sets:3,reps:'10'}]}]};draft={src:key,p}}}
   const p=draft.p;document.getElementById('ttl').textContent=cl?'برنامج '+cl.name:'قالب';
   const tpls=TPLS;
-  app.innerHTML='<datalist id="exl">'+LIB.map(e=>'<option value="'+esc(e.n)+'">').join('')+'</datalist>'+
+  app.innerHTML='<datalist id="exl">'+LIB.map(e=>'<option value="'+esc(e.n)+'">').join('')+'</datalist><datalist id="stl">'+STRETCHES.map(x=>'<option value="'+esc(x.n)+'">').join('')+'</datalist><datalist id="cdl">'+CARDIO_T.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'+
   (cl?'<div class="card"><h3>برنامج '+esc(cl.name)+' (خاص بيه)</h3><p class="mut">اختار التمارين من المكتبة وحدد أيام التمرين والراحة. البرنامج ده خاص بالعميل ده بس.</p>'+(tpls.length?'<div class="row" style="gap:6px"><select id="tpl" style="flex:1"><option value="">ابدأ من قالب (اختياري)</option>'+tpls.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select><button class="btn sm sec" id="tplb">انسخ</button></div>':'')+'</div>':'')+
   '<div class="card"><label>اسم البرنامج</label><input id="pn" value="'+esc(p.name)+'"></div>'+
   p.days.map((d,di)=>'<div class="card"><div class="row"><input class="dn" data-d="'+di+'" value="'+esc(d.name)+'" style="font-weight:800"><button class="btn sm bad" data-dd="'+di+'">حذف</button></div>'+
    d.ex.map((e,ei)=>'<div class="row" style="margin-top:8px;flex-wrap:wrap">'+(libFind(e.n)&&libFind(e.n).i?'<img class="thumb" data-s="'+libFind(e.n).i+'" alt="">':'')+'<input list="exl" class="en" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.n)+'" placeholder="اسم التمرين" style="flex:1 1 100%;direction:ltr"><div style="flex:1 1 100%;display:flex;gap:6px;margin-top:6px"><div style="flex:1"><div class="mut" style="font-size:11px">عدد السِت</div><input class="es" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.sets)+'" inputmode="numeric"></div><div style="flex:1"><div class="mut" style="font-size:11px">عدد التكرار</div><input class="er" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.reps)+'"></div><div style="flex:1.2"><div class="mut" style="font-size:11px">راحة (ثواني)</div><input class="ert" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.rest||'')+'"></div></div><div style="flex:1 1 100%;margin-top:6px"><div class="mut" style="font-size:11px">ملاحظة المدرب للعميل (اختياري)</div><input class="eno" dir="auto" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.note||'')+'"></div><button class="btn sm bad" data-de="'+di+'.'+ei+'">×</button>'+(e.n&&!libFind(e.n)?'<div class="mut" style="flex:1 1 100%;color:var(--warn)">مفيش صورة للتمرين ده في المكتبة</div>':'')+'</div>').join('')+
    '<div style="height:8px"></div><button class="btn sm" data-pk="'+di+'">+ من المكتبة</button> <button class="btn sm sec" data-ae="'+di+'">+ تمرين مكتوب</button>'+
-   '<details style="margin-top:10px"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">إحماء وإطالات وكارديو</summary><p class="mut">سطر لكل تمرين. الفاضي مش هيظهر للعميل.</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm sec" data-ds="'+di+'.up">املا افتراضي: جزء علوي</button><button class="btn sm sec" data-ds="'+di+'.lg">املا افتراضي: رجل</button></div>'+
-   ['warm','dyn','stat','cardio'].map(k=>'<label>'+SECN[k]+'</label><textarea class="sx" rows="3" dir="auto" data-d="'+di+'" data-k="'+k+'">'+esc((d[k]||[]).join('\n'))+'</textarea>').join('')+'</details></div>').join('')+
+   '<details style="margin-top:10px"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">إحماء وإطالات وكارديو</summary><p class="mut">الإحماء 10 دقايق ثابتة كل يوم. الإحماء والإطالات الديناميك: سطر لكل تمرين، والفاضي مش هيظهر للعميل.</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm sec" data-ds="'+di+'.up">املا افتراضي: جزء علوي</button><button class="btn sm sec" data-ds="'+di+'.lg">املا افتراضي: رجل</button></div>'+
+   ['warm','dyn'].map(k=>'<label>'+SECN[k]+'</label><textarea class="sx" rows="3" dir="auto" data-d="'+di+'" data-k="'+k+'">'+esc((d[k]||[]).join('\n'))+'</textarea>').join('')+
+   '<label>'+SECN.stat+'</label><p class="mut">اختار الإطالة من القايمة وحدد ثواني الثبات وعدد المرات.</p>'+
+   (d.stat||[]).map((sv,si)=>{const o=stParse(sv);return '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><input list="stl" class="stn" data-d="'+di+'" data-s="'+si+'" value="'+esc(o.n)+'" placeholder="اسم الإطالة (English)" style="flex:2 1 55%;direction:ltr"><input class="sts" data-d="'+di+'" data-s="'+si+'" data-side="'+esc(o.side)+'" value="'+(o.sec||'')+'" inputmode="numeric" placeholder="ثواني" title="ثواني الثبات" style="flex:1 1 16%"><input class="stt" data-d="'+di+'" data-s="'+si+'" value="'+(o.sets>1?o.sets:'')+'" inputmode="numeric" placeholder="مرات" title="عدد المرات" style="flex:1 1 13%"><button class="btn sm bad" data-dst="'+di+'.'+si+'">×</button></div>'}).join('')+
+   '<button class="btn sm" data-pst="'+di+'">+ من قايمة الإطالات</button> <button class="btn sm sec" data-ast="'+di+'">+ إطالة مكتوبة</button>'+
+   '<label style="margin-top:10px">'+SECN.cardio+'</label><p class="mut">النوع والمدة بالدقايق والسرعة بالكم/س.</p>'+
+   (d.cardio||[]).map((sv,si)=>{const o=cdParse(sv);return '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><input list="cdl" class="cty" data-d="'+di+'" data-s="'+si+'" value="'+esc(o.ty)+'" placeholder="النوع (English)" style="flex:2 1 45%;direction:ltr"><input class="cdur" data-d="'+di+'" data-s="'+si+'" value="'+(o.dur||'')+'" inputmode="numeric" placeholder="دقايق" title="المدة بالدقايق" style="flex:1 1 16%"><input class="csp" data-d="'+di+'" data-s="'+si+'" value="'+(o.sp||'')+'" inputmode="decimal" placeholder="كم/س" title="السرعة كم/س" style="flex:1 1 16%"><button class="btn sm bad" data-dcd="'+di+'.'+si+'">×</button></div>'}).join('')+
+   '<button class="btn sm sec" data-acd="'+di+'">+ كارديو</button></details></div>').join('')+
   '<button class="btn sec full" id="ad">+ يوم</button>'+
   (cl?'<div class="card" style="margin-top:12px"><h3>الجدول الأسبوعي</h3><p class="mut">وزعنا الأيام مبدئياً حسب عدد أيام البرنامج والباقي راحة، وعدّل أي يوم براحتك. اللي تسيبه "غير محدد" مش هيظهر للعميل كيوم راحة.</p>'+WEEK_ORDER.map(n=>'<div class="row" style="margin-bottom:6px"><b style="width:70px">'+wdName(n)+'</b><select class="sch" data-wd="'+n+'" style="flex:1"><option value="">غير محدد</option><option value="r"'+(draft.sched[n]==='r'?' selected':'')+'>راحة</option>'+p.days.map((d,i)=>'<option value="'+i+'"'+(draft.sched[n]===String(i)?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>').join('')+'</div>':'')+
   '<div style="height:8px"></div><button class="btn full" id="sv">'+(cl?'حفظ برنامج العميل':'حفظ القالب')+'</button><div style="height:8px"></div><button class="btn sec full" id="x">إلغاء</button>';
   const sync=()=>{p.name=document.getElementById('pn').value;app.querySelectorAll('.dn').forEach(i=>p.days[i.dataset.d].name=i.value);
     app.querySelectorAll('.en').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].n=i.value);app.querySelectorAll('.es').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].sets=num(i.value)||3);app.querySelectorAll('.er').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].reps=i.value);app.querySelectorAll('.ert').forEach(i=>{const x=p.days[i.dataset.d].ex[i.dataset.e];if(i.value.trim())x.rest=i.value.trim();else delete x.rest});app.querySelectorAll('.eno').forEach(i=>{const x=p.days[i.dataset.d].ex[i.dataset.e];if(i.value.trim())x.note=i.value.trim();else delete x.note});
     app.querySelectorAll('.sx').forEach(i=>{p.days[i.dataset.d][i.dataset.k]=i.value.split('\n').map(x=>x.trim()).filter(Boolean)});
+    const stR={};app.querySelectorAll('.stn').forEach(i=>{const dd=i.dataset.d;(stR[dd]=stR[dd]||{})[i.dataset.s]={n:i.value.trim()}});
+    app.querySelectorAll('.sts').forEach(i=>{const r=stR[i.dataset.d]&&stR[i.dataset.d][i.dataset.s];if(r){r.sec=num(i.value);r.side=i.dataset.side||''}});
+    app.querySelectorAll('.stt').forEach(i=>{const r=stR[i.dataset.d]&&stR[i.dataset.d][i.dataset.s];if(r)r.sets=num(i.value)});
+    Object.keys(stR).forEach(dd=>{p.days[dd].stat=Object.keys(stR[dd]).sort((a,b)=>a-b).map(si=>{const r=stR[dd][si];return r.n?stFmt(r.n,r.sec,r.sets||1)+(r.side||''):null}).filter(Boolean)});
+    const cdR={};app.querySelectorAll('.cty').forEach(i=>{const dd=i.dataset.d;(cdR[dd]=cdR[dd]||{})[i.dataset.s]={ty:i.value.trim()}});
+    app.querySelectorAll('.cdur').forEach(i=>{const r=cdR[i.dataset.d]&&cdR[i.dataset.d][i.dataset.s];if(r)r.dur=num(i.value)});
+    app.querySelectorAll('.csp').forEach(i=>{const r=cdR[i.dataset.d]&&cdR[i.dataset.d][i.dataset.s];if(r)r.sp=num(i.value)});
+    Object.keys(cdR).forEach(dd=>{p.days[dd].cardio=Object.keys(cdR[dd]).sort((a,b)=>a-b).map(si=>{const r=cdR[dd][si];return r.ty?cdFmt(r.ty,r.dur,r.sp):null}).filter(Boolean)});
     app.querySelectorAll('.sch').forEach(i=>draft.sched[+i.dataset.wd]=i.value)};
   app.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{sync();const[a,t]=b.dataset.ds.split('.');const df=DEFSEC[t];p.days[a].warm=df.warm.slice();p.days[a].stat=df.stat.slice();p.days[a].dyn=p.days[a].dyn||[];render()});
   app.querySelectorAll('.sch').forEach(i=>i.onchange=()=>{draft.auto=false});
@@ -721,6 +755,11 @@ function editPage(){
   app.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>{sync();const[a,e]=b.dataset.de.split('.');p.days[a].ex.splice(e,1);render()});
   app.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{sync();p.days[b.dataset.ae].ex.push({n:'',sets:3,reps:'10'});render()});
   app.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{sync();pickEx(n=>{p.days[b.dataset.pk].ex.push({n,sets:3,reps:'10'});render()})});
+  app.querySelectorAll('[data-pst]').forEach(b=>b.onclick=()=>{sync();pickStretch(o=>{const dd=p.days[b.dataset.pst];dd.stat=dd.stat||[];dd.stat.push(stFmt(o.n,o.sec,o.sets));render()})});
+  app.querySelectorAll('[data-ast]').forEach(b=>b.onclick=()=>{sync();const dd=p.days[b.dataset.ast];dd.stat=dd.stat||[];dd.stat.push('');render()});
+  app.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{sync();const[a,si]=b.dataset.dst.split('.');p.days[a].stat.splice(+si,1);render()});
+  app.querySelectorAll('[data-acd]').forEach(b=>b.onclick=()=>{sync();const dd=p.days[b.dataset.acd];dd.cardio=dd.cardio||[];dd.cardio.push('');render()});
+  app.querySelectorAll('[data-dcd]').forEach(b=>b.onclick=()=>{sync();const[a,si]=b.dataset.dcd.split('.');p.days[a].cardio.splice(+si,1);render()});
   const tb=document.getElementById('tplb');if(tb)tb.onclick=()=>{sync();const t=TPLS.find(x=>x.id===document.getElementById('tpl').value);if(!t){toast('اختار قالب');return}if(p.days.some(d=>d.ex.length)&&!confirm('هتستبدل أيام البرنامج الحالي بنسخة من القالب؟ القالب نفسه مش هيتغير.'))return;p.days=JSON.parse(JSON.stringify(t.days));if(cl){if(t.sched){draft.sched=t.sched.slice();draft.auto=false}else{draft.sched=autoSched(t.days.length);draft.auto=true}}render()};
   document.getElementById('ad').onclick=()=>{sync();p.days.push({name:'Day '+(p.days.length+1),ex:cl?[]:[{n:'',sets:3,reps:'10'}]});if(cl&&draft.auto)draft.sched=autoSched(p.days.length);render()};
   document.getElementById('x').onclick=()=>{draft=null;go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
@@ -730,7 +769,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.21';
+const APPVER='2.22';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
