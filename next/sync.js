@@ -14,7 +14,14 @@ const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
 const skey=s=>(s&&s.d)+'|'+(s&&s.day)+'|'+((s&&Array.isArray(s.sets))?s.sets.map(t=>(t&&t.ex)+''+(t&&t.i)).join(','):'');
 function union(a,b,k){const m=new Map();(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(x=>{if(!x||typeof x!=='object')return;const q=k(x);if(!m.has(q))m.set(q,x)});return [...m.values()]}
-const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>{const m=new Map();(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=m.get(x.id);if(!q)m.set(x.id,{...x});else if(x.del)q.del=true});return [...m.values()]}};
+// Food entries are a versioned log: an edit or delete appends a new version of the same id, the
+// latest version wins on read, and a delete is sticky. Rules enforce that old entries never change.
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);
+function resolveFoods(arr){const m=new Map();(Array.isArray(arr)?arr:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=m.get(x.id);m.set(x.id,(q&&q.del&&!x.del)?{...x,del:true}:{...x})});return m}
+const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>{const m=resolveFoods(a);resolveFoods(b).forEach((x,id)=>{const q=m.get(id);if(!q)m.set(id,x);else if(x.del&&!q.del)q.del=true});return [...m.values()]}};
+// Rebuild the array to send: the server's array stays an exact prefix, new or changed entries are appended.
+function appendNew(server,local,keyf){const out=Array.isArray(server)?server.slice():[];const have=new Set();out.forEach(x=>{if(x&&typeof x==='object')have.add(keyf(x))});(Array.isArray(local)?local:[]).forEach(x=>{if(!x||typeof x!=='object')return;const q=keyf(x);if(!have.has(q)){have.add(q);out.push(x)}});return out}
+function appendFoods(server,local){const out=Array.isArray(server)?server.slice():[];const res=resolveFoods(server);(Array.isArray(local)?local:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=res.get(x.id);if(!q){out.push(x);res.set(x.id,x)}else if(stable(q)!==stable(x)&&!(q.del&&!x.del)){out.push(x);res.set(x.id,x)}});return out}
 function randCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,x=>{u();r(x)})});
 const S={
@@ -80,10 +87,11 @@ const S={
     const ref=doc(db,'clients',me.id);
     return runTransaction(db,async t=>{
       const s=await t.get(ref);const d=s.data();const out={};
-      for(const k of ['weights','sessions','foods'])out[k]=clean(U[k](d[k],me[k]));
+      out.weights=clean(appendNew(d.weights,me.weights,x=>x.t?'t'+x.t:x.d+'|'+x.w));out.sessions=clean(appendNew(d.sessions,me.sessions,skey));out.foods=clean(appendFoods(d.foods,me.foods));
       out.updated=Date.now();t.update(ref,out);return {...d,...out};
     });
   },
-  merge(into,from){for(const k of ['weights','sessions','foods'])into[k]=U[k](into[k],from[k]);return into}
+  merge(into,from,preferFrom){for(const k of ['weights','sessions','foods'])into[k]=preferFrom?U[k](from[k],into[k]):U[k](into[k],from[k]);return into},
+  async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
