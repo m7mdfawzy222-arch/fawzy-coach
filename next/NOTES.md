@@ -55,3 +55,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2026-12-01 6:28 PM: progress insights (goes into APK 3.0, web only for now)
 - New `insights()` / `insightsHTML()` / `bindInsights()`: last 4 weeks vs the 4 before (sessions, sets, volume), latest session vs previous (estimated strength change per common exercise), stalled exercises (3 sessions without a heavier weight), per-exercise progress chart. Shown on the client Progress tab and on the coach client page.
 - Planned next: new-client-from-template, visual refresh (calm dark cool theme), design review with TEST screenshots only.
+
+## 2026-12-01 6:35 PM: prefilled last-session values (APK 2.10)
+- Workout page: weight/reps boxes are prefilled per set from the newest saved session (extra sets stay empty). Select-on-focus, teal border until edited. A saved in-progress draft takes priority. Untouched prefilled values are not stored as a draft. Pressing save without changes logs every prefilled set (all sets with weight and reps), same as typed ones. "آخر مرة" line kept.
+- Known edge: sync de-duplicates sessions by date + day + exercise/set ids (not values), so two sessions the same day with identical structure collapse to one.
