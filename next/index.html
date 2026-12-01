@@ -413,7 +413,7 @@ function clientPage(){
   '<div class="card"><h3>البرنامج</h3>'+(pr&&pr.owner===c.id?'<div class="mut">'+esc(pr.name)+' · '+pr.days.length+' أيام · '+pr.days.reduce((a,d)=>a+d.ex.length,0)+' تمرين</div>':'<div class="mut">'+(pr?'مرتبط بقالب: '+esc(pr.name):'لسه مفيش برنامج')+'</div>')+'<div style="height:8px"></div><button class="btn full" id="bp">'+(pr&&pr.owner===c.id?'عدّل برنامج وجدول العميل':'ابنِ برنامج للعميل')+'</button></div>'+
   measuresCard(c)+
   '<div class="card"><h3>أكل النهارده</h3>'+bars(ft,c.kcal,c.protein)+'</div>'+
-  '<div style="height:4px"></div><button class="btn sec full" id="mp">🍽 خطة الأكل (وجبات)</button><div style="height:10px"></div><div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div>'+
+  '<div style="height:4px"></div><button class="btn full" id="mp">🍽 ضيف أكل / ابنِ خطة الأكل للعميل</button><div style="height:10px"></div><div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div>'+
   '<div class="row" style="margin-top:6px"><input id="tc" inputmode="numeric" placeholder="كارب (جم) - اختياري" value="'+(c.carb||'')+'" style="flex:1"><input id="tf" inputmode="numeric" placeholder="دهون (جم) - اختياري" value="'+(c.fat||'')+'" style="flex:1"></div><p class="mut">الكارب والدهون اختياريين. لو سيبتهم فاضيين، العميل بيشوف اللي اتصرف بس.</p></div>'+
   '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
   '<div class="card"><h3>لينك العميل</h3><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
@@ -658,6 +658,7 @@ let mealEdit=null;
 function mealsPage(){
   const c=coach.clients.find(x=>x.id===view.id); if(!c){go({tab:'clients'});return}
   if(!c.meals)c.meals=[];
+  if(!c.meals.length){c.meals.push({name:'وجبة 1',items:[]});save()}
   document.getElementById('ttl').textContent='خطة أكل '+c.name;
   const tot=mealSum(c.meals.flatMap(m=>m.items));
   const sel=c.meals.length?Math.min(view.meal!=null?view.meal:c.meals.length-1,c.meals.length-1):-1;
