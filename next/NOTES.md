@@ -72,3 +72,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Insights: new card "sets per muscle, last 4 weeks".
 - Fix: weight box on the client progress tab showed "undefined" when the client had no weight yet.
 - Survey: skipped Chart.js/uPlot (app has own small SVG chart), ApexCharts (not clearly permissive), wger (AGPL), Dexie/idb (later if localStorage limit becomes a problem), Workbox (the APK bundles files; web sw.js missing in /next).
+
+## 2.13
+- exdb data inlined in index.html (GitHub upload renamed exdb.js to 1-exdb.js / 3-exdb.js; those two stray files are in next/ and can be deleted later with the owner's OK).
+- "Add myself" also adds the meals (training-day plan from the owner's nutrition notes) and targets 2650 kcal / 200 g protein. Chicken breast raw values (120 kcal, 22.5 g protein, 2.6 g fat per 100 g) are typical USDA figures typed in by hand, not read from the app's USDA file.
