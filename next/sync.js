@@ -1,12 +1,14 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInAnonymously,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signInAnonymously,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,getDocs,setDoc,collection,onSnapshot,runTransaction,writeBatch,deleteDoc,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 // Web config is public by design. Security comes from Firestore rules + per-device binding.
 const app=initializeApp({apiKey:'AIzaSyAtzo3L6UAc53o9TUdL1ZsGMd2ypxh7n4Q',authDomain:'fawzy-coach.firebaseapp.com',projectId:'fawzy-coach',appId:'1:576684488871:web:7c357aa25d4835a9dc8382'});
 const auth=getAuth(app), db=getFirestore(app);
 // App Check is off until a reCAPTCHA v3 site key is put here (step 7). Leaving it empty
 // changes nothing; with a key it starts sending attestation tokens before enforcement is turned on.
-const APPCHECK_KEY='6LebojsuAAAAAOH-qESWHBK9_AEc_qebUMnwJYOU';
+// reCAPTCHA v3 site key for this domain already exists; the App Check provider could not be
+// registered in the Firebase console, so keep this empty (hook stays inert) until it can be.
+const APPCHECK_KEY='';
 if(APPCHECK_KEY){import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js').then(m=>{try{m.initializeAppCheck(app,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}).catch(()=>{})}
 const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -19,7 +21,23 @@ const S={
   auth,db,
   async user(){return await ready()},
   isCoach(u){return !!u&&u.email===COACH&&u.emailVerified},
-  async coachSignIn(){const r=await signInWithPopup(auth,new GoogleAuthProvider());if(!S.isCoach(r.user)){await signOut(auth);throw new Error('not-coach')}return r.user},
+  // In the Android app the Google popup is closed by the WebView, so use native Google Sign-In
+  // (Capacitor plugin) and exchange its id token for a Firebase credential. Web keeps the popup.
+  async coachSignIn(){
+    const nat=(typeof window!=='undefined')&&window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();
+    let r;
+    if(nat&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GoogleAuth){
+      const GA=window.Capacitor.Plugins.GoogleAuth;
+      try{await GA.initialize({clientId:'576684488871-quufva8tcmi2ovel06a901s2m0du46f1.apps.googleusercontent.com',scopes:['profile','email'],grantOfflineAccess:false})}catch(e){console.warn('ga-init',e)}
+      const g=await GA.signIn();
+      const idToken=g&&(g.authentication&&g.authentication.idToken);
+      if(!idToken)throw new Error('no-google-token');
+      r=await signInWithCredential(auth,GoogleAuthProvider.credential(idToken));
+    }else{
+      r=await signInWithPopup(auth,new GoogleAuthProvider());
+    }
+    if(!S.isCoach(r.user)){await signOut(auth);throw new Error('not-coach')}
+    return r.user},
   async signOut(){await signOut(auth)},
   // Coach: write plan fields and union logs in one transaction.
   async coachPush(c,prog){
