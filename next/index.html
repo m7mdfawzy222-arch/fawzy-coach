@@ -57,7 +57,7 @@ nav button.on{color:var(--ac)}
 .chk{display:flex;align-items:center;gap:10px;padding:12px 0;min-height:48px;border-bottom:1px solid var(--line)}
 .mac{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11.5px;color:var(--mut,#9aa3a9);margin-top:2px}.mac span{white-space:nowrap}.mac b{color:var(--tx,#e8ecef)}
 .chk input{width:40px;min-width:40px;height:40px;min-height:40px;flex:none;accent-color:var(--ac)}
-.fab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 4px 14px #0008;min-height:48px;border-radius:99px;padding:12px 18px}.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.today b{display:block;font-size:20px}.today .mut{font-size:12px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
+.fab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 4px 14px #0008;min-height:48px;border-radius:99px;padding:12px 18px}.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.today b{display:block;font-size:20px}.today .mut{font-size:12px}.hday{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.hsum{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}.hsum::-webkit-details-marker{display:none}.hdate{font-weight:800}.hdate small{color:var(--ac);font-weight:700;margin-right:6px}.hbadges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hb{background:var(--card2);border-radius:99px;padding:4px 10px;font-size:12px}.hbody{padding:0 14px 12px}.hsec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.hst{font-weight:800;font-size:13px;color:var(--ac);margin-bottom:6px}.hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.hn{flex:1}.hq{color:var(--mut);font-size:12px}.hk{min-width:52px;text-align:left}.hchip{display:inline-block;background:var(--card2);border-radius:8px;padding:5px 9px;margin:0 0 4px 4px;font-size:13px;direction:ltr}.hchip.big{font-size:15px;font-weight:800;direction:rtl}.hchip i{color:var(--ac);font-style:normal}.hses{background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:8px}.hsn{font-weight:800;margin-bottom:6px}.hex{padding:6px 0;border-top:1px dashed var(--line)}.hexn{display:block;font-size:13px;direction:ltr;text-align:right;margin-bottom:4px}.hchips{display:flex;flex-wrap:wrap}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ac);color:var(--acd);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;max-width:90%}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 .dl{display:flex;gap:6px;flex-wrap:wrap}
@@ -193,7 +193,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const b64d=s=>{s=String(s).replace(/%3D/gi,'=').replace(/[^A-Za-z0-9_\-+\/=].*$/s,'').replace(/=+$/,'');return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))};
 const base=()=>(location.hostname==='localhost'&&location.protocol==='https:')?'https://m7mdfawzy222-arch.github.io/fawzy-coach/next/':location.origin+location.pathname;
 const num=v=>{v=String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[\u200e\u200f\s٬]/g,'');v=v.replace(/([0-9])[،,]([0-9]{3})(?![0-9])/g,'$1$2').replace(/[٫،,]/g,'.');v=parseFloat(v);return isNaN(v)?null:v};
 
@@ -299,18 +299,18 @@ function handleHash(){
     if(h.startsWith('j=')){
       if(coach&&!confirm('ده لينك ربط عميل. تفتحه كعميل على الجهاز ده؟')) return;
       const code=h.slice(2); toast('بربط الجهاز...');
-      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,carb:d.carb??null,fat:d.fat??null,prog:d.prog,meals:d.meals||[],synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
+      const tryClaim=()=>SYNC.claim(code).then(d=>{me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},me&&me.id===d.id?me:{},{id:d.id,name:d.name,kcal:d.kcal??null,protein:d.protein??null,carb:d.carb??null,fat:d.fat??null,prog:d.prog,meals:d.meals||[],synced:true});SYNC.merge(me,d);if(!coach)view={tab:'today'};store.set('fc_client',me);render();toast('تم ربط الجهاز، برنامجك جاهز');clientSync()}).catch(e=>toast('اللينك ده مش شغال أو اتستخدم قبل كده'));
       if(window.SYNC)tryClaim();else window.addEventListener('sync-ready',tryClaim,{once:true});
       return;
     }
     if(h.startsWith('c=')){
-      const p=b64d(h.slice(2));
+      let p;try{p=b64d(h.slice(2))}catch(e){alert('اللينك ناقص: اتقطع في الرسالة. اطلب من الكابتن لينك ربط جديد (قصير). بياناتك القديمة على الجهاز لسه زي ما هي ومتغيرتش.');return}
       if(coach && !confirm('ده لينك عميل. تفتحه كعميل على الجهاز ده؟ (بيانات الكوتش هتفضل محفوظة)')) return;
       me=Object.assign({weights:[],sessions:[],foods:[],lastSent:null},me&&me.id===p.id?me:{},{id:p.id,name:p.name,kcal:p.kcal,protein:p.protein,prog:p.prog}); if(p.meals)me.meals=p.meals;
       save(); view={tab:'today'}; toast('تم فتح برنامجك');
     } else if(h.startsWith('l=')){
       if(!coach){toast('اللينك ده للكوتش');return}
-      const p=b64d(h.slice(2)); const c=coach.clients.find(x=>x.id===p.id);
+      let p;try{p=b64d(h.slice(2))}catch(e){toast('اللينك ناقص أو اتقطع');return}const c=coach.clients.find(x=>x.id===p.id);
       if(!c){toast('العميل مش موجود عندك');return}
       let n=0;
       const key=s=>s.d+'|'+s.day+'|'+s.sets.map(t=>t.ex+t.i).join(',');
@@ -421,7 +421,7 @@ function progFor(c){const pr=programOf(c);if(!pr)return null;const o={name:pr.na
 function clientPage(){
   const c=coach.clients.find(x=>x.id===view.id); if(!c){go({tab:'clients'});return}
   const pr=programOf(c), dl=deload(c.sessions), w=weightsOf(c);
-  const link=base()+'#c='+b64e({id:c.id,name:c.name,kcal:c.kcal,protein:c.protein,prog:progFor(c),meals:c.meals||[]});
+  const link=base()+'#c='+b64e({id:c.id,name:c.name,kcal:+c.kcal>0?+c.kcal:null,protein:+c.protein>0?+c.protein:null,prog:progFor(c),meals:c.meals||[]});
   const sess=c.sessions.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
   const ft=foodTotals(c.foods,today());
   document.getElementById('ttl').textContent=c.name;
@@ -436,10 +436,10 @@ function clientPage(){
   '<div style="height:4px"></div><button class="btn full" id="mp">🍽 ضيف أكل / ابنِ خطة الأكل للعميل</button><div style="height:10px"></div><div class="card"><h3>أهداف التغذية</h3><p class="mut">سيبها فاضية لو لسه متحددتش. بتتبعت للعميل في اللينك. لو غيّرتها بعد ما بعتله اللينك، ابعتله اللينك تاني من تحت عشان توصله الأهداف الجديدة.</p><div class="row"><input id="tk" inputmode="numeric" placeholder="سعرات" value="'+(c.kcal||'')+'" style="flex:1"><input id="tp" inputmode="numeric" placeholder="بروتين (جم)" value="'+(c.protein||'')+'" style="flex:1"><button class="btn sm" id="ts">حفظ</button></div>'+
   '<div class="row" style="margin-top:6px"><input id="tc" inputmode="numeric" placeholder="كارب (جم) - اختياري" value="'+(c.carb||'')+'" style="flex:1"><input id="tf" inputmode="numeric" placeholder="دهون (جم) - اختياري" value="'+(c.fat||'')+'" style="flex:1"></div><p class="mut">الكارب والدهون اختياريين. لو سيبتهم فاضيين، العميل بيشوف اللي اتصرف بس.</p></div>'+
   '<div class="card"><h3>آخر الجلسات</h3>'+(sess.length?sess.map(s=>'<div class="chk" style="display:block"><b class="tag">'+esc(s.day)+'</b> <span class="mut">'+s.d+'</span><div class="mut tag" style="direction:ltr;text-align:left">'+s.sets.map(t=>esc(t.ex)+' '+t.w+'×'+t.r).join(' | ')+'</div></div>').join(''):'<div class="empty">لسه مفيش جلسات</div>')+'</div>'+
-  '<div class="card"><h3>لينك العميل</h3><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
+  '<div class="card"><h3>ابعت الخطة للعميل (الطريقة المضمونة)</h3><p class="mut" id="ivs">لينك ربط لمرة واحدة، صالح 7 أيام. بعد ما العميل يفتحه، تسجيلاته توصلك لوحدها. ممكن تفصل الجهاز في أي وقت.</p><button class="btn full" id="iv">اعمل لينك ربط وابعته</button><div id="ivo"></div><div style="height:8px"></div><button class="btn sec full" id="rv">فصل أجهزة العميل</button></div>'+
+  '<details class="card"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">لينك طويل بديل (ممكن يتقطع في واتساب)</summary><p class="mut">ابعته على واتساب. العميل بيفتحه ويسجل. وبعدها بيبعتلك لينك تسجيلاته تفتحه هنا.</p>'+
   '<a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 ده تطبيق متابعتك مع Fawzy Coach. افتحه من الموبايل وسجل تمارينك وأكلك:\n'+link)+'">ابعت على واتساب</a>'+
-  '<div style="height:8px"></div><button class="btn sec full" id="cp">انسخ اللينك</button></div>'+
-  '<div class="card"><h3>ربط الموبايل (مزامنة تلقائية)</h3><p class="mut" id="ivs">لينك ربط لمرة واحدة، صالح 7 أيام. بعد ما العميل يفتحه، تسجيلاته توصلك لوحدها. ممكن تفصل الجهاز في أي وقت.</p><button class="btn full" id="iv">اعمل لينك ربط</button><div id="ivo"></div><div style="height:8px"></div><button class="btn sec full" id="rv">فصل أجهزة العميل</button></div>'+
+  '<div style="height:8px"></div><button class="btn sec full" id="cp">انسخ اللينك</button></details>'+
   '<button class="btn bad full" id="del">حذف العميل</button>';
   document.getElementById('back').onclick=()=>go({tab:'clients'});
   document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await cpush(c,progFor(c));const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
@@ -454,6 +454,7 @@ function clientPage(){
     if(warn&&!confirm(warn+'\n\nتحفظ الأهداف زي ما هي؟'))return;
     c.kcal=k2;c.protein=p2;c.carb=cb;c.fat=ft;save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
   document.getElementById('bp').onclick=()=>{draft=null;go({tab:'edit',cid:c.id})};bindMeasures(c);
+  if(link.length>1800)document.getElementById('cp').insertAdjacentHTML('afterend','<p class="mut" style="color:var(--wr,#e8a33d)">اللينك ده طويل ('+link.length+' حرف) وممكن يتقطع في واتساب أو المتصفح فيظهر "اللينك مش سليم". استخدم لينك الربط اللي تحت، هو قصير ومضمون.</p>');
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   app.insertAdjacentHTML('beforeend','<button class="btn fab" id="fab">🍽 ضيف أكل</button>');document.getElementById('fab').onclick=()=>go({tab:'meals',id:c.id});
   (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.innerHTML='<b style="color:var(--wr,#e8a33d)">مش مسجّل دخول جوجل.</b> أي تعديل في الخطة مش هيوصل للعميل المربوط. سجّل دخول من تبويب "أكتر".';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):'')+(c.cloudAt?' · الخطة اترفعت '+new Date(c.cloudAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):' · الخطة لسه ما اترفعتش من الجلسة دي'):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
@@ -646,7 +647,8 @@ function clientNav(){
 function progHit(e,l){const m=String(e.reps||'').match(/(\d+)\s*$/);const up=m?+m[1]:null;return up!=null&&l.w>0&&l.r>=up}
 function prCheck(sets){const out=[];const prev={};me.sessions.forEach(s=>s.sets.forEach(t=>{if(t.w>(prev[t.ex]||0))prev[t.ex]=t.w}));const seen={};sets.forEach(t=>{if(t.w>0&&prev[t.ex]>0&&t.w>prev[t.ex]&&!seen[t.ex]){seen[t.ex]=1;out.push(t.ex)}});return out}
 function lastFor(ex){let r=null;me.sessions.slice().sort((a,b)=>a.d<b.d?1:-1).some(s=>{const t=s.sets.filter(x=>x.ex===ex);if(t.length){r=t.reduce((a,b)=>b.w>=a.w?b:a);return true}});return r}
-function clientToday(){
+function normTargets(){['kcal','protein','carb','fat'].forEach(k=>{if(me[k]!=null){const v=+me[k];me[k]=v>0?v:null}})}
+function clientToday(){normTargets();
   document.getElementById('ttl').textContent='أهلاً '+me.name;
   if(!me.prog){app.innerHTML='<div class="empty">المدرب لسه معيّنلكش برنامج</div>';return}
   const dl=deload(me.sessions);
@@ -717,7 +719,7 @@ function mealsPage(){
     try{const u=await SYNC.user();if(SYNC.isCoach(u)){await cpush(c,progFor(c));let n=-1;try{n=(await SYNC.clientPullCoach(c.id)).meals.length}catch(e){}toast(n===(c.meals||[]).length?'✓ اترفعت '+n+' وجبات للسحابة. العميل هيشوفها بعد التحديث':'اترفعت، بس مقدرتش أتأكد من العدد على السحابة')}else alert('الخطة اتحفظت على الموبايل بس. أنت مش مسجّل دخول جوجل، فالعميل المربوط مش هيشوف أي تعديل. روح تبويب "أكتر" وسجّل دخول وبعدين دوس حفظ تاني.')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
     go({tab:'client',id:c.id})};
 }
-function clientFood(){
+function clientFood(){normTargets();
   document.getElementById('ttl').textContent='الأكل';
   const t=foodTotals(me.foods,today()), list=me.foods.filter(f=>f.d===today()&&!f.del);
   const editRow=f=>{const inp=(id,v,u)=>'<input id="'+id+'" inputmode="decimal" value="'+v+'" style="width:76px;padding:8px 6px"><span class="mut">'+u+'</span>';
@@ -747,18 +749,21 @@ function clientFood(){
 }
 function historyCard(m){
   const days={};const g=d=>days[d]||(days[d]={f:[],w:[],s:[]});
-  (m.foods||[]).filter(f=>!f.del&&f.d).forEach(f=>g(f.d).f.push(f));
+  (m.foods||[]).filter(f=>f&&!f.del&&f.d).forEach(f=>g(f.d).f.push(f));
   (m.weights||[]).filter(x=>x&&x.d).forEach(x=>g(x.d).w.push(x));
   (m.sessions||[]).filter(x=>x&&x.d).forEach(x=>g(x.d).s.push(x));
   const ks=Object.keys(days).sort().reverse();
   if(!ks.length)return '<div class="card"><h3>سجلي من أول يوم</h3><div class="empty">لسه مفيش تسجيلات. أول ما تسجل وزن أو أكل أو تمرين هيتحفظ هنا كل يوم.</div></div>';
-  return '<div class="card"><h3>سجلي من أول يوم</h3><p class="mut">أول تسجيل: '+esc(ks[ks.length-1])+' · '+ks.length+' يوم متسجل. دوس على اليوم تشوف تفاصيله.</p>'+ks.map(d=>{const x=days[d],t=foodTotals(m.foods||[],d),w=x.w.slice().sort((a,b)=>(a.t||0)-(b.t||0)).pop();
-    const sum=[w?w.w+' كجم':'',x.f.length?Math.round(t.kcal)+' ك':'',x.s.length?x.s.length+' تمرين':''].filter(Boolean).join(' · ');
-    return '<details style="border-bottom:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px"><b>'+esc(d)+(d===today()?' (النهارده)':'')+'</b><span class="mut">'+sum+'</span></summary>'+
-      (x.w.length?'<div class="mut">الوزن: '+x.w.map(a=>a.w+' كجم').join(' ، ')+'</div>':'')+
-      (x.f.length?'<div style="margin-top:4px"><b>الأكل ('+Math.round(t.kcal)+' ك · بروتين '+Math.round(t.p)+' جم)</b>'+x.f.map(f=>'<div class="mut">• '+esc(foodName(f))+' · '+(f.kcal||0)+' ك</div>').join('')+'</div>':'')+
-      (x.s.length?'<div style="margin-top:4px"><b>التمرين</b>'+x.s.map(se=>{const by={};(se.sets||[]).forEach(t=>{(by[t.ex]=by[t.ex]||[]).push(t.w+'×'+t.r)});return '<div class="mut">• '+esc(se.day||'')+': '+Object.keys(by).map(e=>esc(e)+' '+by[e].join(' / ')).join(' ، ')+'</div>'}).join('')+'</div>':'')+
-      '</details>'}).join('')+'</div>'}
+  const chips=sets=>{const out=[];(sets||[]).forEach(t=>{const k=t.w+'×'+t.r,l=out[out.length-1];if(l&&l.k===k)l.n++;else out.push({k,n:1})});return out.map(o=>'<span class="hchip">'+o.k+(o.n>1?' <i>×'+o.n+'</i>':'')+'</span>').join('')};
+  const dayHtml=d=>{const x=days[d],t=foodTotals(m.foods||[],d),w=x.w.slice().sort((a,b)=>(a.t||0)-(b.t||0));const lw=w[w.length-1];
+    const head='<summary class="hsum"><span class="hdate">'+esc(d)+(d===today()?' <small>النهارده</small>':'')+'</span><span class="hbadges">'+(lw?'<span class="hb">⚖️ '+lw.w+'</span>':'')+(x.f.length?'<span class="hb">🍽 '+Math.round(t.kcal)+' ك</span>':'')+(x.s.length?'<span class="hb">🏋️ '+x.s.length+'</span>':'')+'</span></summary>';
+    const sec=(ic,title,body)=>'<div class="hsec"><div class="hst">'+ic+' '+title+'</div>'+body+'</div>';
+    const wsec=w.length?sec('⚖️','الوزن',w.map(a=>'<span class="hchip big">'+a.w+' كجم</span>').join('')):'';
+    const fsec=x.f.length?sec('🍽','الأكل · '+Math.round(t.kcal)+' ك · بروتين '+Math.round(t.p)+' جم',x.f.map(f=>'<div class="hrow"><span class="hn">'+esc(f.nm||f.name||'')+'</span><span class="hq">'+(f.cnt?(+(+f.q).toFixed(2))+' '+esc(f.cnt):(f.u&&f.q?(+(+f.q).toFixed(1))+' جم':''))+'</span><b class="hk">'+Math.round(f.kcal||0)+' ك</b></div>').join('')):'';
+    const ssec=x.s.length?sec('🏋️','التمرين',x.s.map((se,si)=>{const by={},order=[];(se.sets||[]).forEach(q=>{if(!by[q.ex]){by[q.ex]=[];order.push(q.ex)}by[q.ex].push(q)});
+      return '<div class="hses"><div class="hsn">'+(x.s.length>1?'جلسة '+(si+1)+' · ':'')+esc(se.day||'')+'</div>'+order.map(e=>'<div class="hex"><span class="hexn">'+esc(e)+'</span><span class="hchips">'+chips(by[e])+'</span></div>').join('')+'</div>'}).join('')):'';
+    return '<details class="hday"'+(d===today()?' open':'')+'>'+head+'<div class="hbody">'+wsec+fsec+ssec+'</div></details>'};
+  return '<div class="card"><h3>سجلي من أول يوم</h3><p class="mut">أول تسجيل: '+esc(ks[ks.length-1])+' · '+ks.length+' يوم. دوس على اليوم تشوف تفاصيله.</p></div>'+ks.map(dayHtml).join('')}
 function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
