@@ -8,6 +8,9 @@ Nothing here is secret. No keys, passwords or client data. Old versions and the 
 - 2.4: built, not recommended (missing later fixes).
 - 2.5: auto-upload of plan changes, invite-open fix (meals, carb, fat), Google picker always shown, Today card, floating add-food button, link status card, history card.
 - 2.6: 2.5 plus: invite card first, long link demoted, link decoding tolerant, target 0 treated as unset, invite keeps existing local logs, redesigned history card.
+- 2.7-2.14: see earlier notes below.
+- 2.15: personal page "برنامجي" (own program, own meals, done ticks), meals logging fix for plan items without database fields, weight box fix for clients with no weight.
+- 2.16: import file can now UPDATE existing clients and programs. A file with "update":true replaces the program days, meals, kcal/protein targets and goal of clients whose id already exists; weights, sessions, foods and measures are kept. Without the flag it still only adds new clients. Also a guard so a session without a sets array cannot break the deload card.
 Not tested on a device: 2.3 onward (no emulator available). Web copy is tested in headless Chrome.
 
 ## How it works
