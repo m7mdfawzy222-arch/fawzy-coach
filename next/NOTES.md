@@ -66,3 +66,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - New built-in template "Mohamed own program (PDF v11)" (TPLS id tpl-own) with its weekly schedule (Sun=Shoulders+Arms, Mon=Legs, Wed/Sat=Chest+Back, Thu=Shoulders+Arms+Light Legs, Tue/Fri rest). Applying a template with a sched now uses it.
 - New-client page: button "ضيف نفسي كعميل ببرنامجي" creates client "محمد (أنا)" with that program. Only touches the local coach data, adds one client.
 - Source: /downloads/workout-plan-v11-final-f5f50b06.pdf. Gold-titled exercises in the PDF = last set to failure (read from page colours; verify).
+
+## 2.12 (2026-12-01 evening)
+- exdb.js: slim list (name, primary muscle, equipment) of 876 exercises from yuhonas/free-exercise-db (Unlicense, public domain), 42 KB, loaded async. muscleOf(name) uses overrides, then name match, then the app library group.
+- Insights: new card "sets per muscle, last 4 weeks".
+- Fix: weight box on the client progress tab showed "undefined" when the client had no weight yet.
+- Survey: skipped Chart.js/uPlot (app has own small SVG chart), ApexCharts (not clearly permissive), wger (AGPL), Dexie/idb (later if localStorage limit becomes a problem), Workbox (the APK bundles files; web sw.js missing in /next).
