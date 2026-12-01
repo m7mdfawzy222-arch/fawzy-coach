@@ -238,9 +238,9 @@ function handleHash(){
       if(!c){toast('العميل مش موجود عندك');return}
       let n=0;
       const key=s=>s.d+'|'+s.day+'|'+s.sets.map(t=>t.ex+t.i).join(',');
-      (p.weights||[]).forEach(w=>{if(!c.weights.some(x=>x.d===w.d)){c.weights.push(w);n++}});
+      (p.weights||[]).forEach(w=>{if(!c.weights.some(x=>wkey(x)===wkey(w))){c.weights.push(w);n++}});
       (p.sessions||[]).forEach(s=>{if(!c.sessions.some(x=>key(x)===key(s))){c.sessions.push(s);n++}});
-      (p.foods||[]).forEach(f=>{if(!c.foods.some(x=>x.id===f.id)){c.foods.push(f);n++}});
+      (p.foods||[]).forEach(f=>{const x=c.foods.find(y=>y.id===f.id);if(!x){c.foods.push(f);n++}else if(f.del&&!x.del){x.del=true;n++}});
       c.lastSync=today(); save(); view={tab:'client',id:c.id}; toast('تم استلام '+n+' تسجيل من '+c.name);
     }
   }catch(e){toast('اللينك مش سليم')}
@@ -275,13 +275,14 @@ function chart(points,unit){
    '<text x="4" y="'+(Y(mx)+4)+'">'+mx.toFixed(1)+'</text><text x="4" y="'+(Y(mn)+4)+'">'+mn.toFixed(1)+'</text>'+
    '<text x="'+p+'" y="'+(H-6)+'">'+points[0].d.slice(5)+'</text><text x="'+(W-p-24)+'" y="'+(H-6)+'">'+points[points.length-1].d.slice(5)+'</text></svg>';
 }
-function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
+function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d&&!f.del).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
 function bars(t,kcal,prot){
   const b=(lab,v,g)=>{const pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+'</b><span class="mut">&nbsp;'+(g?'/ '+g:'· الهدف لسه متحددش')+'</span></div><div class="bar"><i class="'+(g&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
   return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot)+((!kcal&&!prot)?'<div class="mut">مفيش أهداف سعرات أو بروتين متحددة لسه. هتتحدد من المدرب.</div>':'')+'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
 }
 function waLink(text){return 'https://wa.me/?text='+encodeURIComponent(text)}
-function weightsOf(o){return o.weights.slice().sort((a,b)=>a.d<b.d?-1:1)}
+function weightsOf(o){const m={};o.weights.forEach(x=>{const q=m[x.d];if(!q||(x.t||0)>=(q.t||0))m[x.d]=x});return Object.values(m).sort((a,b)=>a.d<b.d?-1:1)}
+const wkey=w=>w.t?'t'+w.t:w.d+'|'+w.w;
 
 /* ---------- COACH VIEWS ---------- */
 function setup(){
@@ -365,7 +366,7 @@ function clientPage(){
   document.getElementById('back').onclick=()=>go({tab:'clients'});
   document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await SYNC.coachPush(c,pr);const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
   document.getElementById('rv').onclick=async()=>{if(!confirm('تفصل كل أجهزة '+c.name+'؟ هيحتاج لينك ربط جديد.'))return;try{const n=await SYNC.revoke(c.id);toast('اتفصل '+n+' جهاز')}catch(e){toast('فشل: '+(e.code||e.message))}};
-  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights=c.weights.filter(x=>x.d!==today());c.weights.push({d:today(),w:v});save();render()};
+  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights.push({d:today(),w:v,t:Date.now()});save();render()};
   document.getElementById('ts').onclick=()=>{c.kcal=num(document.getElementById('tk').value);c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
   document.getElementById('prs').onchange=e=>{c.programId=e.target.value||null;save();render()};
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
@@ -406,7 +407,7 @@ function editPage(){
 }
 function morePage(){
   app.innerHTML='<div class="card"><h3>نسخة احتياطية</h3><p class="mut">البيانات محفوظة على الموبايل ده بس. خد نسخة بشكل دوري.</p><button class="btn full" id="ex">نسخ بياناتي</button><div style="height:8px"></div><textarea id="im" rows="3" placeholder="الصق النسخة هنا للاستعادة"></textarea><div style="height:8px"></div><button class="btn sec full" id="ib">استعادة</button></div>'+
-  '<div class="card"><h3>إزاي بيشتغل</h3><p class="mut">1) ضيف عميل وعيّنله برنامج. 2) ابعتله اللينك على واتساب. 3) هو بيسجل تمارينه وأكله. 4) هو بيبعتلك لينك تسجيلاته، تفتحه فتتحدث صفحته عندك.<br>التحديث بيتم بالواتساب، مش تلقائي لحد ما نضيف سيرفر.</p></div>'+
+  '<div class="card"><h3>إزاي بيشتغل</h3><p class="mut">1) ضيف عميل وعيّنله برنامج. 2) من صفحة العميل اعمل لينك ربط وابعته على واتساب. 3) العميل يفتحه مرة واحدة ويسجل تمارينه وأكله. 4) التسجيلات بتظهر عندك لوحدها بعد ما تدخل بحساب جوجل مرة. لو العميل مش مربوط، لسه ممكن يبعتلك لينك تسجيلات على واتساب.</p></div>'+
   '<div class="card"><h3>استيراد عملاء من ملف</h3><p class="mut">اختار ملف العملاء اللي اتبعتلك (حتى لو واتساب غيّر اسمه أو امتداده). بيضيف العملاء والبرامج من غير ما يمسح اللي عندك. الملف بيتقرا على الموبايل بس ومش بيترفع على أي سيرفر.</p><input type="file" id="fi"></div>'+'<button class="btn bad full" id="rs">مسح كل البيانات</button>';
   syncCard();document.getElementById('ex').onclick=()=>{const t=document.createElement('textarea');t.value=b64e(coach);document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ، الصقه في ملاحظة أو واتساب لنفسك')}catch(e){}t.remove()};
   document.getElementById('ib').onclick=()=>{try{const d=b64d(document.getElementById('im').value.trim());if(!d.clients)throw 0;if(confirm('هتستبدل البيانات الحالية؟')){coach=d;save();toast('تمت الاستعادة');go({tab:'home'})}}catch(e){toast('النسخة مش سليمة')}};
@@ -477,20 +478,20 @@ function clientToday(){
 }
 function clientFood(){
   document.getElementById('ttl').textContent='الأكل';
-  const t=foodTotals(me.foods,today()), list=me.foods.filter(f=>f.d===today());
+  const t=foodTotals(me.foods,today()), list=me.foods.filter(f=>f.d===today()&&!f.del);
   app.innerHTML='<div class="card"><h3>النهارده</h3>'+bars(t,me.kcal,me.protein)+'</div>'+
   foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>'<div class="chk"><span class="sp">'+esc(f.name)+'</span><span class="mut">'+f.kcal+' ك · '+f.p+' جم</span><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
   bindFoodPicker();
   document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}me.foods.push({id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
-  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods=me.foods.filter(f=>f.id!==b.dataset.rm);save();render()});
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
 }
 function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
   app.innerHTML='<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" style="flex:1"><button class="btn sm" id="wa">+</button></div></div>'+
   '<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
-  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}me.weights=me.weights.filter(x=>x.d!==today());me.weights.push({d:today(),w:v});save();render()};
+  document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}me.weights.push({d:today(),w:v,t:Date.now()});save();render()};
 }
 function clientSend(){
   document.getElementById('ttl').textContent='إرسال للمدرب';
