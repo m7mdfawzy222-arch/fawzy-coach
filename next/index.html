@@ -189,7 +189,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const base=()=>(location.hostname==='localhost'&&location.protocol==='https:')?'https://m7mdfawzy222-arch.github.io/fawzy-coach/next/':location.origin+location.pathname;
-const num=v=>{v=String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٫،,]/g,'.').replace(/[\u200e\u200f\s]/g,'');v=parseFloat(v);return isNaN(v)?null:v};
+const num=v=>{v=String(v).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[\u200e\u200f\s٬]/g,'');v=v.replace(/([0-9])[،,]([0-9]{3})(?![0-9])/g,'$1$2').replace(/[٫،,]/g,'.');v=parseFloat(v);return isNaN(v)?null:v};
 
 /* ---------- state ---------- */
 let coach = store.get('fc_coach');   // {clients:[],programs:[]}
@@ -333,9 +333,18 @@ function chart(points,unit){
    '<text x="'+p+'" y="'+(H-6)+'">'+points[0].d.slice(5)+'</text><text x="'+(W-p-24)+'" y="'+(H-6)+'">'+points[points.length-1].d.slice(5)+'</text></svg>';
 }
 function foodTotals(foods,d){const t={kcal:0,p:0,c:0,f:0};foods.filter(f=>f.d===d&&!f.del).forEach(f=>{t.kcal+=f.kcal||0;t.p+=f.p||0;t.c+=f.c||0;t.f+=f.f||0});return t}
+function addFood(me,e){const ex=me.foods.find(x=>x.d===e.d&&!x.del&&x.name.replace(/ ×\d+$/,'')===e.name);if(ex){const m=/ ×(\d+)$/.exec(ex.name);const n=m?+m[1]+1:2;ex.name=e.name+' ×'+n;ex.kcal+=e.kcal;ex.p=+(ex.p+e.p).toFixed(1);ex.c=+((ex.c||0)+(e.c||0)).toFixed(1);ex.f=+((ex.f||0)+(e.f||0)).toFixed(1)}else me.foods.push(e)}
 function bars(t,kcal,prot){
-  const b=(lab,v,g)=>{const pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+'</b><span class="mut">&nbsp;'+(g?'/ '+g:'· الهدف لسه متحددش')+'</span></div><div class="bar"><i class="'+(g&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
-  return b('سعرات',t.kcal,kcal)+b('بروتين (جم)',t.p,prot)+((!kcal&&!prot)?'<div class="mut">مفيش أهداف سعرات أو بروتين متحددة لسه. هتتحدد من المدرب.</div>':'')+'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
+  const badK=kcal!=null&&kcal>0&&kcal<800;
+  const b=(lab,v,g,u)=>{const has=g!=null&&g>0;const pc=has?Math.min(100,v/g*100):0;
+    const state=has?(v<=g?'فاضل '+Math.round(g-v)+' '+u:'زيادة '+Math.round(v-g)+' '+u+' فوق الهدف'):'الهدف لسه متحددش';
+    return '<div style="margin:8px 0"><div class="row"><span>'+lab+'</span><span class="sp"></span><b>'+Math.round(v)+' '+u+'</b></div>'+
+    '<div class="row" style="font-size:13px"><span class="mut">الهدف: '+(has?g+' '+u:'—')+'</span><span class="sp"></span><span style="color:'+(has?(v<=g?'var(--ac)':'var(--warn)'):'var(--mut)')+'">'+state+'</span></div>'+
+    '<div class="bar"><i class="'+(has&&v>g*1.1?'over':'')+'" style="width:'+pc+'%"></i></div></div>'};
+  return (badK?'<div class="mut" style="color:var(--warn)">هدف السعرات المسجل ('+Math.round(kcal)+') قليل جداً ومش منطقي. الكابتن يظبطه من صفحة العميل.</div>':'')
+  +b('سعرات',t.kcal,badK?null:kcal,'ك')+b('بروتين',t.p,prot,'جم')
+  +((!kcal&&!prot)?'<div class="mut">مفيش أهداف سعرات أو بروتين متحددة لسه. هتتحدد من المدرب.</div>':'')
+  +'<div class="mut">كارب '+Math.round(t.c||0)+' جم · دهون '+Math.round(t.f||0)+' جم</div>';
 }
 function waLink(text){return 'https://wa.me/?text='+encodeURIComponent(text)}
 function weightsOf(o){const m={};o.weights.forEach(x=>{const q=m[x.d];if(!q||(x.t||0)>=(q.t||0))m[x.d]=x});return Object.values(m).sort((a,b)=>a.d<b.d?-1:1)}
@@ -423,7 +432,7 @@ function clientPage(){
   document.getElementById('iv').onclick=async()=>{const o=document.getElementById('ivs');try{const u=await SYNC.user();if(!SYNC.isCoach(u)){o.textContent='سجّل دخول جوجل من تبويب "أكتر" الأول.';return}await SYNC.coachPush(c,progFor(c));const code=await SYNC.makeInvite(c.id);const lk=base()+'#j='+code;document.getElementById('ivo').innerHTML='<div style="height:8px"></div><a class="btn full" style="display:block;text-align:center;text-decoration:none" target="_blank" href="'+waLink('أهلاً '+c.name+' 💪 افتح اللينك ده مرة واحدة من موبايلك وهتتربط تسجيلاتك بالكابتن لوحدها:\n'+lk)+'">ابعت على واتساب</a>'}catch(e){o.textContent='فشل: '+(e.code||e.message)}};
   document.getElementById('rv').onclick=async()=>{if(!confirm('تفصل كل أجهزة '+c.name+'؟ هيحتاج لينك ربط جديد.'))return;try{const n=await SYNC.revoke(c.id);toast('اتفصل '+n+' جهاز')}catch(e){toast('فشل: '+(e.code||e.message))}};
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}c.weights.push({d:today(),w:v,t:Date.now()});save();render()};
-  document.getElementById('ts').onclick=()=>{c.kcal=num(document.getElementById('tk').value);c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
+  document.getElementById('ts').onclick=()=>{const k2=num(document.getElementById('tk').value);if(k2!=null&&k2<1000&&!confirm('هدف السعرات ('+Math.round(k2)+') قليل جداً ليوم كامل. متأكد إنه صح؟'))return;c.kcal=k2;c.protein=num(document.getElementById('tp').value);save();toast('اتحفظت الأهداف. لو بعت اللينك قبل كده، ابعته تاني عشان توصله الأهداف');render()};
   document.getElementById('bp').onclick=()=>{draft=null;go({tab:'edit',cid:c.id})};bindMeasures(c);
   document.getElementById('cp').onclick=()=>{const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('انسخ يدوي')}t.remove()};
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
@@ -457,8 +466,8 @@ function newClient(){
   '<div class="card"><h3>السعرات</h3><div id="est" class="mut"></div>'+
   '<label>سعرات الثبات (قابلة للتعديل)</label><input id="mn" inputmode="numeric">'+
   '<label>الهدف</label><select id="gl"><option value="">اختار</option><option value="cut">تنشيف (ناقص)</option><option value="keep">ثبات</option><option value="bulk">تضخيم (زيادة)</option></select>'+
-  '<label>المقدار (سعر في اليوم)</label><div class="row" style="gap:6px"><input id="ga" inputmode="numeric" style="flex:1"><button class="btn sm sec" data-q="300">300</button><button class="btn sm sec" data-q="500">500</button></div>'+
-  '<label>السعرات المستهدفة (قابلة للتعديل)</label><input id="tk" inputmode="numeric"><div id="wn" class="mut" style="color:var(--warn)"></div>'+
+  '<label>مقدار العجز أو الزيادة في اليوم (مش الهدف النهائي)</label><div class="row" style="gap:6px"><input id="ga" inputmode="numeric" style="flex:1"><button class="btn sm sec" data-q="300">300</button><button class="btn sm sec" data-q="500">500</button></div>'+
+  '<label>السعرات المستهدفة (قابلة للتعديل)</label><input id="tk" inputmode="numeric"><div id="tf" class="mut"></div><div id="wn" class="mut" style="color:var(--warn)"></div>'+
   '<label>بروتين مستهدف (جم)</label><input id="tp" inputmode="numeric"><div class="row" style="gap:6px;margin-top:6px" id="pq"></div><p class="mut" id="pn">لو حطيت الوزن هتظهر الأرقام المقترحة.</p></div>'+
   '<button class="btn full" id="s">حفظ وبناء البرنامج</button><div style="height:8px"></div><button class="btn sec full" id="x">إلغاء</button>';
   const $=id=>document.getElementById(id);let dirtyMn=false,dirtyTk=false;
@@ -474,7 +483,7 @@ function newClient(){
     else if(act&&!dirtyMn)$('mn').value=Math.round(bmr*act);
     const mn=num($('mn').value),gl=$('gl').value,ga=gl==='keep'?0:num($('ga').value);
     if(bmr&&!dirtyTk&&mn!=null&&gl&&ga!=null)$('tk').value=Math.round(mn+(gl==='cut'?-ga:gl==='bulk'?ga:0));
-    const tk=num($('tk').value);let wn='';
+    const tk=num($('tk').value);$('tf').textContent=tk!=null?('الهدف النهائي اللي هيتحفظ للعميل: '+Math.round(tk)+' سعر في اليوم'):'';let wn='';
     if(tk!=null){if(bmr&&tk<bmr)wn='الهدف أقل من معدل الراحة المحسوب ('+Math.round(bmr)+'). راجع الرقم.';if(tk<(sx==='f'?1200:1500))wn+=(wn?' ':'')+'الرقم ده منخفض جداً. مش المفروض يتحدد من غير متابعة.'}
     $('wn').textContent=wn;
     if(w!=null&&!med){$('pn').textContent='المدى الشائع للي بيتمرن: 1.6 إلى 2.2 جم لكل كجم (ISSN 2017) = من '+Math.round(1.6*w)+' إلى '+Math.round(2.2*w)+' جم. اختار بنفسك:';$('pq').innerHTML=[1.6,2,2.2].map(r=>'<button class="btn sm sec" data-pr="'+Math.round(r*w)+'">'+Math.round(r*w)+' جم</button>').join('');$('pq').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('tp').value=b.dataset.pr})}else{$('pq').innerHTML=''}};
@@ -486,7 +495,8 @@ function newClient(){
   $('x').onclick=()=>go({tab:'clients'});
   $('s').onclick=()=>{const n=$('n').value.trim();if(!n){toast('اكتب الاسم');return}
     const w=num($('wt').value),a=num($('ag').value),h=num($('ht').value),t=Date.now();
-    const c={id:uid(),name:n,goal:{cut:'تنشيف',keep:'ثبات',bulk:'تضخيم'}[$('gl').value]||'',kcal:num($('tk').value),protein:num($('tp').value),programId:null,weights:[],sessions:[],foods:[],measures:[],created:today(),
+    const tkv=num($('tk').value);if(tkv!=null&&tkv<1000&&!confirm('هدف السعرات ('+Math.round(tkv)+') قليل جداً ليوم كامل. متأكد إنه صح؟'))return;
+    const c={id:uid(),name:n,goal:{cut:'تنشيف',keep:'ثبات',bulk:'تضخيم'}[$('gl').value]||'',kcal:tkv,protein:num($('tp').value),programId:null,weights:[],sessions:[],foods:[],measures:[],created:today(),
       profile:{sex:$('sx').value||null,age:a,height:h,act:num($('ac').value),goal:$('gl').value||null,adj:$('gl').value?num($('ga').value)||0:null,maint:num($('mn').value),medical:$('md').checked,eq:'Mifflin-St Jeor 1990',date:today()}};
     if(w!=null)c.weights.push({d:today(),w,t});
     const m={};app.querySelectorAll('.ms').forEach(i=>{const v=num(i.value);if(v!=null)m[i.dataset.k]=v});
@@ -590,7 +600,7 @@ function bindFoodPicker(){
       if(t.cnt){amt=val(document.querySelector('.fc[data-k="'+k+'"]').value);if(amt==null){toast('اكتب الكمية');return}nm=f[0]+(amt!==1?' ×'+amt+' '+t.cnt:'')}
       else{const g=val(document.querySelector('.fg[data-k="'+k+'"]').value);if(g==null){toast('اكتب الجرامات');return}amt=g;nm=f[0]+' · '+(+g.toFixed(1))+' جم';if(t.pc)nm+=' ('+(+(g/t.pc[1]).toFixed(2))+' '+t.pc[0]+')'}
       const x=t.cnt?amt:amt;const mm=t.m.map(v=>v*x);
-      me.foods.push({id:uid(),d:today(),name:nm,kcal:Math.round(mm[0]),p:+mm[1].toFixed(1),c:+mm[2].toFixed(1),f:+mm[3].toFixed(1)});save();toast('اتضافت');const y=window.scrollY;render();window.scrollTo(0,y)})};
+      addFood(me,{id:uid(),d:today(),name:nm,kcal:Math.round(mm[0]),p:+mm[1].toFixed(1),c:+mm[2].toFixed(1),f:+mm[3].toFixed(1)});save();toast('اتضافت');const y=window.scrollY;render();window.scrollTo(0,y)})};
   document.getElementById('fs').oninput=e=>{foodQ=e.target.value;draw()};draw();
 }
 
@@ -641,7 +651,7 @@ function clientFood(){
   foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>'<div class="chk"><span class="sp">'+esc(f.name)+'</span><span class="mut">'+f.kcal+' ك · '+f.p+' جم</span><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
   bindFoodPicker();
-  document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}me.foods.push({id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
+  document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}addFood(me,{id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
 }
 function clientProg(){
