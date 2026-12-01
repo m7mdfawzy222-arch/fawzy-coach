@@ -714,7 +714,7 @@ function mealsPage(){
     if(q==null){toast('اكتب كمية صح');return}it.q=+q.toFixed(1);calcFood(it);mealEdit=null;save();render()});
   if(c.meals.length)bindFoodPicker(e2=>{sync2();const mi=+(document.getElementById('tm')?document.getElementById('tm').value:0)||0;c.meals[mi].items.push(e2)});
   document.getElementById('svm').onclick=async()=>{sync2();save();
-    try{const u=await SYNC.user();if(SYNC.isCoach(u)){await cpush(c,progFor(c));toast('اتحفظت واتبعتت للعميل المربوط')}else toast('اتحفظت. لو العميل مش مربوط، ابعتله اللينك تاني عشان توصله الخطة')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
+    try{const u=await SYNC.user();if(SYNC.isCoach(u)){await cpush(c,progFor(c));let n=-1;try{n=(await SYNC.clientPullCoach(c.id)).meals.length}catch(e){}toast(n===(c.meals||[]).length?'✓ اترفعت '+n+' وجبات للسحابة. العميل هيشوفها بعد التحديث':'اترفعت، بس مقدرتش أتأكد من العدد على السحابة')}else alert('الخطة اتحفظت على الموبايل بس. أنت مش مسجّل دخول جوجل، فالعميل المربوط مش هيشوف أي تعديل. روح تبويب "أكتر" وسجّل دخول وبعدين دوس حفظ تاني.')}catch(e){toast('اتحفظت محلياً. ابعت لينك العميل تاني عشان توصله الخطة')}
     go({tab:'client',id:c.id})};
 }
 function clientFood(){
@@ -725,10 +725,11 @@ function clientFood(){
     return '<div class="chk"><span class="sp">'+esc(f.nm||f.name)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+ctl+'</span><button class="btn sm" data-esv="'+f.id+'">حفظ</button><button class="btn sm sec" data-ecx>×</button></div>'};
   const yest=new Date(Date.now()-864e5).toISOString().slice(0,10),yItems=me.foods.filter(f=>f.d===yest&&!f.del);
   app.innerHTML='<div class="card"><h3>النهارده</h3>'+bars(t,me.kcal,me.protein,me.carb,me.fat)+(yItems.length?'<button class="btn sec full" id="ry" style="margin-top:8px">كرر أكل أمس ('+yItems.length+' صنف)</button>':'')+'</div>'+
-  (me.meals&&me.meals.length?'<div class="card"><h3>خطة الكابتن</h3>'+me.meals.map((m,mi)=>{const t2=mealSum(m.items);return '<div style="margin-bottom:10px"><div class="row"><b>'+esc(m.name)+'</b> <span class="mut">'+Math.round(t2.kcal)+' ك · بروتين '+Math.round(t2.p)+' جم</span><span class="sp"></span><button class="btn sm sec" data-pm="'+mi+'">سجل الوجبة كلها</button></div>'+m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm" data-pl="'+mi+'.'+ii+'">+</button></div>').join('')+'</div>'}).join('')+'<div class="mut">دوس + عشان تسجل الصنف في أكلك النهارده، وبعدها تقدر تعدل الكمية من ✏ أو تضيف أي حاجة من البحث.</div></div>':'')+
+  (me.synced?'<div class="card"><div class="row" style="align-items:center"><span class="mut" style="flex:1">'+(me.syncedAt?'آخر تحديث للخطة: '+new Date(me.syncedAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+' · '+((me.meals||[]).length)+' وجبات':'لسه ما اتحدّثتش من السحابة')+(me.syncErr?' · في مشكلة اتصال ('+esc(me.syncErr)+')':'')+'</span><button class="btn sm sec" id="rfp">تحديث الخطة</button></div></div>':'')+(me.meals&&me.meals.length?'<div class="card"><h3>خطة الكابتن</h3>'+me.meals.map((m,mi)=>{const t2=mealSum(m.items);return '<div style="margin-bottom:10px"><div class="row"><b>'+esc(m.name)+'</b> <span class="mut">'+Math.round(t2.kcal)+' ك · بروتين '+Math.round(t2.p)+' جم</span><span class="sp"></span><button class="btn sm sec" data-pm="'+mi+'">سجل الوجبة كلها</button></div>'+m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' ك · '+it.p+' جم</span><button class="btn sm" data-pl="'+mi+'.'+ii+'">+</button></div>').join('')+'</div>'}).join('')+'<div class="mut">دوس + عشان تسجل الصنف في أكلك النهارده، وبعدها تقدر تعدل الكمية من ✏ أو تضيف أي حاجة من البحث.</div></div>':'')+
   foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين جم"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>f.id===foodEdit?editRow(f):'<div class="chk"><span class="sp">'+esc(foodName(f))+'</span><span class="mut">'+f.kcal+' ك · '+f.p+' جم</span><button class="btn sm sec" data-ed="'+f.id+'">✏</button><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
   bindFoodPicker();
+  const rfp=document.getElementById('rfp');if(rfp)rfp.onclick=async()=>{toast('بحدّث...');syncBusy=false;await clientSync();render();toast(me.syncErr?'مقدرتش أحدّث: '+me.syncErr:'اتحدّثت: '+(me.meals||[]).length+' وجبات')};
   app.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const f=recentFoods()[+b.dataset.rec];if(!f)return;const cp=Object.assign({},f,{id:uid(),d:today(),t:Date.now()});delete cp.del;addFood(me,cp);save();toast('اتسجلت تاني');render()});
   document.getElementById('fa').onclick=()=>{const k=num(document.getElementById('fk').value);if(k==null){toast('اكتب السعرات');return}addFood(me,{id:uid(),d:today(),name:document.getElementById('fn').value.trim()||'وجبة',kcal:k,p:num(document.getElementById('fp').value)||0});save();render()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
@@ -744,11 +745,25 @@ function clientFood(){
     else{const k=num(document.getElementById('fe_k').value);if(k==null){toast('اكتب السعرات');return}f2.kcal=k;f2.p=num(document.getElementById('fe_pr').value)||0}
     foodEdit=null;save();render()});
 }
+function historyCard(m){
+  const days={};const g=d=>days[d]||(days[d]={f:[],w:[],s:[]});
+  (m.foods||[]).filter(f=>!f.del&&f.d).forEach(f=>g(f.d).f.push(f));
+  (m.weights||[]).filter(x=>x&&x.d).forEach(x=>g(x.d).w.push(x));
+  (m.sessions||[]).filter(x=>x&&x.d).forEach(x=>g(x.d).s.push(x));
+  const ks=Object.keys(days).sort().reverse();
+  if(!ks.length)return '<div class="card"><h3>سجلي من أول يوم</h3><div class="empty">لسه مفيش تسجيلات. أول ما تسجل وزن أو أكل أو تمرين هيتحفظ هنا كل يوم.</div></div>';
+  return '<div class="card"><h3>سجلي من أول يوم</h3><p class="mut">أول تسجيل: '+esc(ks[ks.length-1])+' · '+ks.length+' يوم متسجل. دوس على اليوم تشوف تفاصيله.</p>'+ks.map(d=>{const x=days[d],t=foodTotals(m.foods||[],d),w=x.w.slice().sort((a,b)=>(a.t||0)-(b.t||0)).pop();
+    const sum=[w?w.w+' كجم':'',x.f.length?Math.round(t.kcal)+' ك':'',x.s.length?x.s.length+' تمرين':''].filter(Boolean).join(' · ');
+    return '<details style="border-bottom:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px"><b>'+esc(d)+(d===today()?' (النهارده)':'')+'</b><span class="mut">'+sum+'</span></summary>'+
+      (x.w.length?'<div class="mut">الوزن: '+x.w.map(a=>a.w+' كجم').join(' ، ')+'</div>':'')+
+      (x.f.length?'<div style="margin-top:4px"><b>الأكل ('+Math.round(t.kcal)+' ك · بروتين '+Math.round(t.p)+' جم)</b>'+x.f.map(f=>'<div class="mut">• '+esc(foodName(f))+' · '+(f.kcal||0)+' ك</div>').join('')+'</div>':'')+
+      (x.s.length?'<div style="margin-top:4px"><b>التمرين</b>'+x.s.map(se=>{const by={};(se.sets||[]).forEach(t=>{(by[t.ex]=by[t.ex]||[]).push(t.w+'×'+t.r)});return '<div class="mut">• '+esc(se.day||'')+': '+Object.keys(by).map(e=>esc(e)+' '+by[e].join(' / ')).join(' ، ')+'</div>'}).join('')+'</div>':'')+
+      '</details>'}).join('')+'</div>'}
 function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
   app.innerHTML='<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
-  '<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
+  historyCard(me)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}me.weights.push({d:today(),w:v,t:Date.now()});save();render()};
 }
 function clientSend(){
