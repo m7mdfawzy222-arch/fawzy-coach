@@ -12,15 +12,15 @@ const APPCHECK_KEY='';
 if(APPCHECK_KEY){import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js').then(m=>{try{m.initializeAppCheck(app,{provider:new m.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}).catch(()=>{})}
 const COACH='m7md.fawzy222@gmail.com';
 const clean=o=>JSON.parse(JSON.stringify(o));
-const skey=s=>s.d+'|'+s.day+'|'+s.sets.map(t=>t.ex+t.i).join(',');
-function union(a,b,k){const m=new Map();(a||[]).concat(b||[]).forEach(x=>{const q=k(x);if(!m.has(q))m.set(q,x)});return [...m.values()]}
-const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>{const m=new Map();(a||[]).concat(b||[]).forEach(x=>{const q=m.get(x.id);if(!q)m.set(x.id,{...x});else if(x.del)q.del=true});return [...m.values()]}};
+const skey=s=>(s&&s.d)+'|'+(s&&s.day)+'|'+((s&&Array.isArray(s.sets))?s.sets.map(t=>(t&&t.ex)+''+(t&&t.i)).join(','):'');
+function union(a,b,k){const m=new Map();(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(x=>{if(!x||typeof x!=='object')return;const q=k(x);if(!m.has(q))m.set(q,x)});return [...m.values()]}
+const U={weights:(a,b)=>union(a,b,x=>x.t?'t'+x.t:x.d+'|'+x.w),sessions:(a,b)=>union(a,b,skey),foods:(a,b)=>{const m=new Map();(Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[]).forEach(x=>{if(!x||typeof x!=='object'||x.id==null)return;const q=m.get(x.id);if(!q)m.set(x.id,{...x});else if(x.del)q.del=true});return [...m.values()]}};
 function randCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 const ready=()=>new Promise(r=>{const u=onAuthStateChanged(auth,x=>{u();r(x)})});
 const S={
   auth,db,
   async user(){return await ready()},
-  isCoach(u){return !!u&&u.email===COACH&&u.emailVerified},
+  isCoach(u){return !!u&&u.email===COACH&&u.emailVerified&&(!u.providerData||!u.providerData.length||u.providerData.some(p=>p.providerId==='google.com'))},
   // In the Android app the Google popup is closed by the WebView, so use native Google Sign-In
   // (Capacitor plugin) and exchange its id token for a Firebase credential. Web keeps the popup.
   async coachSignIn(){
@@ -63,10 +63,13 @@ const S={
     const inv=doc(db,'invites',code);const is=await getDoc(inv);
     if(!is.exists())throw new Error('invite-missing');
     const cid=is.data().clientId;
+    // idempotent: if this device was already bound (commit landed but the reply was lost), skip the batch
+    let bound=false;try{bound=(await getDoc(doc(db,'clients',cid,'members',u.uid))).exists()}catch(e){}
+    if(!bound){
     const b=writeBatch(db);
     b.set(doc(db,'clients',cid,'members',u.uid),{code});
     b.update(inv,{used:true,usedBy:u.uid});
-    await b.commit();
+    await b.commit();}
     const cs=await getDoc(doc(db,'clients',cid));
     return {id:cid,...cs.data()};
   },
