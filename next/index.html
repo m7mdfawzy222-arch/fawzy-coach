@@ -118,6 +118,45 @@ const TPLS=[
  {name:'Anterior B',ex:[{n:'Leg Press',sets:4,reps:'10-12',rest:'120'},{n:'Incline Dumbbell Press',sets:4,reps:'8-10',rest:'90'},{n:'Machine Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Dumbbell Lateral Raise',sets:3,reps:'12-15',rest:'60'},{n:'Hanging Leg Raise',sets:3,reps:'10-12',rest:'60'}]},
  {name:'Posterior B',ex:[{n:'Romanian Deadlift',sets:4,reps:'8-10',rest:'120'},{n:'Pull Up',sets:4,reps:'8-10',rest:'120'},{n:'Barbell Row',sets:3,reps:'8-10',rest:'90'},{n:'Back Extension',sets:3,reps:'12-15',rest:'60'},{n:'Seated Calf Raise',sets:4,reps:'12-15',rest:'60'}]}]}
 ];
+TPLS.push({id:'tpl-own',name:'Mohamed own program (PDF v11)',sched:['1','2','r','0','3','r','0'],days:[
+{name:'Chest + Back (Sat / Wed)',ex:[{n:'Incline Chest Press',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'72% of 1RM (Machine, upper chest)'},
+  {n:'Low-to-High Cable Fly',sets:3,reps:'12-15',rest:'90',tempo:'3-1-1',note:'60% of 1RM (upper chest) Last set to failure.'},
+  {n:'Pec Fly',sets:2,reps:'12-15',rest:'90',tempo:'3-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Wide Lat Pulldown',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'72% of 1RM'},
+  {n:'Close Grip Row',sets:3,reps:'10-12',rest:'90',tempo:'2-1-1',note:'68% of 1RM. Mid-back: squeeze for 1 second at the end.'},
+  {n:'Chest-Supported T-Bar Row',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'72% of 1RM'},
+  {n:'Erector Spinae (Back Extension)',sets:2,reps:'12',rest:'90',tempo:'3-1-1',note:'60% of 1RM (lower back)'}],warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],dyn:[],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm'],cardio:['Treadmill - Flat Brisk Walk: 25 min right after weights, speed 5.5-6 km/h, no incline']},
+{name:'Shoulders + Arms (Sun)',ex:[{n:'Lateral Raises',sets:4,reps:'12-15',rest:'60',tempo:'3-1-1',note:'Light weight, RPE 8. Pick a weight you feel without swinging (not a % of 1RM). Last set to failure.'},
+  {n:'Rear Delt Cable',sets:3,reps:'12-15',rest:'60',tempo:'2-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Front Shoulder Press Machine',sets:2,reps:'8-10',rest:'120',tempo:'3-1-1',note:'70% of 1RM'},
+  {n:'Incline Dumbbell Curl',sets:3,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (biceps long head) Last set to failure.'},
+  {n:'Biceps Curl',sets:2,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM Last set to failure.'},
+  {n:'Hammer Curl',sets:2,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (Brachialis + Brachioradialis) Last set to failure.'},
+  {n:'Overhead Triceps Extension (Cable)',sets:3,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (triceps long head) Last set to failure.'},
+  {n:'Triceps Pushdown',sets:3,reps:'12-15',rest:'60',tempo:'3-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Cable Rope Crunch',sets:3,reps:'12-15',rest:'60',tempo:'3-1-1',note:'60% of 1RM'}],warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],dyn:[],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm'],cardio:['Treadmill - Flat Brisk Walk: 25 min right after weights, speed 5.5-6 km/h, no incline']},
+{name:'Legs (Mon)',ex:[{n:'Leg Press',sets:3,reps:'8-10',rest:'120-180',tempo:'3-1-1',note:'72% of 1RM'},
+  {n:'Leg Extension',sets:3,reps:'12-15',rest:'90',tempo:'3-1-1',note:'62% of 1RM Last set to failure.'},
+  {n:'Leg Curl',sets:3,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM Last set to failure.'},
+  {n:'Hip Extension',sets:2,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM Last set to failure.'},
+  {n:'Adduction',sets:2,reps:'12-15',rest:'60',tempo:'2-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Abduction',sets:2,reps:'12-15',rest:'60',tempo:'2-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Standing Calves',sets:3,reps:'10-12',rest:'60',tempo:'2-2-1',note:'65% of 1RM Last set to failure.'},
+  {n:'Seated Calves',sets:2,reps:'12-15',rest:'60',tempo:'2-2-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Plank',sets:2,reps:'30-45 sec',rest:'60',note:'Bodyweight. Hold for time.'}],warm:['Leg Swings - x10 each leg', 'Walking Lunges - x10', 'Bodyweight Squats - x12'],dyn:[],stat:['Hamstring Stretch - 30 sec each leg', 'Quad Stretch - 30 sec each leg', 'Calf Stretch - 30 sec each leg'],cardio:[]},
+{name:'Shoulders + Arms + Light Legs (Thu)',ex:[{n:'Lateral Raises',sets:4,reps:'12-15',rest:'60',tempo:'3-1-1',note:'Light weight, RPE 8. Pick a weight you feel without swinging (not a % of 1RM). Last set to failure.'},
+  {n:'Rear Delt Cable',sets:3,reps:'12-15',rest:'60',tempo:'2-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Front Shoulder Press Machine',sets:2,reps:'8-10',rest:'120',tempo:'3-1-1',note:'70% of 1RM'},
+  {n:'Incline Dumbbell Curl',sets:3,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (biceps long head) Last set to failure.'},
+  {n:'Biceps Curl',sets:2,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM Last set to failure.'},
+  {n:'Hammer Curl',sets:2,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (Brachialis + Brachioradialis) Last set to failure.'},
+  {n:'Overhead Triceps Extension (Cable)',sets:3,reps:'10-12',rest:'90',tempo:'3-1-1',note:'65% of 1RM (triceps long head) Last set to failure.'},
+  {n:'Triceps Pushdown',sets:3,reps:'12-15',rest:'60',tempo:'3-1-1',note:'60% of 1RM Last set to failure.'},
+  {n:'Cable Rope Crunch',sets:3,reps:'12-15',rest:'60',tempo:'3-1-1',note:'60% of 1RM'},
+  {n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'65% of 1RM. Thursday only, added at the end.'},
+  {n:'Leg Curl',sets:2,reps:'12',rest:'90',tempo:'3-1-1',note:'60% of 1RM. Thursday only, added at the end.'}],warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],dyn:[],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm'],cardio:['Treadmill - Flat Brisk Walk: 25 min right after weights, speed 5.5-6 km/h, no incline']}]});
+const DEFSEC={up:{warm:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm']},lg:{warm:['Leg Swings - x10 each leg', 'Walking Lunges - x10', 'Bodyweight Squats - x12'],stat:['Hamstring Stretch - 30 sec each leg', 'Quad Stretch - 30 sec each leg', 'Calf Stretch - 30 sec each leg']}};
+
 const EXTRA=[
 ["Barbell Bench Press","Chest"],["Incline Barbell Bench Press","Chest"],["Dumbbell Bench Press","Chest"],["Incline Dumbbell Press","Chest"],["Decline Bench Press","Chest"],["Machine Chest Press","Chest"],["Incline Machine Press","Chest"],["Pec Deck Fly","Chest"],["Cable Crossover","Chest"],["Low to High Cable Fly","Chest"],["Dumbbell Fly","Chest"],["Push Up","Chest"],["Dips","Chest"],
 ["Lat Pulldown","Back"],["Wide Grip Lat Pulldown","Back"],["Close Grip Lat Pulldown","Back"],["Pull Up","Back"],["Chin Up","Back"],["Seated Cable Row","Back"],["Barbell Row","Back"],["One Arm Dumbbell Row","Back"],["T-Bar Row","Back"],["Chest-Supported Row","Back"],["Straight Arm Pulldown","Back"],["Deadlift","Back"],["Romanian Deadlift","Hamstrings"],["Back Extension","Back"],["Shrug Machine","Traps"],["Dumbbell Shrug","Traps"],
@@ -533,6 +572,9 @@ function clientPage(){
   (async()=>{const o=document.getElementById('lks');if(!o)return;try{if(!window.SYNC){o.textContent='المزامنة لسه بتحمّل، افتح الصفحة تاني بعد ثواني.';return}const u=await SYNC.user();if(!SYNC.isCoach(u)){o.innerHTML='<b style="color:var(--wr,#e8a33d)">مش مسجّل دخول جوجل.</b> أي تعديل في الخطة مش هيوصل للعميل المربوط. سجّل دخول من تبويب "أكتر".';return}const n=await SYNC.memberCount(c.id);const o2=document.getElementById('lks');if(o2)o2.innerHTML=n>0?'<b style="color:var(--ac)">✓ مربوط</b> · '+n+' جهاز'+(c.lastSync?' · آخر تسجيل وصل '+esc(c.lastSync):'')+(c.cloudAt?' · الخطة اترفعت '+new Date(c.cloudAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):' · الخطة لسه ما اترفعتش من الجلسة دي'):'لسه مفيش جهاز مربوط. اعمل لينك ربط وابعته للعميل.'}catch(e){const o2=document.getElementById('lks');if(o2)o2.textContent='مقدرتش أشيّك الحالة ('+(e.code||e.message)+')'}})();
   document.getElementById('del').onclick=()=>{if(confirm('تحذف '+c.name+' وكل بياناته؟')){coach.gone=[...new Set([...(coach.gone||[]),c.id])];coach.clients=coach.clients.filter(x=>x!==c);save();go({tab:'clients'})}};
 }
+
+const SECN={warm:'إحماء (Warm-up)',dyn:'إطالات ديناميك (Dynamic)',stat:'إطالات ثابتة (Static)',cardio:'كارديو (Cardio)'};
+function secHTML(d,keys){return keys.map(k=>{const a=(d[k]||[]).filter(x=>String(x).trim());if(!a.length)return '';return '<details class="card dsec" data-sec="'+k+'"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">'+SECN[k]+' <span class="mut" style="margin-inline-start:8px">'+a.length+'</span></summary><ul style="margin:6px 0;padding-inline-start:20px" dir="auto">'+a.map(x=>'<li style="margin:4px 0">'+esc(x)+'</li>').join('')+'</ul></details>'}).join('')}
 function programsPage(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">قوالب (اختياري)</h3><button class="btn sm" id="np">+ برنامج</button></div>'+
   (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' يوم</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row"><button class="btn sm" data-as="'+p.id+'">تعيين لأكتر من عميل</button><button class="btn sm sec" data-ed="'+p.id+'">تعديل</button></div></div>').join('')||'<div class="empty">مفيش برامج</div>');
@@ -553,7 +595,8 @@ const MKEYS=[['waist','وسط'],['chest','صدر'],['hips','ورك'],['arm','د�
 function newClient(){
   document.getElementById('ttl').textContent='عميل جديد';
   const mf=MKEYS.map(k=>'<input class="ms" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 30%">').join('');
-  app.innerHTML='<div class="card"><h3>بيانات العميل</h3><label>الاسم</label><input id="n">'+
+  app.innerHTML='<div class="card"><h3>أنا (المدرب)</h3><p class="mut">بيضيفك كعميل ببرنامجك الشخصي من ملف PDF v11 بالتمارين والتمبو والراحة والإحماء والإطالات والكارديو. مش بيلمس أي عميل تاني.</p><button class="btn full" id="me">ضيف نفسي كعميل ببرنامجي</button></div>'+
+  '<div class="card"><h3>بيانات العميل</h3><label>الاسم</label><input id="n">'+
   '<div class="row" style="gap:8px"><div style="flex:1"><label>النوع</label><select id="sx"><option value="">اختار</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div style="flex:1"><label>السن</label><input id="ag" inputmode="numeric"></div></div>'+
   '<div class="row" style="gap:8px"><div style="flex:1"><label>الطول (سم)</label><input id="ht" inputmode="decimal"></div><div style="flex:1"><label>الوزن (كجم)</label><input id="wt" inputmode="decimal"></div></div>'+
   '<label>النشاط والتمرين</label><select id="ac"><option value="">اختار</option>'+ACT.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select>'+
@@ -593,6 +636,8 @@ function newClient(){
   ['ga','gl','mn'].forEach(id=>{const o=$(id).oninput;const f=$(id).onchange;$(id).addEventListener('input',()=>{if(id!=='mn')dirtyTk=false})});
   calc();
   $('x').onclick=()=>go({tab:'clients'});
+  $('me').onclick=()=>{if(coach.clients.some(x=>x.own)&&!confirm('انت مضاف قبل كده. تضيف نسخة تانية؟'))return;const t=TPLS.find(x=>x.id==='tpl-own'),cid=uid(),pid=uid();const pr={id:pid,owner:cid,name:'برنامج محمد',days:JSON.parse(JSON.stringify(t.days))};coach.programs.push(pr);
+    coach.clients.push({id:cid,own:true,name:'محمد (أنا)',goal:'',kcal:null,protein:null,programId:pid,sched:t.sched.slice(),weights:[],sessions:[],foods:[],measures:[],created:today(),profile:{}});save();toast('✓ اتضفت. البرنامج جاهز');go({tab:'client',id:cid})};
   $('s').onclick=()=>{const n=$('n').value.trim();if(!n){toast('اكتب الاسم');return}
     const w=num($('wt').value),a=num($('ag').value),h=num($('ht').value),t=Date.now();
     const tkv=num($('tk').value);if(tkv!=null&&tkv<1000&&!confirm('هدف السعرات ('+Math.round(tkv)+') قليل جداً ليوم كامل. متأكد إنه صح؟'))return;
@@ -628,19 +673,23 @@ function editPage(){
   '<div class="card"><label>اسم البرنامج</label><input id="pn" value="'+esc(p.name)+'"></div>'+
   p.days.map((d,di)=>'<div class="card"><div class="row"><input class="dn" data-d="'+di+'" value="'+esc(d.name)+'" style="font-weight:800"><button class="btn sm bad" data-dd="'+di+'">حذف</button></div>'+
    d.ex.map((e,ei)=>'<div class="row" style="margin-top:8px;flex-wrap:wrap">'+(libFind(e.n)&&libFind(e.n).i?'<img class="thumb" data-s="'+libFind(e.n).i+'" alt="">':'')+'<input list="exl" class="en" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.n)+'" placeholder="اسم التمرين" style="flex:1 1 100%;direction:ltr"><div style="flex:1 1 100%;display:flex;gap:6px;margin-top:6px"><div style="flex:1"><div class="mut" style="font-size:11px">عدد السِت</div><input class="es" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.sets)+'" inputmode="numeric"></div><div style="flex:1"><div class="mut" style="font-size:11px">عدد التكرار</div><input class="er" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.reps)+'"></div><div style="flex:1.2"><div class="mut" style="font-size:11px">راحة (ثواني)</div><input class="ert" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.rest||'')+'"></div></div><div style="flex:1 1 100%;margin-top:6px"><div class="mut" style="font-size:11px">ملاحظة المدرب للعميل (اختياري)</div><input class="eno" dir="auto" data-d="'+di+'" data-e="'+ei+'" value="'+esc(e.note||'')+'"></div><button class="btn sm bad" data-de="'+di+'.'+ei+'">×</button>'+(e.n&&!libFind(e.n)?'<div class="mut" style="flex:1 1 100%;color:var(--warn)">مفيش صورة للتمرين ده في المكتبة</div>':'')+'</div>').join('')+
-   '<div style="height:8px"></div><button class="btn sm" data-pk="'+di+'">+ من المكتبة</button> <button class="btn sm sec" data-ae="'+di+'">+ تمرين مكتوب</button></div>').join('')+
+   '<div style="height:8px"></div><button class="btn sm" data-pk="'+di+'">+ من المكتبة</button> <button class="btn sm sec" data-ae="'+di+'">+ تمرين مكتوب</button>'+
+   '<details style="margin-top:10px"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">إحماء وإطالات وكارديو</summary><p class="mut">سطر لكل تمرين. الفاضي مش هيظهر للعميل.</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm sec" data-ds="'+di+'.up">املا افتراضي: جزء علوي</button><button class="btn sm sec" data-ds="'+di+'.lg">املا افتراضي: رجل</button></div>'+
+   ['warm','dyn','stat','cardio'].map(k=>'<label>'+SECN[k]+'</label><textarea class="sx" rows="3" dir="auto" data-d="'+di+'" data-k="'+k+'">'+esc((d[k]||[]).join('\n'))+'</textarea>').join('')+'</details></div>').join('')+
   '<button class="btn sec full" id="ad">+ يوم</button>'+
   (cl?'<div class="card" style="margin-top:12px"><h3>الجدول الأسبوعي</h3><p class="mut">وزعنا الأيام مبدئياً حسب عدد أيام البرنامج والباقي راحة، وعدّل أي يوم براحتك. اللي تسيبه "غير محدد" مش هيظهر للعميل كيوم راحة.</p>'+WEEK_ORDER.map(n=>'<div class="row" style="margin-bottom:6px"><b style="width:70px">'+wdName(n)+'</b><select class="sch" data-wd="'+n+'" style="flex:1"><option value="">غير محدد</option><option value="r"'+(draft.sched[n]==='r'?' selected':'')+'>راحة</option>'+p.days.map((d,i)=>'<option value="'+i+'"'+(draft.sched[n]===String(i)?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>').join('')+'</div>':'')+
   '<div style="height:8px"></div><button class="btn full" id="sv">'+(cl?'حفظ برنامج العميل':'حفظ القالب')+'</button><div style="height:8px"></div><button class="btn sec full" id="x">إلغاء</button>';
   const sync=()=>{p.name=document.getElementById('pn').value;app.querySelectorAll('.dn').forEach(i=>p.days[i.dataset.d].name=i.value);
     app.querySelectorAll('.en').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].n=i.value);app.querySelectorAll('.es').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].sets=num(i.value)||3);app.querySelectorAll('.er').forEach(i=>p.days[i.dataset.d].ex[i.dataset.e].reps=i.value);app.querySelectorAll('.ert').forEach(i=>{const x=p.days[i.dataset.d].ex[i.dataset.e];if(i.value.trim())x.rest=i.value.trim();else delete x.rest});app.querySelectorAll('.eno').forEach(i=>{const x=p.days[i.dataset.d].ex[i.dataset.e];if(i.value.trim())x.note=i.value.trim();else delete x.note});
+    app.querySelectorAll('.sx').forEach(i=>{p.days[i.dataset.d][i.dataset.k]=i.value.split('\n').map(x=>x.trim()).filter(Boolean)});
     app.querySelectorAll('.sch').forEach(i=>draft.sched[+i.dataset.wd]=i.value)};
+  app.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{sync();const[a,t]=b.dataset.ds.split('.');const df=DEFSEC[t];p.days[a].warm=df.warm.slice();p.days[a].stat=df.stat.slice();p.days[a].dyn=p.days[a].dyn||[];render()});
   app.querySelectorAll('.sch').forEach(i=>i.onchange=()=>{draft.auto=false});
   app.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{sync();const k=+b.dataset.dd;p.days.splice(k,1);if(draft.sched)draft.sched=(cl&&draft.auto)?autoSched(p.days.length):draft.sched.map(v=>v===''||v==='r'?v:(+v===k?'':(+v>k?String(+v-1):v)));render()});
   app.querySelectorAll('[data-de]').forEach(b=>b.onclick=()=>{sync();const[a,e]=b.dataset.de.split('.');p.days[a].ex.splice(e,1);render()});
   app.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{sync();p.days[b.dataset.ae].ex.push({n:'',sets:3,reps:'10'});render()});
   app.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{sync();pickEx(n=>{p.days[b.dataset.pk].ex.push({n,sets:3,reps:'10'});render()})});
-  const tb=document.getElementById('tplb');if(tb)tb.onclick=()=>{sync();const t=TPLS.find(x=>x.id===document.getElementById('tpl').value);if(!t){toast('اختار قالب');return}if(p.days.some(d=>d.ex.length)&&!confirm('هتستبدل أيام البرنامج الحالي بنسخة من القالب؟ القالب نفسه مش هيتغير.'))return;p.days=JSON.parse(JSON.stringify(t.days));if(cl){draft.sched=autoSched(t.days.length);draft.auto=true}render()};
+  const tb=document.getElementById('tplb');if(tb)tb.onclick=()=>{sync();const t=TPLS.find(x=>x.id===document.getElementById('tpl').value);if(!t){toast('اختار قالب');return}if(p.days.some(d=>d.ex.length)&&!confirm('هتستبدل أيام البرنامج الحالي بنسخة من القالب؟ القالب نفسه مش هيتغير.'))return;p.days=JSON.parse(JSON.stringify(t.days));if(cl){if(t.sched){draft.sched=t.sched.slice();draft.auto=false}else{draft.sched=autoSched(t.days.length);draft.auto=true}}render()};
   document.getElementById('ad').onclick=()=>{sync();p.days.push({name:'Day '+(p.days.length+1),ex:cl?[]:[{n:'',sets:3,reps:'10'}]});if(cl&&draft.auto)draft.sched=autoSched(p.days.length);render()};
   document.getElementById('x').onclick=()=>{draft=null;go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
   document.getElementById('sv').onclick=async()=>{sync();if(!p.name.trim()){toast('اكتب اسم البرنامج');return}p.days.forEach(d=>d.ex=d.ex.filter(e=>e.n.trim()));
@@ -735,12 +784,12 @@ function clientToday(){normTargets();
     app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>go({tab:'today',day:+b.dataset.day}));app.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>toast('اليوم ده راحة أو لسه متحددش'));return;
   }
   const d=me.prog.days[view.day];
-  app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
+  app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+secHTML(d,['warm','dyn'])+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
     const alt=/\s+or\s+/i.test(e.n)?e.n.split(/\s+or\s+/i).map(x=>x.trim()).filter(Boolean):null;
     return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+(alt?'<select data-ch="'+ei+'" style="margin:6px 0"><option value="">اختار التمرين اللي عملته</option>'+alt.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':exImg(e.n))+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(String(e.rest).replace(/^(\d+)\s*min$/i,(m,a)=>(a*60)+' s')):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div>'+((l&&!timed&&progHit(e,l))?'<div class="mut" style="color:var(--ok,#4fd1a5)">اقتراح: وصلت لأعلى تكرارات المدى المرة اللي فاتت. لو الفورمة كويسة جرّب تزود وزن بسيط (حوالي 2.5 كجم) واسأل الكابتن.</div>':'')+'<div style="height:8px"></div>'+
     (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' كجم × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (كجم)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
-    '<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
+    secHTML(d,['stat','cardio'])+'<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Fawzy Coach</b>اتمرن صح. سجّل كل حاجة.</div>';
   const dIdx=view.day;const nDr=draftApply(dIdx);const nPre=prefillLast(dIdx);
   app.addEventListener('focusin',function _sf(e){if(!document.getElementById('fin')){app.removeEventListener('focusin',_sf);return}const x=e.target;if(x&&x.matches&&x.matches('input[data-k]')){try{x.select()}catch(_){}}});
   app.addEventListener('input',function _pc(e){if(!document.getElementById('fin')){app.removeEventListener('input',_pc);return}const x=e.target;if(x&&x.classList&&x.classList.contains('pre')&&x.value!==x.dataset.pre)x.classList.remove('pre')});
@@ -915,4 +964,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
-</html>
+ </html>
