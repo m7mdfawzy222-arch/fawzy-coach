@@ -896,6 +896,18 @@ function insights(sess){
   return {cur:agg(cur),prev:agg(prev),cmp,stalled,exs:Object.keys(m)}}
 const pct=(a,b)=>b>0?Math.round((a/b-1)*100):null;
 const deltaTag=p=>p==null?'<span class="mut">—</span>':'<b style="color:'+(p>=0?'var(--ac)':'#ff7a7a')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</b>';
+
+/* Muscle per exercise: exercise-name database (exdb.js, free-exercise-db, public domain) with the app library group as fallback. */
+(function(){const sc=document.createElement('script');sc.src='exdb.js';sc.async=true;document.head.appendChild(sc)})();
+const MUS_AR={quadriceps:'الفخذ الأمامي',hamstrings:'الفخذ الخلفي',glutes:'الأرداف',calves:'السمانة',adductors:'الضم',abductors:'الفتح',chest:'الصدر',shoulders:'الأكتاف',triceps:'الترايسبس',biceps:'الباي',forearms:'الساعد','middle back':'وسط الضهر',lats:'الجناحين','lower back':'أسفل الضهر',traps:'الترابيس',abdominals:'البطن',neck:'الرقبة'};
+const GRP_MUS={Legs:'quadriceps',Back:'lats',Arms:'biceps',Abs:'abdominals',Chest:'chest',Shoulders:'shoulders'};
+const _mn=x=>String(x||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z ]/g,' ').replace(/\b(machine|cable|barbell|dumbbell|dumbbells|raises|raise|the)\b/g,' ').split(/\s+/).filter(Boolean);
+const _mc={};
+const MUS_OVR={'adduction':'adductors','abduction':'abductors','hip extension':'glutes','erector spinae (back extension)':'lower back','back extension':'lower back','close grip row':'middle back','chest-supported t-bar row':'middle back','t-bar row':'middle back','seated row':'middle back','rear delt cable':'shoulders'};
+function muscleOf(n){if(n in _mc)return _mc[n];const o=MUS_OVR[String(n||'').trim().toLowerCase()];if(o)return o;if(/calf|calves/i.test(n))return 'calves';let r=null;const L=(typeof libFind==='function')&&libFind(n);
+  const q=_mn(n);if(window.EXDB&&q.length){let best=0;for(const e of window.EXDB){const t=_mn(e[0]);if(!t.length)continue;let c=0;q.forEach(w=>{if(t.includes(w))c++});const sc=c/(q.length+t.length-c);if(sc>best){best=sc;r=e[1]}}if(best<0.6)r=null}
+  if(!r&&L)r=GRP_MUS[L.g]||null;if(window.EXDB)_mc[n]=r;return r}
+function muscleSets(sess){const a0=dAgo(28),m={};(sess||[]).filter(x=>x&&x.d>a0&&Array.isArray(x.sets)).forEach(x=>x.sets.forEach(t=>{const k=muscleOf(t.ex);if(k)m[k]=(m[k]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function insightsHTML(o,pre){
   const I=insights(o.sessions);
   if(!I.cur.n&&!I.prev.n&&!I.cmp)return '<div class="card"><h3>إحصائيات</h3><div class="empty">سجل جلسة تمرين وهتظهر هنا مقارنة آخر 4 أسابيع.</div></div>';
@@ -903,6 +915,7 @@ function insightsHTML(o,pre){
   let h='<div class="card"><h3>آخر 4 أسابيع مقابل اللي قبلها</h3>'+row('عدد الجلسات',I.cur.n,I.prev.n)+row('إجمالي المجموعات',I.cur.sets,I.prev.sets)+row('حجم التمرين (كجم × تكرار)',I.cur.vol,I.prev.vol)+(I.prev.n?'':'<p class="mut">مفيش جلسات في الـ4 أسابيع اللي قبلها للمقارنة.</p>')+'</div>';
   if(I.cmp){const c=I.cmp;h+='<div class="card"><h3>آخر جلسة مقابل اللي قبلها</h3><div class="mut">'+esc(c.L.day||'')+' · <span dir="ltr">'+esc(c.L.d)+'</span> مقابل <span dir="ltr">'+esc(c.P.d)+'</span></div><div dir="ltr" style="font-size:26px;font-weight:800;margin:6px 0;text-align:right">'+(c.avg>=0?'+':'')+c.avg.toFixed(1)+'%</div><div class="mut">متوسط التغير في '+c.n+' تمرين (قوة تقديرية) · زاد '+c.up+' · نزل '+c.down+'</div><div class="mut">الحجم: '+nf(c.volL)+' مقابل '+nf(c.volP)+' كجم</div></div>'}
   if(I.stalled.length)h+='<div class="card" style="border-color:#e8a33d"><h3>تمارين واقفة</h3><div class="mut">الوزن ماتحركش في آخر 3 جلسات: '+I.stalled.map(esc).join('، ')+'. جرّب تقلل الوزن شوية أو تزود التكرارات.</div></div>';
+  {const ms=muscleSets(o.sessions);if(ms.length){const mx=ms[0][1];h+='<div class="card"><h3>المجموعات لكل عضلة (آخر 4 أسابيع)</h3>'+ms.map(([k,v])=>'<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:92px;font-size:13px">'+esc(MUS_AR[k]||k)+'</span><span style="flex:1;background:var(--card2);border-radius:6px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(v/mx*100)+'%;background:var(--ac)"></i></span><b style="width:30px;text-align:end">'+v+'</b></div>').join('')+'<p class="mut">عدد المجموعات المسجلة. بالمتوسط '+(ms.reduce((a,x)=>a+x[1],0)/4).toFixed(0)+' في الأسبوع.</p></div>'}}
   if(I.exs.length)h+='<div class="card"><h3>تقدم تمرين</h3><select id="'+pre+'xs" style="width:100%;margin-bottom:8px">'+I.exs.map(e=>'<option>'+esc(e)+'</option>').join('')+'</select><div id="'+pre+'xc"></div></div>';
   return h}
 function bindInsights(o,pre){const sel=document.getElementById(pre+'xs');if(!sel)return;
@@ -929,7 +942,7 @@ function historyCard(m){
 function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
-  app.innerHTML=insightsHTML(me,'cp')+'<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
+  app.innerHTML=insightsHTML(me,'cp')+'<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+(((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w||'')+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
   historyCard(me)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' كجم</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
   bindInsights(me,'cp');
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}const wb=document.getElementById('wa');me.weights.push({d:today(),w:v,t:Date.now()});save();buzz(20);toast('✓ تم تسجيل الوزن');render()};
@@ -964,4 +977,4 @@ render();
 window.addEventListener('hashchange',()=>{handleHash();render()});
 </script>
 </body>
- </html>
+     </html>
