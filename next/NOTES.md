@@ -40,3 +40,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - `ابدأ من جديد` button (sync/send card): downloads a clients backup file, then clears clients only (programs/libraries/settings kept). Removed ids go to `gone`.
 - Cloud client docs + invites wiped on user's request after a private export (not in repo). Stricter append-only rules still NOT published (draft proposed2/3).
 - Nothing was deleted from repo or APK history. Untested on a physical device.
+
+## 2026-12-01 6 PM: logs not showing + sign-in not sticking (APK 2.8)
+- Cloud check: the client's weights/sessions/foods DID reach Firestore (client push works, 1 member bound). Coach side did not show them because the live listener was only attached at app start for clients that existed then, and there was no manual pull.
+- Fix: `ensureWatch()` attaches a listener for every client (also new ones, called from save(), after sign-in and on resume); the client page has "هات تسجيلات العميل دلوقتي" and pulls once on open, showing cloud vs local counts.
+- Sign-in: native app now uses explicit local persistence and a silent re-login (`GoogleAuth.refresh()`) when Firebase has no session but this device signed in as coach before (flag `fc_coach_google`). Cleared by explicit sign-out. UNTESTED on a device.
