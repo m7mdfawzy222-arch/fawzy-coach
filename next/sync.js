@@ -36,6 +36,7 @@ const S={
     if(nat&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GoogleAuth){
       const GA=window.Capacitor.Plugins.GoogleAuth;
       try{await GA.initialize({clientId:'576684488871-quufva8tcmi2ovel06a901s2m0du46f1.apps.googleusercontent.com',scopes:['profile','email'],grantOfflineAccess:false})}catch(e){console.warn('ga-init',e)}
+      try{await GA.signOut()}catch(e){}  // forget the cached native account so Google always shows the account picker
       const g=await GA.signIn();
       const idToken=g&&(g.authentication&&g.authentication.idToken);
       if(!idToken)throw new Error('no-google-token');
