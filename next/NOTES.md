@@ -59,3 +59,10 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2026-12-01 6:35 PM: prefilled last-session values (APK 2.10)
 - Workout page: weight/reps boxes are prefilled per set from the newest saved session (extra sets stay empty). Select-on-focus, teal border until edited. A saved in-progress draft takes priority. Untouched prefilled values are not stored as a draft. Pressing save without changes logs every prefilled set (all sets with weight and reps), same as typed ones. "آخر مرة" line kept.
 - Known edge: sync de-duplicates sessions by date + day + exercise/set ids (not values), so two sessions the same day with identical structure collapse to one.
+
+## 2.11 (2026-12-01 evening)
+- Program days can carry warm (warm-up), dyn (dynamic stretches), stat (static stretches), cardio: arrays of text lines. Client workout page shows warm/dyn collapsed ABOVE the exercises and stat/cardio collapsed BELOW them. Empty sections are hidden. No inputs inside them, so save and drafts are unchanged.
+- Coach program editor: per day "إحماء وإطالات وكارديو" block (one line per item) with fill buttons for default upper-body / leg lists (from the owner's PDF v11).
+- New built-in template "Mohamed own program (PDF v11)" (TPLS id tpl-own) with its weekly schedule (Sun=Shoulders+Arms, Mon=Legs, Wed/Sat=Chest+Back, Thu=Shoulders+Arms+Light Legs, Tue/Fri rest). Applying a template with a sched now uses it.
+- New-client page: button "ضيف نفسي كعميل ببرنامجي" creates client "محمد (أنا)" with that program. Only touches the local coach data, adds one client.
+- Source: /downloads/workout-plan-v11-final-f5f50b06.pdf. Gold-titled exercises in the PDF = last set to failure (read from page colours; verify).
