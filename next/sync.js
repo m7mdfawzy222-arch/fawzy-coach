@@ -69,7 +69,7 @@ function mergeCoach(coach,remote){
     if(l){mergeClientRec(l,r);st.mergedClients++}
     else if(!gone.has(r.id)){coach.clients.push(Object.assign({weights:[],sessions:[],foods:[],measures:[]},r));st.addedClients++}});
   (remote.programs||[]).forEach(p=>{if(!p||p.id==null)return;const i=(coach.programs||[]).findIndex(x=>x.id===p.id);
-    if(i<0){coach.programs.push(p);st.addedPrograms++}
+    if(i<0){if(!gone.has(p.id)){coach.programs.push(p);st.addedPrograms++}}
     else if((p.mod||0)>(coach.programs[i].mod||0))coach.programs[i]=p});
   return st}
 const S={
@@ -165,10 +165,17 @@ const S={
     return {n,sigs:sg}},
   // Client: latest progress photo per angle lives in the client doc (private, same path as all client data). History stays on devices.
   async photoPush(cid,ph){const u=await ready();if(!u)throw new Error('no-auth');
-    // one doc per angle (latest photo): clients/{cid}/photos/{angle}; only the bound device writes it, only the coach reads it
-    await setDoc(doc(db,'clients',cid,'photos',ph.angle),{d:ph.d,angle:ph.angle,img:ph.img});return 1},
+    // one doc per set and angle: clients/{cid}/photos/{setDate_angle}; only the bound device writes it, only the coach reads it.
+    // Old sets are never overwritten. Falls back to the legacy {angle} doc for photos taken before 2.28.
+    const pid=(ph.s&&/^\d{4}-\d{2}-\d{2}$/.test(ph.s))?ph.s+'_'+ph.angle:ph.angle;
+    const body={d:ph.d,angle:ph.angle,img:ph.img};if(pid!==ph.angle)body.s=ph.s;
+    try{await setDoc(doc(db,'clients',cid,'photos',pid),body)}
+    catch(e){if(pid!==ph.angle&&e&&e.code==='permission-denied'){await setDoc(doc(db,'clients',cid,'photos',ph.angle),{d:ph.d,angle:ph.angle,img:ph.img})}else throw e}
+    return 1},
   // Coach: fetch one photo on demand (matches the meta entry by date).
-  async photoFetch(cid,angle,d,id){const s=await getDoc(doc(db,'clients',cid,'photos',angle));if(!s.exists())return null;const x=s.data();if(x.d!==d)return null;return {id,d:x.d,angle:x.angle,img:x.img}},
+  async photoFetch(cid,angle,d,id,sd){
+    if(sd&&/^\d{4}-\d{2}-\d{2}$/.test(sd)){const n=await getDoc(doc(db,'clients',cid,'photos',sd+'_'+angle));if(n.exists()){const y=n.data();if(y.d===d)return {id,d:y.d,angle:y.angle,img:y.img}}}
+    const s=await getDoc(doc(db,'clients',cid,'photos',angle));if(!s.exists())return null;const x=s.data();if(x.d!==d)return null;return {id,d:x.d,angle:x.angle,img:x.img}},
   async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
