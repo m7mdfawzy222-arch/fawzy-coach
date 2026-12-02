@@ -149,3 +149,10 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - New look (CSS only): circular stat tiles, gradient-ring avatars, 28px glass cards, pill buttons, floating rounded nav with circular active tab, faint concentric circles in the background. Cool navy/slate/ice-blue palette. 2.31 is the fallback (APK 1-Coach-Fawzy-2.31.apk).
 - Payments (coach-only), in Subscriptions: per client price / paid / remaining, status (paid, partial, unpaid, free), payment history with undo, totals box (collected, outstanding, clients, counts per status), per-month view (clients and EGP, by payment date). Stored in c.pay on the coach's client object; coach backup /coach/* only. Never in the client cloud doc (coachPush uses a fixed field list). No rules change.
 - Untested: APK on device, iPhone/WebKit.
+
+## 2.33 (2026-12-02)
+- New logo (option D: dumbbell disc over FAWZY, two rings) for launcher icon, in-app header, icon.svg; manifest color #080D14.
+- All checkboxes are round ice-blue toggles (CSS only).
+- Readability: muted text #A9BDCE (8.9:1 on cards, was 6.7), stronger card/input borders, secondary text 14px, tap targets 44px+, one ice-blue accent (amber/red for warnings only).
+- Optional Light theme in More (default dark; saved on device in fc_theme).
+- Untested: APK on device, iPhone/WebKit, light theme only checked on Home/More/Subscriptions.
