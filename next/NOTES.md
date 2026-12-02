@@ -128,3 +128,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Ready-made meal plans 1900-3500 kcal in steps of 100 (coach picks on the client's food plan page). Approximate, not lab-verified.
 - 22 Egyptian foods added (koshary baladi, samna baladi, taameya, fiteer, mahshi, hawawshi, etc.) flagged "Approximate, not lab-verified".
 - Untested: APK on a real device, iPhone/WebKit.
+
+## 2.29 (2026-12-02)
+- Arabic UI text restored (as in 2.27). Digits are English numerals (dates use ar-EG-u-nu-latn: Arabic month names, Latin digits). Units kg, kcal, g, km/h in English. Exercise names English.
+- Kept from 2.28: Inter font, merged programs + delete all, macros per food and remaining macros, meal plans 1900-3500, 22 Egyptian foods (Arabic names, approximate macros), per-set cloud photos.
+- Untested: APK on device, iPhone/WebKit, RTL layout only checked headless.
