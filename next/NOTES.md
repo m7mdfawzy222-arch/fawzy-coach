@@ -118,3 +118,13 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Subscriptions page (coach only): start/end per client, +30d/+3m/+6m, renew keeps history.
 - Login: on open the app now tries to restore the saved coach session automatically and shows who is signed in. Root cause of the earlier re-login not confirmed; untested on a device.
 - Untested: APK on a real device, iPhone/WebKit.
+
+## 2.28 (2026-12-02)
+- Firestore rules published 3:31 AM (user asked to keep every photo set): client photo docs may now be created/updated under id `YYYY-MM-DD_angle` (set start date + angle) with keys d, angle, img, s only (s = set date, must match id), img <= 700000 chars. Legacy id = angle still allowed. Coach read/delete unchanged. Nothing else changed. Backup of the previous rules text: console history ("Today 2:10 AM") and a local copy rules-backup-pre-2.28.txt (kept out of the public repo).
+- Photos: each set keeps its own cloud docs; coach prefetches all sets to the phone cache.
+- Programs: templates get fixed ids (no more duplicates across devices); pristine duplicates are merged away, edited ones are never touched; "Delete all programs" button (programs assigned to clients are kept) and "Restore ready-made programs".
+- App is fully English with English digits. Font: Inter (embedded, OFL).
+- Nutrition: P/C/F on every logged item, remaining kcal/protein/carbs/fat for the day (carbs/fat targets suggested from calories when the coach has not set them).
+- Ready-made meal plans 1900-3500 kcal in steps of 100 (coach picks on the client's food plan page). Approximate, not lab-verified.
+- 22 Egyptian foods added (koshary baladi, samna baladi, taameya, fiteer, mahshi, hawawshi, etc.) flagged "Approximate, not lab-verified".
+- Untested: APK on a real device, iPhone/WebKit.
