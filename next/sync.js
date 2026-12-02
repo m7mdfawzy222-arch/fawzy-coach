@@ -165,10 +165,10 @@ const S={
     return {n,sigs:sg}},
   // Client: latest progress photo per angle lives in the client doc (private, same path as all client data). History stays on devices.
   async photoPush(cid,ph){const u=await ready();if(!u)throw new Error('no-auth');
-    const ref=doc(db,'clients',cid);
-    return runTransaction(db,async t=>{const s=await t.get(ref);if(!s.exists())throw new Error('nodoc');const d=s.data();
-      const arr=(d.photos||[]).filter(x=>x.angle!==ph.angle);arr.push({id:ph.id,d:ph.d,angle:ph.angle,img:ph.img});
-      t.update(ref,{photos:clean(arr),updated:Date.now()});return arr.length})},
+    // one doc per angle (latest photo): clients/{cid}/photos/{angle}; only the bound device writes it, only the coach reads it
+    await setDoc(doc(db,'clients',cid,'photos',ph.angle),{d:ph.d,angle:ph.angle,img:ph.img});return 1},
+  // Coach: fetch one photo on demand (matches the meta entry by date).
+  async photoFetch(cid,angle,d,id){const s=await getDoc(doc(db,'clients',cid,'photos',angle));if(!s.exists())return null;const x=s.data();if(x.d!==d)return null;return {id,d:x.d,angle:x.angle,img:x.img}},
   async memberCount(cid){const m=await getDocs(collection(db,'clients',cid,'members'));return m.size}
 };
 window.SYNC=S;window.dispatchEvent(new Event('sync-ready'));
