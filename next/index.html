@@ -77,7 +77,7 @@ nav button.on::before{content:'';position:absolute;top:0;left:24%;right:24%;heig
 .hchip{display:inline-block;background:var(--card2);border-radius:8px;padding:5px 9px;margin:0 0 4px 4px;font-size:13px;direction:ltr}.hchip.big{font-size:15px;font-weight:800;direction:rtl}.hchip i{color:var(--ac2);font-style:normal}
 .hses{background:var(--bg2);border-radius:12px;padding:8px 10px;margin-bottom:8px}.hsn{font-weight:800;margin-bottom:6px}
 .hex{padding:6px 0;border-top:1px dashed var(--line)}.hexn{display:block;font-size:13px;direction:ltr;text-align:right;margin-bottom:4px}.hchips{display:flex;flex-wrap:wrap}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--grad);color:var(--acd);padding:11px 20px;border-radius:99px;font-weight:800;z-index:20;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.toast{position:fixed;top:78px;pointer-events:none;left:50%;transform:translateX(-50%);background:var(--grad);color:var(--acd);padding:11px 20px;border-radius:99px;font-weight:800;z-index:20;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 .dl{display:flex;gap:6px;flex-wrap:wrap}
@@ -421,6 +421,9 @@ function clientDiff(c,out){
   [['name','الاسم'],['kcal','السعرات'],['protein','البروتين'],['programId','البرنامج']].forEach(([k,lab])=>{
     const a=c[k]==null?'':String(c[k]),b=out[k]==null?'':String(out[k]);if(a!==b)bad.push(lab+': موبايل "'+a+'" - سحابة "'+b+'"')});
   return bad}
+const UNIT_RE=/(?<![\u2066\w.])(\d[\d.,]*)\s?(kg|kcal|g|cm|km\/h)(?![A-Za-z])/g;
+function bidiFix(root){try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const ns=[];let n;while(n=w.nextNode()){const pe=n.parentNode&&n.parentNode.nodeName;if(pe==='SCRIPT'||pe==='STYLE'||pe==='TEXTAREA')continue;if(UNIT_RE.test(n.nodeValue)){ns.push(n)}UNIT_RE.lastIndex=0}ns.forEach(x=>{x.nodeValue=x.nodeValue.replace(UNIT_RE,'\u2066$1 $2\u2069')})}catch(e){}}
+try{new MutationObserver(ms=>{ms.forEach(m=>{if(m.type==='characterData'){if(m.target.parentNode)bidiFix(m.target.parentNode)}else m.addedNodes.forEach(a=>{if(a.nodeType===1)bidiFix(a);else if(a.nodeType===3&&a.parentNode)bidiFix(a.parentNode)})})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}}
 function ack(btn,label,ms){buzz(18);if(!btn||!btn.isConnected)return;const o=btn.textContent;btn.classList.add('done');btn.textContent=label||'✓ تم';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('done');btn.textContent=o}},ms||800)}
@@ -867,7 +870,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.30';
+const APPVER='2.31';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -960,14 +963,15 @@ function normTargets(){['kcal','protein','carb','fat'].forEach(k=>{if(me[k]!=nul
 const idb={_db:null,
  open(){if(idb._db)return Promise.resolve(idb._db);return new Promise((res,rej)=>{const r=indexedDB.open('fc_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{idb._db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
  async put(v){const d=await idb.open();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ async all(){const d=await idb.open();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})},
  async get(id){const d=await idb.open();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}};
 const ANGLES=[['front','أمامية'],['back','خلفية'],['right','جانب يمين'],['left','جانب شمال']];
 function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let M=1440,q=.82;const enc=()=>{const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q)};let out=enc();for(let i=0;i<8&&out.length>650000;i++){if(q>.5)q-=.08;else M=Math.round(M*.85);out=enc()}res(out)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 const PSET_DAYS=30;
 function psets(host){const m={};(host.photoMeta||[]).forEach(x=>{const k=x.s||x.d;const e=m[k]||(m[k]={s:k,t:Date.parse(k)||0,items:{}});if(x.t&&(!e.t0||x.t<e.t0)){e.t0=x.t;e.t=x.t}const o=e.items[x.angle];if(!o||(x.t||0)>=(o.t||0))e.items[x.angle]=x});return Object.values(m).sort((a,b)=>a.s<b.s?1:a.s>b.s?-1:0)}
 function canNewSet(host){const ss=psets(host);if(!ss.length)return true;const last=ss[0];return Date.now()-last.t>=PSET_DAYS*864e5||(host.photoUnlock||0)>last.t}
-async function savePhoto(angle,file){const img=await shrinkImg(file);const ph={id:uid(),d:today(),angle,img};await idb.put(ph);
- const host=me&&!coach?me:(coach?coach.clients.find(x=>x.id===view.id):null);
+async function savePhoto(angle,file,hostArg){const img=await shrinkImg(file);const ph={id:uid(),d:today(),angle,img};await idb.put(ph);
+ const host=hostArg||(me&&!coach?me:(coach?coach.clients.find(x=>x.id===view.id):null));
  if(host){const ss=psets(host);let s,t;if(host.newSet){s=host.newSet.s;t=host.newSet.t}else if(ss.length){s=ss[0].s;t=ss[0].t}else{s=today();t=Date.now()}
   host.photoMeta=(host.photoMeta||[]).filter(x=>!((x.s||x.d)===s&&x.angle===angle));host.photoMeta.push({id:ph.id,d:ph.d,angle,s,t});ph.s=s;host.newSet=null;save()}
  if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph);schedulePush()}catch(e){toast('الصورة اتحفظت على جهازك بس لسه ما وصلتش للكابتن ('+String(e&&e.code||'خطأ')+')');render();return}}
@@ -992,10 +996,11 @@ function photoCard(host,cid){const ss=psets(host);const cur=ss[0];const older=ss
  else{ctl='<button class="btn sm sec" id="unl" style="margin-top:10px">افتح مجموعة صور جديدة للعميل</button>'+(host.photoUnlock&&host.photoUnlock>(cur?cur.t:0)?'<span class="mut"> مفتوحة دلوقتي</span>':'')}
  const olderHTML=older.map(st=>'<div style="margin-top:12px"><div class="mut" style="margin-bottom:4px">مجموعة '+esc(st.s)+'</div><div class="row" style="gap:6px">'+ANGLES.map(([a,lab])=>'<div style="flex:1;text-align:center">'+(st.items[a]?imgTag(st.items[a],false):'<div class="empty" style="padding:14px 2px;border:1px dashed var(--line);border-radius:8px;font-size:11px">-</div>')+'<div class="mut" style="font-size:11px">'+lab+'</div></div>').join('')+'</div></div>').join('');
  return '<div class="card"><h3>صور التقدم</h3><p class="mut">'+(cid?'صور من 4 زوايا كل مجموعة. خاصة بيك وبالكابتن بس. المجموعات القديمة بتفضل محفوظة للمقارنة.':'صور تقدم العميل، كل مجموعة بتاريخها.')+'</p><div class="mut" style="margin-bottom:6px"><b>'+hdr+'</b></div><div class="row" style="flex-wrap:wrap;gap:10px">'+slots+'</div>'+ctl+(older.length?'<h3 style="margin-top:16px">مجموعات سابقة</h3>'+olderHTML:'')+'</div>'}
-function bindPhotoCard(host,cid){hydratePhotos();
+async function recoverOwnPhotos(host){try{const all=await idb.all();const known=new Set();[host].concat(coach&&coach.clients||[]).forEach(h=>(h.photoMeta||[]).forEach(x=>known.add(x.id)));let n=0;all.forEach(ph=>{if(!ph||!ph.id||!ph.img||!ph.angle||known.has(ph.id))return;const t=Date.parse(ph.d)||Date.now();(host.photoMeta=host.photoMeta||[]).push({id:ph.id,d:ph.d,angle:ph.angle,s:ph.d,t});n++});if(n){save();toast('رجّعت '+n+' صورة كانت متحفظة على الجهاز');render()}}catch(e){}}
+function bindPhotoCard(host,cid){hydratePhotos();if(host&&host.own&&!window.__ownRec){window.__ownRec=1;recoverOwnPhotos(host)}
  const ns=document.getElementById('nset');if(ns)ns.onclick=()=>{host.newSet={s:today(),t:Date.now()};render()};
  const un=document.getElementById('unl');if(un)un.onclick=async()=>{host.photoUnlock=Date.now();save();try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(host,progFor(host));toast('اتفتحت مجموعة جديدة للعميل')}catch(e){toast('اتفتحت على جهازك، هتوصل للعميل لما تتزامن')}render()};
- app.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{if(inp.files&&inp.files[0])savePhoto(b.dataset.shot,inp.files[0]).catch(e=>toast('الصورة ما اتفتحتش'))};inp.click()});
+ app.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{if(inp.files&&inp.files[0])savePhoto(b.dataset.shot,inp.files[0],host).catch(e=>toast('الصورة ما اتفتحتش'))};inp.click()});
  app.querySelectorAll('[data-view]').forEach(im=>im.onclick=()=>{idb.get(im.dataset.view).then(ph=>{if(!ph)return;const lab=(ANGLES.find(a=>a[0]===ph.angle)||[])[1]||'';const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:16px;overflow:auto';d.innerHTML='<div class="card" style="max-width:560px;width:100%;margin:0"><b>'+lab+'</b> <span class="mut">'+esc(ph.d)+'</span><img src="'+ph.img+'" style="width:100%;border-radius:12px;margin:8px 0"><button class="btn full" id="sv" style="margin-bottom:8px">حفظ على الموبايل</button><button class="btn sec full" id="cl">إغلاق</button></div>';document.body.appendChild(d);d.onclick=ev=>{if(ev.target===d||ev.target.id==='cl')d.remove();if(ev.target.id==='sv')saveToPhone(ph)}})})}
 
 /* Sequence-based schedule: no weekday binding. Next workout = the day after the most recently logged program day; a missed day never skips a workout. */
@@ -1264,4 +1269,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-              </html>
+       </html>
