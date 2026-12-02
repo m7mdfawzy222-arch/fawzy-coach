@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A0F14">
+<meta name="theme-color" content="#080D14">
 <title>Coach Fawzy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--bg:#0A0F14;--bg2:#0D141B;--card:#0F3D3E;--card2:#14494B;--line:#235C60;--line2:#2E6F73;--tx:#F2E8D8;--mut:#8FBEC3;--ac:#C6601F;--ac2:#E8852F;--acd:#FFF6E8;--bad:#ff7a6b;--warn:#E8B04A;--grad:linear-gradient(135deg,var(--ac2),var(--ac));--r:18px;--sh:0 8px 22px rgba(0,0,0,.30)}
+:root{--bg:#080D14;--bg2:#0C131C;--card:#111C28;--card2:#172636;--line:#233649;--line2:#2F475D;--tx:#E4ECF3;--mut:#8DA4B8;--ac:#3E8FB8;--ac2:#6CB8DC;--acd:#04121B;--bad:#ff7a6b;--warn:#E8B04A;--grad:linear-gradient(135deg,var(--ac2),var(--ac));--r:22px;--sh:0 8px 22px rgba(0,0,0,.30)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"InterApp",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
-body{padding-bottom:92px;max-width:640px;margin:0 auto;min-height:100vh;background:radial-gradient(140% 55% at 50% -12%,rgba(232,133,47,.10),rgba(232,133,47,0) 55%),linear-gradient(180deg,#0C1319,var(--bg) 320px);background-repeat:no-repeat}
-header{position:sticky;top:0;z-index:5;background:rgba(10,15,20,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.28)}
+body{padding-bottom:92px;max-width:640px;margin:0 auto;min-height:100vh;background:radial-gradient(140% 55% at 50% -12%,rgba(108,184,220,.10),rgba(108,184,220,0) 55%),linear-gradient(180deg,#0A1119,var(--bg) 320px);background-repeat:no-repeat}
+header{position:sticky;top:0;z-index:5;background:rgba(8,13,20,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.28)}
 header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
 .ximg{width:100%;border-radius:14px;margin:8px 0;background:var(--card2);display:block;box-shadow:var(--sh)}
 .thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--card2);flex:none;border:1px solid var(--line)}
-.chip{display:inline-block;min-height:40px;padding:11px 15px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:1px solid transparent;font-family:inherit;cursor:pointer}.chip.on{background:var(--grad);color:var(--acd);font-weight:800;box-shadow:0 3px 10px rgba(198,96,31,.30)}
+.chip{display:inline-block;min-height:40px;padding:11px 15px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:1px solid transparent;font-family:inherit;cursor:pointer}.chip.on{background:var(--grad);color:var(--acd);font-weight:800;box-shadow:0 3px 10px rgba(62,143,184,.30)}
 .brand{text-align:center;padding:20px 10px;color:var(--mut)}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:block;font-size:15px;font-weight:800}
-.logo{width:36px;height:36px;border-radius:11px;background:var(--grad);color:var(--acd);display:grid;place-items:center;font-weight:900;font-size:18px;font-family:Arial;box-shadow:0 3px 10px rgba(198,96,31,.35)}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--grad);color:var(--acd);display:grid;place-items:center;font-weight:900;font-size:18px;font-family:Arial;box-shadow:0 3px 10px rgba(62,143,184,.35)}
 main{padding:16px}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 45%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
 .card h3{letter-spacing:-.02em;margin:0 0 10px;font-size:16.5px;font-weight:800}
@@ -31,21 +31,21 @@ html,body,button,.btn,.chip,input,select,a{touch-action:manipulation}
 .btn.busy{opacity:.65;pointer-events:none}
 .btn.done{background:#2e9e5b!important;color:#fff!important;animation:popd .35s}
 @keyframes popd{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
-.btn{background:var(--grad);color:var(--acd);border:0;border-radius:14px;padding:12px 18px;min-height:44px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(198,96,31,.32)}
+.btn{background:var(--grad);color:var(--acd);border:0;border-radius:99px;padding:12px 18px;min-height:44px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(62,143,184,.32)}
 .btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
 .btn.sm{padding:9px 13px;min-height:40px;min-width:40px;font-size:13px;border-radius:12px}
 .btn.full{width:100%}
 .btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad);box-shadow:none}
 input,select,textarea{min-height:44px;width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(232,133,47,.20)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(108,184,220,.20)}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px;font-weight:700}
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,61,62,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;max-width:640px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(0,0,0,.30)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,28,40,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;max-width:640px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(0,0,0,.30)}
 nav button{flex:1;position:relative;background:none;border:0;color:var(--mut);padding:11px 4px 9px;font-size:12px;font-family:inherit;cursor:pointer}
 nav button b{display:block;font-size:20px;line-height:1.1}
 nav button.on{color:var(--ac2)}
 nav button.on::before{content:'';position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 6px 6px;background:var(--grad)}
 .pill{display:inline-block;background:var(--card2);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mut)}
-.pill.g{background:rgba(198,96,31,.18);color:var(--ac2)}
+.pill.g{background:rgba(62,143,184,.18);color:var(--ac2)}
 .pill.w{background:#3a2a08;color:var(--warn)}
 .client{display:flex;align-items:center;gap:12px;cursor:pointer}
 .av{width:46px;height:46px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--ac2);flex:none;border:1px solid var(--line)}
@@ -85,10 +85,49 @@ svg text{fill:var(--mut);font-size:10px;font-family:Arial}
 input[type=date]{min-width:0;width:100%;box-sizing:border-box}label.sp{min-width:0}
 @font-face{font-family:'InterApp';font-style:normal;font-weight:100 900;font-display:swap;src:url(inter.woff2) format('woff2'),url(2-inter.woff2) format('woff2')}
 /* Inter, SIL Open Font License 1.1 */
+/* 2.32 cool theme: shapes */
+.btn{border-radius:99px}.btn.sm{border-radius:99px}.btn.full{border-radius:20px}
+input,select,textarea{border-radius:16px}
+.logo{border-radius:50%}svg.lg{border-radius:14px}
+.av{box-shadow:0 0 0 3px rgba(108,184,220,.12)}
+.stat{border-radius:22px}.hday{border-radius:22px}.hses{border-radius:16px}.alert{border-radius:20px}
+nav{border-radius:26px 26px 0 0}
+nav button.on::before{left:calc(50% - 4px);right:auto;width:8px;height:8px;top:5px;border-radius:50%}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 105% 8%,transparent 0 120px,rgba(108,184,220,.07) 121px 123px,transparent 124px 190px,rgba(108,184,220,.05) 191px 193px,transparent 194px 270px,rgba(108,184,220,.035) 271px 273px,transparent 274px),radial-gradient(circle at -10% 78%,transparent 0 90px,rgba(108,184,220,.06) 91px 93px,transparent 94px 160px,rgba(108,184,220,.04) 161px 163px,transparent 164px)}
+/* 2.32 look v2: circles, floating nav, glass cards */
+body{padding-bottom:112px}
+header{border-bottom:0;box-shadow:none;padding:20px 20px 12px;background:linear-gradient(180deg,rgba(8,13,20,.96),rgba(8,13,20,.55));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header svg.lg{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 3px rgba(108,184,220,.14),0 0 0 7px rgba(108,184,220,.06)}
+main{padding:10px 18px}
+.card,.hday{background:linear-gradient(160deg,rgba(108,184,220,.08),rgba(108,184,220,0) 42%),var(--card);border:1px solid rgba(108,184,220,.10);border-radius:28px;padding:20px;margin-bottom:16px;box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045)}
+.hday{padding:0}
+.card h3::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--grad);margin-inline-end:10px;vertical-align:1px;box-shadow:0 0 10px rgba(108,184,220,.55)}
+.stats{gap:10px;margin-bottom:16px}
+.stat{aspect-ratio:1/1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-size:11.5px;line-height:1.25;background:radial-gradient(circle at 50% 30%,rgba(108,184,220,.14),rgba(108,184,220,0) 70%),var(--card);border:1px solid rgba(108,184,220,.22);box-shadow:0 0 0 6px rgba(108,184,220,.045),0 12px 26px rgba(0,0,0,.32)}
+.stat b{font-size:28px;line-height:1.1}
+.btn{box-shadow:0 6px 18px rgba(62,143,184,.22);letter-spacing:0}
+.btn.full{border-radius:99px}
+.btn.sec{background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--tx)}
+.btn.bad{border-radius:99px}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid rgba(108,184,220,.14);border-radius:18px}
+.av{width:54px;height:54px;border:2px solid transparent;background:linear-gradient(var(--card2),var(--card2)) padding-box,conic-gradient(from 200deg,#6CB8DC,#1c3850,#6CB8DC) border-box;color:var(--tx)}
+.client{gap:14px}
+.chip,.pill,.hb,.tag{border-radius:99px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.06)}.bar i{border-radius:99px}
+.chk{border-bottom:1px solid rgba(108,184,220,.08)}
+nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:34px;border:1px solid rgba(108,184,220,.16);background:rgba(15,25,36,.82);box-shadow:0 14px 34px rgba(0,0,0,.5);padding:8px 6px;padding-bottom:8px;max-width:612px}
+nav button{padding:6px 2px 4px}
+nav button.on::before{display:none}
+nav button svg{width:22px;height:22px;padding:8px;box-sizing:content-box;border-radius:50%;display:block;margin:0 auto 2px;transition:background .2s}
+nav button.on svg{background:linear-gradient(135deg,rgba(108,184,220,.30),rgba(62,143,184,.16));box-shadow:0 0 0 1px rgba(108,184,220,.35)}
+.fab{bottom:calc(112px + env(safe-area-inset-bottom))}
+body::before{background:radial-gradient(circle at 108% 6%,transparent 0 110px,rgba(108,184,220,.10) 111px 113px,transparent 114px 180px,rgba(108,184,220,.07) 181px 183px,transparent 184px 260px,rgba(108,184,220,.05) 261px 263px,transparent 264px),radial-gradient(circle at -12% 70%,transparent 0 100px,rgba(108,184,220,.08) 101px 103px,transparent 104px 170px,rgba(108,184,220,.05) 171px 173px,transparent 174px),radial-gradient(circle at 50% 100%,rgba(62,143,184,.10),transparent 55%)}
+.tag[style*=background]{padding:3px 12px;font-size:13px}
+.chk input[type=checkbox]{width:26px;min-width:26px;height:26px;min-height:26px;border-radius:8px}
 </style>
 </head>
 <body>
-<header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8852F"/><stop offset="1" stop-color="#C6601F"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg1)"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#FFF6E8" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#FFF6E8">FAWZY</text></svg><div class="sp"><h1 id="ttl">Coach Fawzy</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
+<header><svg class="lg" viewBox="0 0 48 48" width="36" height="36"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6CB8DC"/><stop offset="1" stop-color="#3E8FB8"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#lg1)"/><path d="M9 20v8M13 17v14M35 17v14M39 20v8M13 24h22" stroke="#04121B" stroke-width="3.2" stroke-linecap="round" fill="none"/><text x="24" y="43" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#04121B">FAWZY</text></svg><div class="sp"><h1 id="ttl">Coach Fawzy</h1><div class="mut" id="slg">اتمرن صح. سجّل كل حاجة.</div></div><span id="hr"></span></header>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
@@ -539,8 +578,8 @@ function chart(points,unit){
   const W=320,H=140,p=26; const ys=points.map(x=>x.w); let mn=Math.min(...ys),mx=Math.max(...ys); if(mx-mn<1){mx+=.5;mn-=.5}
   const X=i=>p+i*(W-2*p)/(points.length-1), Y=v=>H-p-(v-mn)*(H-2*p)/(mx-mn);
   const pts=points.map((q,i)=>X(i)+','+Y(q.w)).join(' ');
-  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="direction:ltr"><polyline fill="none" stroke="#C6601F" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/>'+
-   points.map((q,i)=>'<circle cx="'+X(i)+'" cy="'+Y(q.w)+'" r="4" fill="#C6601F"/>').join('')+
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="direction:ltr"><polyline fill="none" stroke="#3E8FB8" stroke-width="3" stroke-linejoin="round" points="'+pts+'"/>'+
+   points.map((q,i)=>'<circle cx="'+X(i)+'" cy="'+Y(q.w)+'" r="4" fill="#3E8FB8"/>').join('')+
    '<text x="4" y="'+(Y(mx)+4)+'">'+mx.toFixed(1)+'</text><text x="4" y="'+(Y(mn)+4)+'">'+mn.toFixed(1)+'</text>'+
    '<text x="'+p+'" y="'+(H-6)+'">'+points[0].d.slice(5)+'</text><text x="'+(W-p-24)+'" y="'+(H-6)+'">'+points[points.length-1].d.slice(5)+'</text></svg>';
 }
@@ -613,16 +652,37 @@ const addDaysStr=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n
 const addMonthsStr=(s,n)=>{const d=new Date(s+'T00:00:00');d.setMonth(d.getMonth()+n);return fmtD(d)};
 const daysLeft=e=>Math.round((new Date(e+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
 function subBadge(sub){if(!sub||!sub.end)return '<span class="tag">مفيش اشتراك</span>';const n=daysLeft(sub.end);return n<0?'<span class="tag" style="background:#7a2a1a;color:#fff">خلص من '+(-n)+' يوم</span>':n<=7?'<span class="tag" style="background:#8a5a12;color:#fff">باقي '+n+' يوم</span>':'<span class="tag">باقي '+n+' يوم</span>'}
+const mny=v=>{v=+v||0;return String(Math.round(v*100)/100)};
+function payInfo(c){const p=c.pay||{};const price=+p.price>0?+p.price:0,paid=+p.paid>0?+p.paid:0,free=!!p.free,rem=Math.max(0,price-paid);
+ let st,col;if(free){st='مجاني';col='#2f5f8a'}else if(!price){st='السعر لسه ما اتحددش';col=''}else if(paid>=price){st='مدفوع';col='#1f6f4a'}else if(paid>0){st='مدفوع جزئي';col='#8a5a12'}else{st='غير مدفوع';col='#7a2a1a'}
+ return {price,paid,free,rem,st,col}}
+function payBadge(i){return '<span class="tag"'+(i.col?' style="background:'+i.col+';color:#fff"':'')+'>'+i.st+'</span>'}
+function payMonths(){const m={};coach.clients.forEach(c=>{const p=c.pay;if(!p||p.free)return;(p.hist||[]).forEach(x=>{const k=String(x.d||'').slice(0,7);if(!k)return;const e=m[k]||(m[k]={a:0,ids:{}});e.a+=+x.a||0;e.ids[c.id]=1})});return Object.keys(m).sort().reverse().map(k=>({k,a:m[k].a,n:Object.keys(m[k].ids).length}))}
+function paySummary(){let col=0,out=0,n={paid:0,part:0,unpaid:0,free:0,none:0};coach.clients.forEach(c=>{const i=payInfo(c);if(i.free){n.free++;return}if(!i.price){n.none++;return}col+=Math.min(i.paid,i.price);out+=i.rem;if(i.paid>=i.price)n.paid++;else if(i.paid>0)n.part++;else n.unpaid++});
+ const ms=payMonths(),cur=today().slice(0,7),mc=ms.find(x=>x.k===cur)||{a:0,n:0};
+ return '<div class="card"><h3>المدفوعات</h3><div class="today"><div><b style="color:#5fd39a">'+mny(col)+'</b><span class="mut">اتحصّل EGP</span></div><div><b style="color:#ffb35c">'+mny(out)+'</b><span class="mut">متبقي EGP</span></div><div><b>'+coach.clients.length+'</b><span class="mut">عدد العملاء</span></div></div>'+
+ '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="tag" style="background:#1f6f4a;color:#fff">مدفوع '+n.paid+'</span><span class="tag" style="background:#8a5a12;color:#fff">جزئي '+n.part+'</span><span class="tag" style="background:#7a2a1a;color:#fff">غير مدفوع '+n.unpaid+'</span><span class="tag" style="background:#2f5f8a;color:#fff">مجاني '+n.free+'</span>'+(n.none?'<span class="tag">بدون سعر '+n.none+'</span>':'')+'</div>'+
+ '<div class="hsec" style="margin-top:12px"><div class="hst">الشهر ده ('+cur+')</div><div><b>'+mc.n+'</b> عميل دفعوا · <b>'+mny(mc.a)+'</b> EGP</div>'+(ms.filter(x=>x.k!==cur).length?'<details style="margin-top:8px"><summary class="mut">الشهور اللي فاتت</summary>'+ms.filter(x=>x.k!==cur).map(x=>'<div class="hrow"><span class="hn">'+x.k+'</span><span class="hq">'+x.n+' عميل</span><b class="hk">'+mny(x.a)+' EGP</b></div>').join('')+'</details>':'')+'<div class="mut" style="font-size:12px;margin-top:6px">الشهر بيتحسب من تاريخ تسجيل كل دفعة.</div></div></div>'}
+function payBlock(c){const i=payInfo(c),p=c.pay||{};const h=(p.hist||[]).slice(-3).reverse();
+ return '<div class="hsec" style="margin-top:12px"><div class="row"><b class="sp">الدفع</b>'+payBadge(i)+'</div>'+
+ (i.free?'<div class="mut" style="margin:6px 0">عميل مجاني، مش بيتحسب في الإجمالي.</div>':'<div class="today" style="margin:8px 0"><div><b>'+mny(i.price)+'</b><span class="mut">السعر EGP</span></div><div><b style="color:#5fd39a">'+mny(i.paid)+'</b><span class="mut">دفع</span></div><div><b style="color:'+(i.rem?'#ffb35c':'inherit')+'">'+mny(i.rem)+'</b><span class="mut">متبقي</span></div></div>')+
+ '<div class="row" style="gap:8px;align-items:flex-end"><label class="mut sp">سعر الاشتراك<input inputmode="decimal" data-pr="1" value="'+(i.price||'')+'"></label><label class="chk" style="border:0;padding:0;min-height:44px"><input type="checkbox" data-pf="1"'+(i.free?' checked':'')+'><span>مجاني</span></label><button class="btn sm sec" data-ps="1">حفظ</button></div>'+
+ (i.free?'':'<div class="row" style="gap:8px;margin-top:8px;align-items:flex-end"><label class="mut sp">دفعة جديدة<input inputmode="decimal" data-pa="1" placeholder="'+(i.rem||'')+'"></label><button class="btn sm" data-pp="1">سجّل دفعة</button></div>')+
+ (h.length?'<div class="mut" style="margin-top:8px">آخر الدفعات: '+h.map(x=>esc(x.d)+' · '+mny(x.a)).join(' | ')+' <button class="btn sm bad" data-pu="1" style="margin-inline-start:6px">تراجع عن آخر دفعة</button></div>':'')+'</div>'}
 function subsPage(){
   document.getElementById('ttl').textContent='الاشتراكات';
   const list=coach.clients.slice().sort((a,b)=>{const x=(a.sub&&a.sub.end)||'9999';const y=(b.sub&&b.sub.end)||'9999';return x<y?-1:x>y?1:0});
-  app.innerHTML='<div class="card"><h3>الاشتراكات</h3><p class="mut">لكل عميل: تاريخ البداية والنهاية. الترتيب بالأقرب انتهاء. التجديد بيحفظ الفترة القديمة في السجل ومبيمسحش حاجة.</p></div>'+(list.map(c=>{const s=c.sub||{};const id=esc(c.id);return '<div class="card" data-sc="'+id+'"><div class="row"><b class="sp">'+esc(c.name)+'</b>'+subBadge(s)+'</div>'+
+  app.innerHTML='<div class="card"><h3>الاشتراكات</h3><p class="mut">لكل عميل: تاريخ البداية والنهاية. الترتيب بالأقرب انتهاء. التجديد بيحفظ الفترة القديمة في السجل ومبيمسحش حاجة.</p></div>'+paySummary()+(list.map(c=>{const s=c.sub||{};const id=esc(c.id);return '<div class="card" data-sc="'+id+'"><div class="row"><b class="sp">'+esc(c.name)+'</b>'+subBadge(s)+'</div>'+
     '<div class="mut" style="margin:6px 0">'+(s.start&&s.end?'من '+esc(s.start)+' إلى '+esc(s.end):'لسه ما اتحددش')+(s.hist&&s.hist.length?' · فترات سابقة: '+s.hist.length:'')+'</div>'+
     '<div class="row" style="gap:8px"><label class="mut sp">البداية<input type="date" data-k="s" value="'+esc(s.start||today())+'"></label><label class="mut sp">النهاية<input type="date" data-k="e" value="'+esc(s.end||'')+'"></label></div>'+
     '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm sec" data-q="d30">+30 يوم</button><button class="btn sm sec" data-q="m3">+3 شهور</button><button class="btn sm sec" data-q="m6">+6 شهور</button></div>'+
-    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm sp" data-sv="1">حفظ</button><button class="btn sm sec sp" data-rn="1">تجديد</button></div></div>'}).join('')||'<div class="empty">مفيش عملاء</div>');
+    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm sp" data-sv="1">حفظ</button><button class="btn sm sec sp" data-rn="1">تجديد</button></div>'+payBlock(c)+'</div>'}).join('')||'<div class="empty">مفيش عملاء</div>');
   app.querySelectorAll('[data-sc]').forEach(card=>{const c=coach.clients.find(x=>x.id===card.dataset.sc);if(!c)return;
     const si=card.querySelector('[data-k=s]'),ei=card.querySelector('[data-k=e]');
+    const pos=v=>{v=num(v);return v!=null&&v>=0?v:null};
+    card.querySelector('[data-ps]').onclick=()=>{const pr=pos(card.querySelector('[data-pr]').value);const fr=card.querySelector('[data-pf]').checked;if(!fr&&pr==null&&card.querySelector('[data-pr]').value.trim()){toast('اكتب سعر صح');return}c.pay=Object.assign({},c.pay||{},{price:pr||0,free:fr});save();toast('اتحفظ');render()};
+    const pp=card.querySelector('[data-pp]');if(pp)pp.onclick=()=>{const a=num(card.querySelector('[data-pa]').value);if(!(a>0)){toast('اكتب مبلغ الدفعة');return}const o=c.pay||{};c.pay=Object.assign({},o,{paid:+((+o.paid||0)+a).toFixed(2),hist:(o.hist||[]).concat([{d:today(),a}])});save();toast('اتسجلت الدفعة');render()};
+    const pu=card.querySelector('[data-pu]');if(pu)pu.onclick=()=>{const o=c.pay||{};const h=(o.hist||[]).slice();const l=h.pop();if(!l)return;if(!confirm('تمسح آخر دفعة ('+nf(l.a)+')؟'))return;c.pay=Object.assign({},o,{paid:Math.max(0,+((+o.paid||0)-l.a).toFixed(2)),hist:h});save();toast('اتمسحت آخر دفعة');render()};
     card.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const st=si.value||today();ei.value=b.dataset.q==='d30'?addDaysStr(st,30):addMonthsStr(st,b.dataset.q==='m3'?3:6)});
     card.querySelector('[data-sv]').onclick=()=>{if(!si.value||!ei.value||ei.value<si.value){toast('اكتب بداية ونهاية صح');return}c.sub=Object.assign({},c.sub||{},{start:si.value,end:ei.value});save();toast('اتحفظ');render()};
     card.querySelector('[data-rn]').onclick=()=>{const o=c.sub||{};const dur=(o.start&&o.end)?Math.max(1,Math.round((new Date(o.end+'T00:00:00')-new Date(o.start+'T00:00:00'))/864e5)):30;const base=(o.end&&daysLeft(o.end)>=0)?o.end:today();const hist=(o.hist||[]).slice();if(o.start&&o.end)hist.push({start:o.start,end:o.end});c.sub={start:base,end:addDaysStr(base,dur),hist};save();toast('اتجدد لحد '+c.sub.end);render()}});
@@ -870,7 +930,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.31';
+const APPVER='2.32';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1028,7 +1088,7 @@ function clientToday(){normTargets();
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+secHTML(d,['warm','dyn'])+d.ex.map((e,ei)=>{const l=lastFor(e.n);const timed=/sec/i.test(e.reps||'');
     const alt=/\s+or\s+/i.test(e.n)?e.n.split(/\s+or\s+/i).map(x=>x.trim()).filter(Boolean):null;
     return '<div class="card"><div class="ex">'+esc(e.n)+'</div>'+(alt?'<select data-ch="'+ei+'" style="margin:6px 0"><option value="">اختار التمرين اللي عملته</option>'+alt.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>':exImg(e.n))+'<div class="mut">'+e.sets+' × '+esc(e.reps)+(e.tempo?' · Tempo '+esc(e.tempo):'')+(e.rest?' · راحة '+esc(String(e.rest).replace(/^(\d+)\s*min$/i,(m,a)=>(a*60)+' s')):'')+(l?' · آخر مرة: '+l.w+' × '+l.r:'')+'</div>'+((l&&!timed&&progHit(e,l))?'<div class="mut" style="color:var(--ok,#4fd1a5)">اقتراح: وصلت لأعلى تكرارات المدى المرة اللي فاتت. لو الفورمة كويسة جرّب تزود وزن بسيط (حوالي 2.5 kg) واسأل الكابتن.</div>':'')+'<div style="height:8px"></div>'+
-    (e.note?'<div class="card" style="background:var(--card2,#0f3f40);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' kg × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (kg)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
+    (e.note?'<div class="card" style="background:var(--card2,#172636);padding:8px 10px;margin:6px 0" dir="auto"><b>ملاحظة الكابتن:</b> '+esc(e.note)+'</div>':'')+(()=>{const ls=lastSets(e.n);return ls?'<div class="mut" style="margin:4px 0">آخر مرة ('+esc(ls.d)+'): '+ls.sets.map(t=>(timed?'':esc(t.w)+' kg × ')+esc(t.r)+(timed?' ث':'')).join(' · ')+'</div>':''})()+'<div class="setrow"><span></span><span>وزن رفعته (kg)'+(timed?' (اختياري)':'')+'</span><span>'+(timed?'ثواني عملتها':'تكرارات عملتها')+'</span><span></span></div>'+
     Array.from({length:e.sets},(_,i)=>'<div class="setrow" data-row="'+ei+'-'+(i+1)+'"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="الوزن اللي رفعته" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="w" placeholder=""><input inputmode="numeric" aria-label="'+(timed?'الثواني اللي عملتها':'التكرارات اللي عملتها')+'" data-e="'+ei+'" data-i="'+(i+1)+'" data-k="r" placeholder=""><span></span></div>').join('')+'</div>'}).join('')+
     secHTML(d,['stat','cardio'])+'<button class="btn full" id="fin">حفظ الجلسة</button><div class="brand"><b>Coach Fawzy</b>اتمرن صح. سجّل كل حاجة.</div>';
   app.querySelectorAll('input.tk').forEach(i=>i.onchange=()=>{me.ticks=me.ticks||{};if(i.checked)me.ticks[tkKey(i.dataset.k)]=1;else delete me.ticks[tkKey(i.dataset.k)];save();const m=i.closest('details').querySelector('.tkm');if(m)m.textContent=i.checked?'✓':'';buzz(15)});
@@ -1269,4 +1329,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-       </html>
+</html>
