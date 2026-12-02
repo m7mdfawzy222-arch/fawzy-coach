@@ -133,3 +133,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Arabic UI text restored (as in 2.27). Digits are English numerals (dates use ar-EG-u-nu-latn: Arabic month names, Latin digits). Units kg, kcal, g, km/h in English. Exercise names English.
 - Kept from 2.28: Inter font, merged programs + delete all, macros per food and remaining macros, meal plans 1900-3500, 22 Egyptian foods (Arabic names, approximate macros), per-set cloud photos.
 - Untested: APK on device, iPhone/WebKit, RTL layout only checked headless.
+
+## 2.30 (2026-12-02)
+- Ready meal plans are now two sets: regular (1400-4000 kcal, +100) and athletes keeping muscle (1400-5000 kcal, +100; high protein, weighed in grams, no tuna, no white-flour bread; oats, brown rice, sweet potato, chicken, lean beef, Greek yogurt, cottage cheese). Quantities are solved per level (within 0.6% of target kcal). P/C/F per item are approximate averages, not lab-verified.
+- Body fat % field + more circumferences (waist, abdomen, chest, shoulders, neck, arm, forearm, hips, thigh, calf). Dated entries, first-to-latest progress with change, body-fat chart, history list. Coach (client page) and client (progress tab) can both log. Syncs through the existing measures log.
+- Untested: APK on device, iPhone/WebKit.
