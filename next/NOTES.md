@@ -156,3 +156,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Readability: muted text #A9BDCE (8.9:1 on cards, was 6.7), stronger card/input borders, secondary text 14px, tap targets 44px+, one ice-blue accent (amber/red for warnings only).
 - Optional Light theme in More (default dark; saved on device in fc_theme).
 - Untested: APK on device, iPhone/WebKit, light theme only checked on Home/More/Subscriptions.
+
+## 2.34 (2026-12-02)
+- Launcher icon: FAWZY text larger and clearer; ring moved outward so it no longer crosses the text. Same in the in-app header and icon.svg.
+- Web: icon.svg, icon-192.png, icon-512.png, manifest.webmanifest (theme #080D14) now hosted in next/; apple-touch-icon added. (They were never in the repo before.)
+- Untested: APK on device, iPhone/WebKit.
