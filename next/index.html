@@ -723,7 +723,8 @@ function assignPage(){
 }
 const ACT=[['1.2','قاعد أغلب اليوم، مفيش تمرين'],['1.375','خفيف: تمرين 1-3 أيام في الأسبوع'],['1.55','متوسط: تمرين 3-5 أيام'],['1.725','عالي: تمرين 6-7 أيام'],['1.9','شديد جداً: تمرين مرتين في اليوم أو شغل بدني شاق']];
 const mifflin=(sx,a,h,w)=>10*w+6.25*h-5*a+(sx==='m'?5:-161);
-const MKEYS=[['waist','وسط'],['chest','صدر'],['hips','ورك'],['arm','دراع'],['thigh','فخذ'],['neck','رقبة']];
+const MKEYS=[['waist','الوسط (Waist)'],['abdomen','البطن (عند السرّة)'],['chest','الصدر'],['shoulders','الأكتاف'],['neck','الرقبة'],['arm','الدراع (بايسبس)'],['forearm','الساعد'],['hips','الورك'],['thigh','الفخذ'],['calf','السمانة']];
+const MBF=['bf','نسبة الدهون'];
 function newClient(){
   document.getElementById('ttl').textContent='عميل جديد';
   const mf=MKEYS.map(k=>'<input class="ms" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 30%">').join('');
@@ -732,7 +733,7 @@ function newClient(){
   '<div class="row" style="gap:8px"><div style="flex:1"><label>الطول (سم)</label><input id="ht" inputmode="decimal"></div><div style="flex:1"><label>الوزن (kg)</label><input id="wt" inputmode="decimal"></div></div>'+
   '<label>النشاط والتمرين</label><select id="ac"><option value="">اختار</option>'+ACT.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select>'+
   '<label class="chk" style="margin-top:10px"><input type="checkbox" id="md"><span class="sp">حمل أو رضاعة أو مرض مزمن أو دوا بيأثر على الأكل أو اضطراب أكل</span></label></div>'+
-  '<div class="card"><h3>قياسات الجسم (اختياري)</h3><div class="row" style="flex-wrap:wrap;gap:8px">'+mf+'</div></div>'+
+  '<div class="card"><h3>قياسات الجسم (اختياري)</h3><div class="row" style="flex-wrap:wrap;gap:8px"><input class="ms" data-k="bf" inputmode="decimal" placeholder="نسبة الدهون (%)" style="flex:1 1 30%">'+mf+'</div></div>'+
   '<div class="card"><h3>السعرات</h3><div id="est" class="mut"></div>'+
   '<label>سعرات الثبات (قابلة للتعديل)</label><input id="mn" inputmode="numeric">'+
   '<label>الهدف</label><select id="gl"><option value="">اختار</option><option value="cut">تنشيف (ناقص)</option><option value="keep">ثبات</option><option value="bulk">تضخيم (زيادة)</option></select>'+
@@ -783,10 +784,17 @@ function newClient(){
         save();toast('اتحفظ العميل واتبنى برنامجه من القالب');go({tab:'client',id:c.id});return}}
     save();go({tab:'edit',cid:c.id})};
 }
-function measuresCard(c){const ms=(c.measures||[]).slice().sort((a,b)=>b.t-a.t);
-  return '<div class="card"><h3>قياسات الجسم</h3>'+(ms.length?ms.slice(0,4).map(m=>'<div class="chk" style="display:block"><span class="mut">'+m.d+'</span><div class="tag">'+MKEYS.filter(k=>m[k[0]]!=null).map(k=>k[1]+' '+m[k[0]]).join(' · ')+'</div></div>').join(''):'<div class="empty">لسه مفيش قياسات</div>')+
-  '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">'+MKEYS.map(k=>'<input class="msn" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 30%">').join('')+'</div><button class="btn full" id="msa" style="margin-top:8px">حفظ القياسات</button></div>'}
-function bindMeasures(c){const b=document.getElementById('msa');if(!b)return;b.onclick=()=>{const m={};app.querySelectorAll('.msn').forEach(i=>{const v=num(i.value);if(v!=null)m[i.dataset.k]=v});if(!Object.keys(m).length){toast('اكتب قياس واحد على الأقل');return}(c.measures=c.measures||[]).push(Object.assign({id:uid(),d:today(),t:Date.now()},m));save();buzz(20);toast('✓ تم تسجيل القياس');render()}}
+function measuresCard(c){const ms=(c.measures||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.t||0)-(b.t||0));
+  const ALL=[MBF].concat(MKEYS),U=k=>k==='bf'?'%':'cm';
+  const ser=k=>{const m={};ms.forEach(x=>{if(x[k]!=null)m[x.d]=x[k]});return Object.keys(m).sort().map(d=>({d,w:m[d]}))};
+  const prog=ALL.map(k=>{const s2=ser(k[0]);if(!s2.length)return '';const f=s2[0].w,l=s2[s2.length-1].w,df=+(l-f).toFixed(1);const good=(k[0]==='bf'||k[0]==='waist'||k[0]==='abdomen')?df<0:df>0;
+    return '<div class="chk"><span class="sp">'+k[1]+'</span><span class="mut">'+f+' → <b>'+l+'</b> '+U(k[0])+'</span>'+(s2.length>1?'<span class="tag" style="'+(df===0?'':good?'background:#1f6f4a;color:#fff':'background:#7a2a1a;color:#fff')+'">'+(df>0?'+':'')+df+'</span>':'')+'</div>'}).join('');
+  const bfs=ser('bf');
+  const hist=ms.slice().reverse().slice(0,12).map(m=>'<div class="chk" style="display:block"><span class="mut">'+m.d+'</span><div class="tag" style="white-space:normal">'+ALL.filter(k=>m[k[0]]!=null).map(k=>k[1]+' '+m[k[0]]+' '+U(k[0])).join(' · ')+'</div></div>').join('');
+  return '<div class="card"><h3>قياسات الجسم ونسبة الدهون</h3>'+(ms.length?'<div class="mut" style="margin-bottom:6px">التقدم: أول قياس ← آخر قياس</div>'+prog+(bfs.length>1?'<div style="margin-top:8px"><div class="mut">نسبة الدهون %</div>'+chart(bfs)+'</div>':'')+'<details style="margin-top:8px"><summary>السجل بالتاريخ ('+ms.length+')</summary>'+hist+'</details>':'<div class="empty">لسه مفيش قياسات</div>')+
+  '<div class="mut" style="margin-top:10px">سجّل قياس جديد (اكتب اللي عايزه بس)</div><label>التاريخ</label><input type="date" id="msd" value="'+today()+'">'+
+  '<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input class="msn" data-k="bf" inputmode="decimal" placeholder="نسبة الدهون (%)" style="flex:1 1 45%">'+MKEYS.map(k=>'<input class="msn" data-k="'+k[0]+'" inputmode="decimal" placeholder="'+k[1]+' (سم)" style="flex:1 1 45%">').join('')+'</div><button class="btn full" id="msa" style="margin-top:8px">حفظ القياسات</button></div>'}
+function bindMeasures(c){const b=document.getElementById('msa');if(!b)return;b.onclick=()=>{const m={};app.querySelectorAll('.msn').forEach(i=>{const v=num(i.value);if(v!=null&&v>0)m[i.dataset.k]=v});if(m.bf!=null&&m.bf>70){toast('نسبة الدهون لازم تكون أقل من 70');return}if(!Object.keys(m).length){toast('اكتب قياس واحد على الأقل');return}const de=document.getElementById('msd'),d=(de&&/^\d{4}-\d\d-\d\d$/.test(de.value)&&de.value<=today())?de.value:today();(c.measures=c.measures||[]).push(Object.assign({id:uid(),d,t:Date.now()},m));save();buzz(20);toast('✓ تم تسجيل القياس');render()}}
 function pickEx(cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:40;overflow:auto;padding:12px';let q='',g='all';
   const groups=['all'].concat([...new Set(LIB.map(e=>e.g))]);
   const draw=()=>{const r=LIB.filter(e=>(g==='all'||e.g===g)&&e.n.toLowerCase().includes(q.toLowerCase()));
@@ -859,7 +867,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.29';
+const APPVER='2.30';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1038,19 +1046,31 @@ function clientToday(){normTargets();
     const prs=prCheck(sets);const fb=document.getElementById('fin');fb.classList.add('busy');me.sessions.push({d:today(),day:d.name,sets});{const dd=draftsGet();delete dd[draftKey(dIdx)];store.set('fc_drafts',dd)}save();buzz(25);toast(prs.length?'✓ تم الحفظ. رقم قياسي جديد في '+prs.slice(0,2).join(' و')+' 🏆':'✓ تم. اتحفظت الجلسة 💪');go({tab:'today'})};
 }
 let foodEdit=null;
-/* Ready-made meal plans, 1900 kcal and up in steps of 100. Built from average portions, approximate (not lab-verified). Grams scale with the calorie level. */
-const PLAN_BASE=[
- ['الفطار',[['بيض مسلوق',2,'egg',78,6.3,.6,5.3,1],['عيش بلدي',1,'loaf',250,8,50,2,1],['فول مدمس',150,'g',110,7.3,17.3,1.3,1],['زيت زيتون',5,'g',884,0,0,100,0]]],
- ['الغدا',[['صدور فراخ مشوية',150,'g',165,31,0,3.6,1],['أرز مطبوخ',200,'g',130,2.7,28,.3,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,0]]],
- ['سناك',[['زبادي يوناني',170,'g',59,10,3.6,.4,1],['موز',1,'banana',105,1.3,27,.4,0],['لوز',20,'g',579,21,22,50,1]]],
- ['العشا',[['تونة بالماء',120,'g',116,26,0,.8,1],['عيش بلدي',.5,'loaf',250,8,50,2,0],['جبنة قريش',150,'g',98,11,3.4,4.3,1],['سلطة خيار وطماطم',200,'g',20,1,4,0,0]]]];
-function mealPlanFor(kcal){const k=kcal/2000;
- return PLAN_BASE.map(([name,items])=>({name,items:items.map(([n,q,u,a,b,c,d,sc])=>{
-   const per=(u==='g');const kk=sc?k:1;const qq=per?Math.max(5,Math.round(q*kk/5)*5):Math.max(.5,Math.round(q*kk*2)/2);
+/* Ready-made meal plans, two sets. Built from average portions, approximate (not lab-verified). Quantities are solved per calorie level. Item: [name, qty, unit, kcal, p, c, f per unit (per 1 g x100 for grams), group] group 0 fixed, 1 carbs/fats (solved to hit kcal), 2 protein (scales gently) */
+const PLAN_SETS={
+ reg:{label:'للناس العاديين',min:1400,max:4000,ref:2000,base:[
+ ['الفطار',[['بيض مسلوق',2,'egg',78,6.3,.6,5.3,0],['عيش بلدي',1,'loaf',250,8,50,2,1],['فول مدمس',150,'g',110,7.3,17.3,1.3,1],['زيت زيتون',5,'g',884,0,0,100,1]]],
+ ['الغدا',[['صدور فراخ مشوية',150,'g',165,31,0,3.6,2],['أرز مطبوخ',200,'g',130,2.7,28,.3,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
+ ['سناك',[['زبادي يوناني',170,'g',59,10,3.6,.4,2],['موز',1,'banana',105,1.3,27,.4,0],['لوز',20,'g',579,21,22,50,1]]],
+ ['العشا',[['تونة بالماء',120,'g',116,26,0,.8,2],['عيش بلدي',.5,'loaf',250,8,50,2,1],['جبنة قريش',150,'g',98,11,3.4,4.3,2],['سلطة خيار وطماطم',200,'g',20,1,4,0,0]]]]},
+ ath:{label:'رياضيين (حفاظ على العضل)',min:1400,max:5000,ref:2700,base:[
+ ['الفطار',[['بيض كامل',3,'egg',78,6.3,.6,5.3,0],['شوفان (وزن جاف)',70,'g',379,13.2,67.7,6.5,1],['موز',1,'banana',105,1.3,27,.4,0],['زبدة فول سوداني طبيعية',15,'g',588,25,20,50,1]]],
+ ['الغدا',[['صدور فراخ مشوية (مطبوخ)',200,'g',165,31,0,3.6,2],['أرز بني مطبوخ',250,'g',112,2.3,23.5,.8,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
+ ['سناك',[['زبادي يوناني',250,'g',59,10,3.6,.4,2],['لوز',25,'g',579,21,22,50,1],['تمر',40,'g',282,2.5,75,.4,1]]],
+ ['العشا',[['لحمة بقري قليلة الدهن (مطبوخ)',180,'g',190,27,0,8,2],['بطاطا مشوية',250,'g',90,2,20.7,.2,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
+ ['قبل النوم',[['جبنة قريش',200,'g',98,11,3.4,4.3,2]]]]}};
+const PLAN_CACHE={};
+function mealPlanFor(kcal,set){set=set||'reg';const P=PLAN_SETS[set],key=set+kcal;if(PLAN_CACHE[key])return JSON.parse(JSON.stringify(PLAN_CACHE[key]));
+ const k=kcal/P.ref;let kp=0;
+ const build=sv=>P.base.map(([name,items])=>({name,items:items.map(([n,q,u,a,b,c,d,g])=>{
+   const f=g===1?sv:g===2?kp:1,per=(u==='g');
+   const qq=per?Math.max(5,Math.round(q*f/5)*5):(g===1?Math.max(.25,Math.round(q*f*4)/4):q);
    const m=[a,b,c,d].map(v=>v*qq*(per?.01:1));
    const unit=u==='loaf'?'رغيف':u==='egg'?'بيضة':u==='banana'?'موزة':'';
    const lab=per?n+' '+qq+' g':n+' - '+qq+' '+unit;
-   return {name:lab,kcal:Math.round(m[0]),p:+m[1].toFixed(1),c:+m[2].toFixed(1),f:+m[3].toFixed(1)}})}))}
+   return {name:lab,kcal:Math.round(m[0]),p:+m[1].toFixed(1),c:+m[2].toFixed(1),f:+m[3].toFixed(1)}})}));
+ let best=null,bd=1e9;for(let j=0;j<=10&&bd>kcal*.006;j++){kp=Math.pow(k,.6)*(.9+j*.02);for(let sv=.1;sv<=6;sv+=.01){const pl=build(sv),t=mealSum(pl.flatMap(m=>m.items)),dd=Math.abs(t.kcal-kcal);if(dd<bd){bd=dd;best=pl}}}
+ PLAN_CACHE[key]=best;return JSON.parse(JSON.stringify(best))}
 function mealSum(items){const t={kcal:0,p:0,c:0,f:0};(items||[]).forEach(i=>{t.kcal+=i.kcal||0;t.p+=i.p||0;t.c+=i.c||0;t.f+=i.f||0});return t}
 let mealEdit=null;
 function mealsPage(){
@@ -1062,7 +1082,7 @@ function mealsPage(){
   const sel=c.meals.length?Math.min(view.meal!=null?view.meal:c.meals.length-1,c.meals.length-1):-1;
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+
   '<div class="card"><h3>إجمالي الخطة مقابل الهدف</h3>'+bars(tot,c.kcal,c.protein)+'</div>'+
-  '<div class="card"><h3>خطط أكل جاهزة</h3><p class="mut">من 1900 سعر، خطة كل +100 سعر. الكميات تقريبية (مش من قاعدة بيانات مؤكدة). اختار خطة وتتملي لوحدها وبعدين عدّل أي حاجة.</p><div class="row" style="gap:8px"><select id="rmk" class="sp">'+Array.from({length:17},(_,i)=>1900+i*100).map(k=>'<option value="'+k+'"'+(+c.kcal>=k&&+c.kcal<k+100?' selected':'')+'>'+k+' kcal</option>').join('')+'</select><button class="btn sm" id="rmu">استخدم الخطة دي</button></div><div class="mut" id="rmv" style="margin-top:6px"></div></div>'+
+    '<div class="card"><h3>خطط أكل جاهزة</h3><p class="mut">مجموعتين: للناس العاديين (1400 إلى 4000 kcal) ولرياضيين عايزين يحافظوا على العضل (1400 إلى 5000 kcal، بروتين عالي، أكل نضيف بالجرام، من غير تونة ولا عيش أبيض). خطة كل +100 سعر. الكميات تقريبية (مش من قاعدة بيانات مؤكدة). اختار خطة وتتملي لوحدها وبعدين عدّل أي حاجة.</p><select id="rms" style="margin-bottom:8px">'+Object.keys(PLAN_SETS).map(k=>'<option value="'+k+'">'+PLAN_SETS[k].label+'</option>').join('')+'</select><div class="row" style="gap:8px"><select id="rmk" class="sp"></select><button class="btn sm" id="rmu">استخدم الخطة دي</button></div><div class="mut" id="rmv" style="margin-top:6px"></div></div>'+
   c.meals.map((m,mi)=>{const t=mealSum(m.items);return '<div class="card"><div class="row"><input class="mn2" data-m="'+mi+'" value="'+esc(m.name)+'" style="font-weight:800"><button class="btn sm bad" data-dm="'+mi+'">حذف</button></div>'+
    (m.items.map((it,ii)=>{const key=mi+'.'+ii;
     if(mealEdit===key){const inp=(id,v,u)=>'<input id="'+id+'" inputmode="decimal" value="'+v+'" style="width:76px;padding:8px 6px"><span class="mut">'+u+'</span>';
@@ -1074,9 +1094,10 @@ function mealsPage(){
   (c.meals.length?'<div class="row" style="align-items:center;gap:8px"><span>أضف صنف لوجبة:</span><select id="tm" style="flex:1">'+c.meals.map((m,mi)=>'<option value="'+mi+'"'+(mi===sel?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></div><div style="height:8px"></div>'+foodPicker():'<div class="card"><div class="mut">ضيف وجبة الأول، وبعدين ضيف أصنافها من البحث.</div></div>')+
   '<div style="height:10px"></div><button class="btn full" id="svm">حفظ الخطة وإرسالها للعميل</button>';
   const sync2=()=>{app.querySelectorAll('.mn2').forEach(i2=>{const m2=c.meals[+i2.dataset.m];if(m2)m2.name=i2.value.trim()||('وجبة '+(+i2.dataset.m+1))})};
-  const rmk=document.getElementById('rmk'),rmv=document.getElementById('rmv');
-  const rmShow=()=>{const p=mealPlanFor(+rmk.value);const t=mealSum(p.flatMap(m=>m.items));rmv.textContent='الإجمالي: '+Math.round(t.kcal)+' kcal · بروتين '+Math.round(t.p)+' g · كارب '+Math.round(t.c)+' g · دهون '+Math.round(t.f)+' g · '+p.length+' وجبات'};rmk.onchange=rmShow;rmShow();
-  document.getElementById('rmu').onclick=()=>{const has=c.meals.some(m=>m.items.length);if(has&&!confirm('تستبدل الوجبات الحالية بخطة '+rmk.value+' kcal؟ الخطة القديمة بتفضل في النسخة الاحتياطية على الموبايل.'))return;try{localStorage.setItem('fc_coach_backup_'+Date.now(),JSON.stringify(coach))}catch(e){}c.meals=mealPlanFor(+rmk.value);save();toast('اتطبقت الخطة: '+rmk.value+' kcal');go({tab:'meals',id:c.id})};
+  const rmk=document.getElementById('rmk'),rmv=document.getElementById('rmv'),rms=document.getElementById('rms');
+  const fillK=()=>{const P=PLAN_SETS[rms.value];const keep=+rmk.value;const want=keep>=P.min&&keep<=P.max?keep:Math.min(P.max,Math.max(P.min,Math.floor((+c.kcal||2000)/100)*100));let h='';for(let k=P.min;k<=P.max;k+=100)h+='<option value="'+k+'"'+(k===want?' selected':'')+'>'+k+' kcal</option>';rmk.innerHTML=h};fillK();rms.onchange=()=>{fillK();rmShow()};
+  const rmShow=()=>{const p=mealPlanFor(+rmk.value,rms.value);const t=mealSum(p.flatMap(m=>m.items));rmv.textContent='الإجمالي: '+Math.round(t.kcal)+' kcal · بروتين '+Math.round(t.p)+' g · كارب '+Math.round(t.c)+' g · دهون '+Math.round(t.f)+' g · '+p.length+' وجبات'};rmk.onchange=rmShow;rmShow();
+  document.getElementById('rmu').onclick=()=>{const has=c.meals.some(m=>m.items.length);if(has&&!confirm('تستبدل الوجبات الحالية بخطة '+rmk.value+' kcal؟ الخطة القديمة بتفضل في النسخة الاحتياطية على الموبايل.'))return;try{localStorage.setItem('fc_coach_backup_'+Date.now(),JSON.stringify(coach))}catch(e){}c.meals=mealPlanFor(+rmk.value,rms.value);save();toast('اتطبقت الخطة: '+rmk.value+' kcal');go({tab:'meals',id:c.id})};
   document.getElementById('back').onclick=()=>{sync2();save();go({tab:'client',id:c.id})};
   document.getElementById('am').onclick=()=>{sync2();c.meals.push({name:'وجبة '+(c.meals.length+1),items:[]});view.meal=c.meals.length-1;save();render()};
   app.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{sync2();c.meals.splice(+b.dataset.dm,1);view.meal=null;save();render()});
@@ -1190,8 +1211,8 @@ function clientProg(){
   document.getElementById('ttl').textContent='تقدمي';
   const w=weightsOf(me), m=bestByEx(me.sessions);
   app.innerHTML=insightsHTML(me,'cp')+'<div class="card"><h3>الوزن</h3>'+chart(w)+'<div class="row" style="margin-top:10px"><input id="wv" inputmode="decimal" placeholder="وزن اليوم" value="'+(((me.weights||[]).slice().sort((x,y)=>(y.t||0)-(x.t||0))[0]||{}).w||'')+'" style="flex:1"><button class="btn sm" id="wa">+</button></div><p class="mut">الرقم ده آخر وزن سجلته، عدّله لو اتغير.</p></div>'+
-  historyCard(me)+photoCard(me,true)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' kg</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
-  bindInsights(me,'cp');bindPhotoCard(me,true);
+  measuresCard(me)+historyCard(me)+photoCard(me,true)+'<div class="card"><h3>أقصى وزن لكل تمرين</h3>'+(Object.keys(m).map(ex=>'<div class="chk"><span class="sp tag">'+esc(ex)+'</span><b>'+m[ex].slice(-1)[0]+' kg</b></div>').join('')||'<div class="empty">سجل جلسة الأول</div>')+'</div>';
+  bindInsights(me,'cp');bindMeasures(me);bindPhotoCard(me,true);
   document.getElementById('wa').onclick=()=>{const v=num(document.getElementById('wv').value);if(!v){toast('اكتب الوزن');return}const wb=document.getElementById('wa');me.weights.push({d:today(),w:v,t:Date.now()});save();buzz(20);toast('✓ تم تسجيل الوزن');render()};
 }
 function clientSend(){
@@ -1243,4 +1264,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-</html>
+              </html>
