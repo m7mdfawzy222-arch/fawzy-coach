@@ -791,7 +791,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.25';
+const APPVER='2.26';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -886,16 +886,16 @@ const idb={_db:null,
  async put(v){const d=await idb.open();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
  async get(id){const d=await idb.open();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}};
 const ANGLES=[['front','أمامية'],['back','خلفية'],['right','جانب يمين'],['left','جانب شمال']];
-function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=768;const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',0.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let M=1440,q=.82;const enc=()=>{const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q)};let out=enc();for(let i=0;i<8&&out.length>650000;i++){if(q>.5)q-=.08;else M=Math.round(M*.85);out=enc()}res(out)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 async function savePhoto(angle,file){const img=await shrinkImg(file);const ph={id:uid(),d:today(),angle,img};await idb.put(ph);
  const host=me&&!coach?me:(coach?coach.clients.find(x=>x.id===view.id):null);
  if(host){host.photoMeta=(host.photoMeta||[]).filter(x=>!(x.angle===angle&&x.d===ph.d));host.photoMeta.push({id:ph.id,d:ph.d,angle});save()}
- if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph)}catch(e){toast('الصورة اتحفظت على جهازك بس لسه ما وصلتش للكابتن');render();return}}
+ if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph);schedulePush()}catch(e){toast('الصورة اتحفظت على جهازك بس لسه ما وصلتش للكابتن ('+String(e&&e.code||'خطأ')+')');render();return}}
  toast('اتحفظت الصورة');render()}
-async function hydratePhotos(){const els=[...document.querySelectorAll('img[data-ph]')];for(const el of els){try{const ph=await idb.get(el.dataset.ph);if(ph&&ph.img)el.src=ph.img}catch(e){}}}
+async function hydratePhotos(){const els=[...document.querySelectorAll('img[data-ph]')];for(const el of els){try{const ph=await idb.get(el.dataset.ph);if(ph&&ph.img){el.src=ph.img}else if(coach&&window.SYNC&&el.dataset.cid){const g=await SYNC.photoFetch(el.dataset.cid,el.dataset.angle,el.dataset.d,el.dataset.ph);if(g&&g.img){idb.put(g).catch(()=>{});el.src=g.img}}}catch(e){}}}
 function photoCard(host,cid){const meta=(host.photoMeta||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
  const latest=a=>meta.find(x=>x.angle===a);
- const slots=ANGLES.map(([a,lab])=>{const m=latest(a);return '<div style="flex:1 1 45%;text-align:center"><div class="mut" style="margin-bottom:4px">'+lab+'</div>'+(m?'<img data-ph="'+m.id+'" data-view="'+m.id+'" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line);cursor:pointer;min-height:90px;background:var(--card2)">':'<div class="empty" style="padding:18px 6px;border:1px dashed var(--line);border-radius:12px">لسه مفيش</div>')+(cid?'<button class="btn sm sec" data-shot="'+a+'" style="margin-top:6px">📷 '+(m?'جديدة':'أضف')+'</button>':'')+'</div>'}).join('');
+ const slots=ANGLES.map(([a,lab])=>{const m=latest(a);return '<div style="flex:1 1 45%;text-align:center"><div class="mut" style="margin-bottom:4px">'+lab+'</div>'+(m?'<img data-ph="'+m.id+'" data-cid="'+esc(host.id||'')+'" data-angle="'+a+'" data-d="'+esc(m.d)+'" data-view="'+m.id+'" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line);cursor:pointer;min-height:90px;background:var(--card2)">':'<div class="empty" style="padding:18px 6px;border:1px dashed var(--line);border-radius:12px">لسه مفيش</div>')+(cid?'<button class="btn sm sec" data-shot="'+a+'" style="margin-top:6px">📷 '+(m?'جديدة':'أضف')+'</button>':'')+'</div>'}).join('');
  return '<div class="card"><h3>صور التقدم</h3><p class="mut">'+(cid?'صور من 4 زوايا لمتابعة التقدم. خاصة بيك وبالكابتن بس.':'آخر صور تقدم العميل من 4 زوايا.')+'</p><div class="row" style="flex-wrap:wrap;gap:10px">'+slots+'</div>'+(meta.length?'<div class="mut" style="margin-top:6px">مجموع الصور المسجلة: '+meta.length+'</div>':'')+'</div>'}
 function bindPhotoCard(host,cid){hydratePhotos();
  app.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{if(inp.files&&inp.files[0])savePhoto(b.dataset.shot,inp.files[0]).catch(e=>toast('الصورة ما اتفتحتش'))};inp.click()});
