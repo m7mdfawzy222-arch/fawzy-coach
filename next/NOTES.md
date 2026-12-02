@@ -166,3 +166,10 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Rest timer inside the workout screen: a small stopwatch button on every set row. One tap starts the countdown for that exercise's rest (parsed from the program: "90", "2 min", "1:30", "60 s"; default 90 s). Floating card with time, progress bar, -15 s / +15 s / skip. At zero: three beeps (WebAudio, no sound file) + vibration + "rest is over" message. Timer survives scrolling and page changes in the app; it uses the clock, so it is right after the screen was off, but a locked phone may not play the sound (browser/Android limit).
 - Nothing else changed. index.html is 256 KB (editor upload limit 262144): next time move CSS/JS out before adding more.
 - Untested: APK on device, audible sound on a real phone (headless test checked countdown, +15, skip, end state and the beep call only), iPhone/WebKit.
+
+## 2.36 (versionCode 46): new exercise images
+- Old 45 base64 images (1-images.js, 480x480) are no longer used by /next/. New AI-generated START/END pairs (50 pairs from the exercise library) ship as lazy-loaded bundles N-ex-<group>.js (GitHub upload adds the N- prefix) (window.EXI, 480x600 JPEG q74, 2.7 MB total). Cards show START and END side by side.
+- Name matching: NEWI map in index.html (app exercise name, lowercased -> manifest slug). Programs are untouched; pictures are looked up by exercise name at render time, so every client's program gets them.
+- Exercises without a new pair now show no picture. Added "High-to-Low Cable Fly" to the library.
+- The old app at /fawzy-coach/ and its 1-images.js are removed after the new images were verified live (approved by Mohamed).
+- Flagged by the library agent for later redo: ab, ad, aci, lc, lth, rd, ote, psh, con, wl, cr, tb, dip, fbp.
