@@ -161,3 +161,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Launcher icon: FAWZY text larger and clearer; ring moved outward so it no longer crosses the text. Same in the in-app header and icon.svg.
 - Web: icon.svg, icon-192.png, icon-512.png, manifest.webmanifest (theme #080D14) now hosted in next/; apple-touch-icon added. (They were never in the repo before.)
 - Untested: APK on device, iPhone/WebKit.
+
+## 2.35 (2026-12-02)
+- Rest timer inside the workout screen: a small stopwatch button on every set row. One tap starts the countdown for that exercise's rest (parsed from the program: "90", "2 min", "1:30", "60 s"; default 90 s). Floating card with time, progress bar, -15 s / +15 s / skip. At zero: three beeps (WebAudio, no sound file) + vibration + "rest is over" message. Timer survives scrolling and page changes in the app; it uses the clock, so it is right after the screen was off, but a locked phone may not play the sound (browser/Android limit).
+- Nothing else changed. index.html is 256 KB (editor upload limit 262144): next time move CSS/JS out before adding more.
+- Untested: APK on device, audible sound on a real phone (headless test checked countdown, +15, skip, end state and the beep call only), iPhone/WebKit.
