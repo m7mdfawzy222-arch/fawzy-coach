@@ -144,3 +144,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Toast moved to the top, ignores touches (no longer covers buttons).
 - Units: numbers followed by kg, kcal, g, cm, km/h are wrapped in LTR isolates so they read "85.65 kg" in RTL.
 - Untested: APK on device, iPhone/WebKit.
+
+## 2.32 (2026-12-02)
+- New look (CSS only): circular stat tiles, gradient-ring avatars, 28px glass cards, pill buttons, floating rounded nav with circular active tab, faint concentric circles in the background. Cool navy/slate/ice-blue palette. 2.31 is the fallback (APK 1-Coach-Fawzy-2.31.apk).
+- Payments (coach-only), in Subscriptions: per client price / paid / remaining, status (paid, partial, unpaid, free), payment history with undo, totals box (collected, outstanding, clients, counts per status), per-month view (clients and EGP, by payment date). Stored in c.pay on the coach's client object; coach backup /coach/* only. Never in the client cloud doc (coachPush uses a fixed field list). No rules change.
+- Untested: APK on device, iPhone/WebKit.
