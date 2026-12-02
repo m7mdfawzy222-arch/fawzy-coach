@@ -110,3 +110,11 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Firestore rules changed (published 2:10 AM, with Mohamed's go-ahead relayed 2:07 AM): clients may now also update rests (list <=1000) and photoMeta (list <=400). New subcollection clients/{cid}/photos/{front|back|right|left}: only that client's bound device creates/updates it (fields d, angle, img only; img <=700000 chars), only the coach reads/deletes. Previous rules (the version published 5:34 PM Dec 1) are kept in the Firebase console history and as a copy outside the repo (rules-backup-2026-12-02-pre-2.26.txt).
 - Photos: one Firestore doc per angle (latest), shrunk to max 1440px with adaptive JPEG quality so the text stays under 650000 chars. Client doc holds only photoMeta. Coach app fetches a photo on demand when the client page opens and caches it in IndexedDB.
 - Verified end to end with a TEST client against real Firestore (headless client app, REST for the coach side): invite claim, photo save, client sync, coach reads photo and photoMeta, and 6 denial checks (client read, bad id, oversize, extra field, change kcal, rests>1000). TEST docs deleted afterwards.
+
+## 2.27 (2026-12-02)
+- Back fix: the Capacitor wrapper had no native Back handler, so Android Back always closed the app. Added an OnBackPressedCallback in MainActivity that calls window.__fcBack() and only exits at the root screen.
+- Dated photo sets (new set every 30 days, coach can unlock earlier, old sets viewable). Cloud rules still keep only the latest photo per angle; older sets live on the device that took them and on the coach phone cache. Rules NOT changed.
+- Save photo to phone (native MediaStore bridge on Android 10+, download fallback otherwise).
+- Subscriptions page (coach only): start/end per client, +30d/+3m/+6m, renew keeps history.
+- Login: on open the app now tries to restore the saved coach session automatically and shows who is signed in. Root cause of the earlier re-login not confirmed; untested on a device.
+- Untested: APK on a real device, iPhone/WebKit.
