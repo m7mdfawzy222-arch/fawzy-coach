@@ -138,3 +138,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Ready meal plans are now two sets: regular (1400-4000 kcal, +100) and athletes keeping muscle (1400-5000 kcal, +100; high protein, weighed in grams, no tuna, no white-flour bread; oats, brown rice, sweet potato, chicken, lean beef, Greek yogurt, cottage cheese). Quantities are solved per level (within 0.6% of target kcal). P/C/F per item are approximate averages, not lab-verified.
 - Body fat % field + more circumferences (waist, abdomen, chest, shoulders, neck, arm, forearm, hips, thigh, calf). Dated entries, first-to-latest progress with change, body-fat chart, history list. Coach (client page) and client (progress tab) can both log. Syncs through the existing measures log.
 - Untested: APK on device, iPhone/WebKit.
+
+## 2.31 (2026-12-02)
+- Fix: progress photos added in the coach's own profile (برنامجي) were saved to the device but never linked to a photo set, so the slots stayed empty. savePhoto now receives the host profile explicitly. Orphaned photos already on the device are re-linked automatically on the next open of the own progress tab.
+- Toast moved to the top, ignores touches (no longer covers buttons).
+- Units: numbers followed by kg, kcal, g, cm, km/h are wrapped in LTR isolates so they read "85.65 kg" in RTL.
+- Untested: APK on device, iPhone/WebKit.
