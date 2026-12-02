@@ -314,7 +314,7 @@ async function clientSync(){
   try{
     const d=await SYNC.clientPush(me); SYNC.merge(me,d);
     me.name=d.name||me.name; me.kcal=d.kcal??null; me.protein=d.protein??null; me.carb=d.carb??null; me.fat=d.fat??null; if(d.prog)me.prog=d.prog; if(d.meals)me.meals=d.meals;
-    me.syncedAt=Date.now(); store.set('fc_client',me); me.syncErr=null;
+    me.photoUnlock=d.photoUnlock||0; me.syncedAt=Date.now(); store.set('fc_client',me); me.syncErr=null;
   }catch(e){me.syncErr=String(e&&e.code||e)}
   syncBusy=false; if(view.tab==='send') render();
 }
@@ -328,7 +328,7 @@ async function ensureWatch(){
     if(err){watchErr=String(err.code||err);delete watched[id];return}
     const c=coach.clients.find(x=>x.id===id); if(!c||!d)return;
     const n0=c.weights.length+c.sessions.length+c.foods.length+(c.rests||[]).length+(c.photoMeta||[]).length;
-    SYNC.merge(c,d,true);
+    SYNC.merge(c,d,true);if(d.photoUnlock&&!(c.photoUnlock>d.photoUnlock))c.photoUnlock=d.photoUnlock;prefetchPhotos(c);
     if(d.photos&&d.photos.length)d.photos.forEach(ph=>{if(ph&&ph.id&&ph.img)idb.put(ph).catch(()=>{})});
     const n1=c.weights.length+c.sessions.length+c.foods.length+(c.rests||[]).length+(c.photoMeta||[]).length;
     if(n1!==n0){c.lastSync=today();save();if(view.tab==='client'&&view.id===id||view.tab==='home'||view.tab==='clients')render()}
@@ -340,7 +340,7 @@ const startWatch=ensureWatch;
 async function pullClientLogs(c){
   try{const u=await SYNC.user();if(!SYNC.isCoach(u))return {err:'signedout'};
     const d=await SYNC.clientPullFull(c.id);if(!d)return {err:'nodoc'};
-    const n0=c.weights.length+c.sessions.length+c.foods.length+(c.rests||[]).length+(c.photoMeta||[]).length;SYNC.merge(c,d,true);
+    const n0=c.weights.length+c.sessions.length+c.foods.length+(c.rests||[]).length+(c.photoMeta||[]).length;SYNC.merge(c,d,true);prefetchPhotos(c);
     if(d.photos&&d.photos.length)d.photos.forEach(ph=>{if(ph&&ph.id&&ph.img)idb.put(ph).catch(()=>{})});
     const n1=c.weights.length+c.sessions.length+c.foods.length;
     if(n1!==n0){c.lastSync=today();save()}
@@ -361,6 +361,7 @@ function syncCard(){
   const bks=()=>Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')).sort();
   const showBk=()=>{const b=bks();document.getElementById('bk').textContent=b.length?'آخر نسخة احتياطية: '+new Date(+b[b.length-1].split('_').pop()).toLocaleString('ar-EG')+' ('+b.length+' محفوظة). الرجوع بيرجّع الموبايل بس ومش بيمسح اللي اترفع.':'مفيش نسخة احتياطية لسه.'};showBk();
   const st=t=>document.getElementById('sst').textContent=t;
+  SYNC.user().then(u=>{if(SYNC.isCoach(u)){st('داخل بحساب '+(u.email||'')+'. مش هتحتاج تسجل تاني.');const g=document.getElementById('gs');if(g)g.textContent='تسجيل الدخول من جديد'}}).catch(()=>{});
   document.getElementById('gs').onclick=async()=>{try{st('بيفتح جوجل... اختار حسابك من القايمة.');await SYNC.coachSignIn();Object.keys(watched).forEach(k=>delete watched[k]);await startWatch();st('تم الدخول بحساب '+((SYNC.auth.currentUser||{}).email||'')+'. التسجيلات الجديدة هتظهر لوحدها.')}catch(e){st(e.message==='not-coach'?'الحساب ده مش حساب المدرب.':'مقدرتش أسجل الدخول: '+(e.code||e.message))}};
   document.getElementById('pa').onclick=async()=>{try{const u=await SYNC.user();if(!SYNC.isCoach(u)){st('سجّل دخول جوجل الأول.');return}
     const nS=coach.clients.reduce((a,c)=>a+(c.sessions||[]).length,0);
@@ -444,7 +445,7 @@ function applyClientPlan(p){
 }
 function handleHash(){
   const h=location.hash.slice(1); if(!h) return;
-  history.replaceState(null,'',location.pathname);
+  history.replaceState(history.state,'',location.pathname);
   if(h.startsWith('i=')){ if(me&&!coach){toast('اللينك ده للمدرب');return} importFromHash(h.slice(2)).catch(()=>toast('لينك الاستيراد مش سليم')); return; }
   try{
     if(h.startsWith('j=')){
@@ -532,6 +533,9 @@ function setup(){
   app.innerHTML='<div class="card"><h3>Coach Fawzy</h3><p class="mut">التطبيق ده لكوتش فوزي وعملائه. '+(ARRIVED_LINK?'العميل بيدخل من اللينك اللي المدرب بعتهوله.':'دخول المدرب بحساب جوجل بتاعه بس. العميل بيدخل من اللينك اللي المدرب بيبعتهوله.')+'</p>'+
   (ARRIVED_LINK?'':'<button class="btn full" id="b1">دخول المدرب (حساب جوجل)</button>')+'<p class="mut" id="su"></p></div>'+
   '<div class="brand"><b>Train smart. Track everything.</b>اتمرن صح. سجّل كل حاجة.</div><p class="mut" style="text-align:center">لو أنت عميل: افتح اللينك اللي المدرب بعتهولك.</p><p class="mut" style="text-align:center">لو اللينك فتح جوه واتساب، دوس على ⋯ فوق واختار "افتح في المتصفح" عشان تسجيلك يتحفظ صح.</p>';
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(!ARRIVED_LINK&&window.SYNC&&!window.__autoTried){window.__autoTried=1;const o0=document.getElementById('su');if(o0)o0.textContent='بيرجّع دخولك...';
+    SYNC.user().then(u=>{if(SYNC.isCoach(u)&&!coach){coach={clients:[],programs:[]};save();ensureWatch();coachBackupSync().then(()=>go({tab:'home'})).catch(()=>go({tab:'home'}))}else if(o0)o0.textContent=''}).catch(()=>{const o1=document.getElementById('su');if(o1)o1.textContent=''})}
   const b1el=document.getElementById('b1');if(b1el)b1el.onclick=async()=>{const o=document.getElementById('su');o.textContent='بيفتح تسجيل الدخول...';
     try{let u=await SYNC.user();if(!SYNC.isCoach(u))u=await SYNC.coachSignIn();
       if(!coach){coach={clients:[],programs:[]};save()}
@@ -549,7 +553,7 @@ function clientCard(c){
   const ls=c.sessions.map(s=>s.d).sort().pop();
   return '<div class="card client" data-id="'+c.id+'"><div class="av">'+esc(c.name.trim().charAt(0))+'</div><div class="sp"><b>'+esc(c.name)+'</b><div class="mut">'+(last?last.w+' كجم':'بدون وزن')+' · آخر تمرين: '+(ls||'—')+'</div></div>'+(dl.need?'<span class="pill w">Deload</span>':'')+'</div>';
 }
-function bindClients(){app.querySelectorAll('.client').forEach(e=>e.onclick=()=>go({tab:'client',id:e.dataset.id}))}
+function bindClients(){app.querySelectorAll('.client').forEach(e=>e.onclick=()=>go({tab:'client',id:e.dataset.id}));const sb=document.getElementById('subsb');if(sb)sb.onclick=()=>go({tab:'subs'})}
 function coachHome(){
   const cs=coach.clients, td=today();
   const act=cs.filter(c=>c.sessions.some(s=>s.d===td)).length;
@@ -559,12 +563,31 @@ function coachHome(){
   app.innerHTML='<button class="btn full" id="own" style="margin-bottom:10px">برنامجي (خاص بيا)</button><div class="stats"><div class="stat"><b>'+cs.length+'</b><span class="mut">عميل</span></div><div class="stat"><b>'+act+'</b><span class="mut">تمرن النهارده</span></div><div class="stat"><b>'+need.length+'</b><span class="mut">محتاج Deload</span></div></div>'+
   (need.length?'<div class="alert"><b>مقترح Deload:</b><br>'+need.map(c=>esc(c.name)+' — '+esc(deload(c.sessions).why)).join('<br>')+'</div>':'')+
   (idle.length?'<div class="card"><h3>مبقاش يسجل من +7 أيام</h3>'+idle.map(c=>'<div class="chk"><span class="sp">'+esc(c.name)+'</span><a class="btn sm sec" style="text-decoration:none" target="_blank" href="'+waLink('إزاي التمرين يا '+c.name+'؟ مسجلتش من فترة 💪')+'">واتساب</a></div>').join('')+'</div>':'')+
-  '<div class="row" style="margin:6px 0 10px"><h3 style="margin:0" class="sp">العملاء</h3><button class="btn sm" id="add">+ عميل</button></div>'+
+  '<div class="row" style="margin:6px 0 10px"><h3 style="margin:0" class="sp">العملاء</h3><button class="btn sm sec" id="subsb">الاشتراكات</button> <button class="btn sm" id="add">+ عميل</button></div>'+
   (cs.length?cs.map(clientCard).join(''):'<div class="empty">لسه مفيش عملاء. اضغط + عميل</div>');
   bindClients(); document.getElementById('add').onclick=()=>go({tab:'newclient'});document.getElementById('own').onclick=enterOwn;
 }
+const fmtD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDaysStr=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return fmtD(d)};
+const addMonthsStr=(s,n)=>{const d=new Date(s+'T00:00:00');d.setMonth(d.getMonth()+n);return fmtD(d)};
+const daysLeft=e=>Math.round((new Date(e+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+function subBadge(sub){if(!sub||!sub.end)return '<span class="tag">مفيش اشتراك</span>';const n=daysLeft(sub.end);return n<0?'<span class="tag" style="background:#7a2a1a;color:#fff">خلص من '+(-n)+' يوم</span>':n<=7?'<span class="tag" style="background:#8a5a12;color:#fff">باقي '+n+' يوم</span>':'<span class="tag">باقي '+n+' يوم</span>'}
+function subsPage(){
+  document.getElementById('ttl').textContent='الاشتراكات';
+  const list=coach.clients.slice().sort((a,b)=>{const x=(a.sub&&a.sub.end)||'9999';const y=(b.sub&&b.sub.end)||'9999';return x<y?-1:x>y?1:0});
+  app.innerHTML='<div class="card"><h3>الاشتراكات</h3><p class="mut">لكل عميل: تاريخ البداية والنهاية. الترتيب بالأقرب انتهاء. التجديد بيحفظ الفترة القديمة في السجل ومبيمسحش حاجة.</p></div>'+(list.map(c=>{const s=c.sub||{};const id=esc(c.id);return '<div class="card" data-sc="'+id+'"><div class="row"><b class="sp">'+esc(c.name)+'</b>'+subBadge(s)+'</div>'+
+    '<div class="mut" style="margin:6px 0">'+(s.start&&s.end?'من '+esc(s.start)+' إلى '+esc(s.end):'لسه ما اتحددش')+(s.hist&&s.hist.length?' · فترات سابقة: '+s.hist.length:'')+'</div>'+
+    '<div class="row" style="gap:8px"><label class="mut sp">البداية<input type="date" data-k="s" value="'+esc(s.start||today())+'"></label><label class="mut sp">النهاية<input type="date" data-k="e" value="'+esc(s.end||'')+'"></label></div>'+
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm sec" data-q="d30">+30 يوم</button><button class="btn sm sec" data-q="m3">+3 شهور</button><button class="btn sm sec" data-q="m6">+6 شهور</button></div>'+
+    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm sp" data-sv="1">حفظ</button><button class="btn sm sec sp" data-rn="1">تجديد</button></div></div>'}).join('')||'<div class="empty">مفيش عملاء</div>');
+  app.querySelectorAll('[data-sc]').forEach(card=>{const c=coach.clients.find(x=>x.id===card.dataset.sc);if(!c)return;
+    const si=card.querySelector('[data-k=s]'),ei=card.querySelector('[data-k=e]');
+    card.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const st=si.value||today();ei.value=b.dataset.q==='d30'?addDaysStr(st,30):addMonthsStr(st,b.dataset.q==='m3'?3:6)});
+    card.querySelector('[data-sv]').onclick=()=>{if(!si.value||!ei.value||ei.value<si.value){toast('اكتب بداية ونهاية صح');return}c.sub=Object.assign({},c.sub||{},{start:si.value,end:ei.value});save();toast('اتحفظ');render()};
+    card.querySelector('[data-rn]').onclick=()=>{const o=c.sub||{};const dur=(o.start&&o.end)?Math.max(1,Math.round((new Date(o.end+'T00:00:00')-new Date(o.start+'T00:00:00'))/864e5)):30;const base=(o.end&&daysLeft(o.end)>=0)?o.end:today();const hist=(o.hist||[]).slice();if(o.start&&o.end)hist.push({start:o.start,end:o.end});c.sub={start:base,end:addDaysStr(base,dur),hist};save();toast('اتجدد لحد '+c.sub.end);render()}});
+}
 function coachClients(){
-  app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">العملاء</h3><button class="btn sm" id="add">+ عميل</button></div>'+(coach.clients.map(clientCard).join('')||'<div class="empty">مفيش عملاء</div>');
+  app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">العملاء</h3><button class="btn sm sec" id="subsb">الاشتراكات</button> <button class="btn sm" id="add">+ عميل</button></div>'+(coach.clients.map(clientCard).join('')||'<div class="empty">مفيش عملاء</div>');
   bindClients(); document.getElementById('add').onclick=()=>go({tab:'newclient'});
 }
 function programOf(c){return coach.programs.find(p=>p.id===c.programId)}
@@ -791,7 +814,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.26';
+const APPVER='2.27';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -887,19 +910,40 @@ const idb={_db:null,
  async get(id){const d=await idb.open();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}};
 const ANGLES=[['front','أمامية'],['back','خلفية'],['right','جانب يمين'],['left','جانب شمال']];
 function shrinkImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let M=1440,q=.82;const enc=()=>{const k=Math.min(1,M/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q)};let out=enc();for(let i=0;i<8&&out.length>650000;i++){if(q>.5)q-=.08;else M=Math.round(M*.85);out=enc()}res(out)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const PSET_DAYS=30;
+function psets(host){const m={};(host.photoMeta||[]).forEach(x=>{const k=x.s||x.d;const e=m[k]||(m[k]={s:k,t:Date.parse(k)||0,items:{}});if(x.t&&(!e.t0||x.t<e.t0)){e.t0=x.t;e.t=x.t}const o=e.items[x.angle];if(!o||(x.t||0)>=(o.t||0))e.items[x.angle]=x});return Object.values(m).sort((a,b)=>a.s<b.s?1:a.s>b.s?-1:0)}
+function canNewSet(host){const ss=psets(host);if(!ss.length)return true;const last=ss[0];return Date.now()-last.t>=PSET_DAYS*864e5||(host.photoUnlock||0)>last.t}
 async function savePhoto(angle,file){const img=await shrinkImg(file);const ph={id:uid(),d:today(),angle,img};await idb.put(ph);
  const host=me&&!coach?me:(coach?coach.clients.find(x=>x.id===view.id):null);
- if(host){host.photoMeta=(host.photoMeta||[]).filter(x=>!(x.angle===angle&&x.d===ph.d));host.photoMeta.push({id:ph.id,d:ph.d,angle});save()}
+ if(host){const ss=psets(host);let s,t;if(host.newSet){s=host.newSet.s;t=host.newSet.t}else if(ss.length){s=ss[0].s;t=ss[0].t}else{s=today();t=Date.now()}
+  host.photoMeta=(host.photoMeta||[]).filter(x=>!((x.s||x.d)===s&&x.angle===angle));host.photoMeta.push({id:ph.id,d:ph.d,angle,s,t});host.newSet=null;save()}
  if(me&&!coach&&me.synced&&window.SYNC){try{await SYNC.photoPush(me.id,ph);schedulePush()}catch(e){toast('الصورة اتحفظت على جهازك بس لسه ما وصلتش للكابتن ('+String(e&&e.code||'خطأ')+')');render();return}}
  toast('اتحفظت الصورة');render()}
+const photoTried={};
+async function prefetchPhotos(c){if(!coach||!window.SYNC||!c||!c.id)return;const ss=psets(c);const lastBy={};ss.forEach(st=>Object.values(st.items).forEach(m=>{if(!lastBy[m.angle]||m.d>lastBy[m.angle].d)lastBy[m.angle]=m}));
+ for(const m of Object.values(lastBy)){const key=c.id+'|'+m.id;if(photoTried[key])continue;try{const have=await idb.get(m.id);if(have&&have.img){photoTried[key]=1;continue}const g=await SYNC.photoFetch(c.id,m.angle,m.d,m.id);photoTried[key]=1;if(g&&g.img)await idb.put(g)}catch(e){}}}
 async function hydratePhotos(){const els=[...document.querySelectorAll('img[data-ph]')];for(const el of els){try{const ph=await idb.get(el.dataset.ph);if(ph&&ph.img){el.src=ph.img}else if(coach&&window.SYNC&&el.dataset.cid){const g=await SYNC.photoFetch(el.dataset.cid,el.dataset.angle,el.dataset.d,el.dataset.ph);if(g&&g.img){idb.put(g).catch(()=>{});el.src=g.img}}}catch(e){}}}
-function photoCard(host,cid){const meta=(host.photoMeta||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
- const latest=a=>meta.find(x=>x.angle===a);
- const slots=ANGLES.map(([a,lab])=>{const m=latest(a);return '<div style="flex:1 1 45%;text-align:center"><div class="mut" style="margin-bottom:4px">'+lab+'</div>'+(m?'<img data-ph="'+m.id+'" data-cid="'+esc(host.id||'')+'" data-angle="'+a+'" data-d="'+esc(m.d)+'" data-view="'+m.id+'" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line);cursor:pointer;min-height:90px;background:var(--card2)">':'<div class="empty" style="padding:18px 6px;border:1px dashed var(--line);border-radius:12px">لسه مفيش</div>')+(cid?'<button class="btn sm sec" data-shot="'+a+'" style="margin-top:6px">📷 '+(m?'جديدة':'أضف')+'</button>':'')+'</div>'}).join('');
- return '<div class="card"><h3>صور التقدم</h3><p class="mut">'+(cid?'صور من 4 زوايا لمتابعة التقدم. خاصة بيك وبالكابتن بس.':'آخر صور تقدم العميل من 4 زوايا.')+'</p><div class="row" style="flex-wrap:wrap;gap:10px">'+slots+'</div>'+(meta.length?'<div class="mut" style="margin-top:6px">مجموع الصور المسجلة: '+meta.length+'</div>':'')+'</div>'}
+function saveToPhone(ph){const name='coach-fawzy-'+ph.angle+'-'+ph.d+'.jpg';const b64=String(ph.img).split(',')[1]||'';
+ try{if(window.FcNative&&FcNative.savePhoto){const r=FcNative.savePhoto(b64,name);if(r==='ok'){toast('اتحفظت في الصور على الموبايل (فولدر Coach Fawzy)');return}}}catch(e){}
+ const a=document.createElement('a');a.href=ph.img;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('لو مفيش تحميل، خد سكرين شوت للصورة')}
+function photoCard(host,cid){const ss=psets(host);const cur=ss[0];const older=ss.slice(1);
+ const imgTag=(m,big)=>'<img data-ph="'+m.id+'" data-cid="'+esc(host.id||'')+'" data-angle="'+m.angle+'" data-d="'+esc(m.d)+'" data-view="'+m.id+'" alt="" style="width:100%;border-radius:'+(big?12:8)+'px;border:1px solid var(--line);cursor:pointer;'+(big?'min-height:90px;':'aspect-ratio:3/4;object-fit:cover;')+'background:var(--card2)">';
+ const newOK=!!cid&&canNewSet(host)&&ss.length>0;
+ const addOK=!!cid&&(!!host.newSet||ss.length===0||!canNewSet(host));
+ const target=host.newSet?{items:{}}:cur;
+ const slots=ANGLES.map(([a,lab])=>{const m=(target&&target.items&&target.items[a])||null;return '<div style="flex:1 1 45%;text-align:center"><div class="mut" style="margin-bottom:4px">'+lab+'</div>'+(m?imgTag(m,true):'<div class="empty" style="padding:18px 6px;border:1px dashed var(--line);border-radius:12px">لسه مفيش</div>')+(addOK?'<button class="btn sm sec" data-shot="'+a+'" style="margin-top:6px">📷 '+(m?'جديدة':'أضف')+'</button>':'')+'</div>'}).join('');
+ const hdr=host.newSet?'مجموعة جديدة بتاريخ '+host.newSet.s:(cur?'المجموعة الحالية: '+cur.s:'لسه مفيش مجموعة');
+ const nextDay=cur?new Date(cur.t+PSET_DAYS*864e5).toISOString().slice(0,10):'';
+ let ctl='';
+ if(cid){ctl=newOK&&!host.newSet?'<button class="btn full" id="nset" style="margin-top:10px">ابدأ مجموعة صور جديدة (4 زوايا)</button>':(cur&&!host.newSet?'<p class="mut" style="margin-top:8px">المجموعة الجديدة هتتفتح بعد '+esc(nextDay)+' أو لما الكابتن يفتحها.</p>':'')}
+ else{ctl='<button class="btn sm sec" id="unl" style="margin-top:10px">افتح مجموعة صور جديدة للعميل</button>'+(host.photoUnlock&&host.photoUnlock>(cur?cur.t:0)?'<span class="mut"> مفتوحة دلوقتي</span>':'')}
+ const olderHTML=older.map(st=>'<div style="margin-top:12px"><div class="mut" style="margin-bottom:4px">مجموعة '+esc(st.s)+'</div><div class="row" style="gap:6px">'+ANGLES.map(([a,lab])=>'<div style="flex:1;text-align:center">'+(st.items[a]?imgTag(st.items[a],false):'<div class="empty" style="padding:14px 2px;border:1px dashed var(--line);border-radius:8px;font-size:11px">-</div>')+'<div class="mut" style="font-size:11px">'+lab+'</div></div>').join('')+'</div></div>').join('');
+ return '<div class="card"><h3>صور التقدم</h3><p class="mut">'+(cid?'صور من 4 زوايا كل مجموعة. خاصة بيك وبالكابتن بس. المجموعات القديمة بتفضل محفوظة للمقارنة.':'صور تقدم العميل، كل مجموعة بتاريخها.')+'</p><div class="mut" style="margin-bottom:6px"><b>'+hdr+'</b></div><div class="row" style="flex-wrap:wrap;gap:10px">'+slots+'</div>'+ctl+(older.length?'<h3 style="margin-top:16px">مجموعات سابقة</h3>'+olderHTML:'')+'</div>'}
 function bindPhotoCard(host,cid){hydratePhotos();
+ const ns=document.getElementById('nset');if(ns)ns.onclick=()=>{host.newSet={s:today(),t:Date.now()};render()};
+ const un=document.getElementById('unl');if(un)un.onclick=async()=>{host.photoUnlock=Date.now();save();try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(host,progFor(host));toast('اتفتحت مجموعة جديدة للعميل')}catch(e){toast('اتفتحت على جهازك، هتوصل للعميل لما تتزامن')}render()};
  app.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{if(inp.files&&inp.files[0])savePhoto(b.dataset.shot,inp.files[0]).catch(e=>toast('الصورة ما اتفتحتش'))};inp.click()});
- app.querySelectorAll('[data-view]').forEach(im=>im.onclick=()=>{idb.get(im.dataset.view).then(ph=>{if(!ph)return;const lab=(ANGLES.find(a=>a[0]===ph.angle)||[])[1]||'';const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:16px';d.innerHTML='<div class="card" style="max-width:560px;width:100%;margin:0"><b>'+lab+'</b> <span class="mut">'+esc(ph.d)+'</span><img src="'+ph.img+'" style="width:100%;border-radius:12px;margin:8px 0"><button class="btn full" id="cl">إغلاق</button></div>';document.body.appendChild(d);d.onclick=ev=>{if(ev.target===d||ev.target.id==='cl')d.remove()}})})}
+ app.querySelectorAll('[data-view]').forEach(im=>im.onclick=()=>{idb.get(im.dataset.view).then(ph=>{if(!ph)return;const lab=(ANGLES.find(a=>a[0]===ph.angle)||[])[1]||'';const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:30;display:grid;place-items:center;padding:16px;overflow:auto';d.innerHTML='<div class="card" style="max-width:560px;width:100%;margin:0"><b>'+lab+'</b> <span class="mut">'+esc(ph.d)+'</span><img src="'+ph.img+'" style="width:100%;border-radius:12px;margin:8px 0"><button class="btn full" id="sv" style="margin-bottom:8px">حفظ على الموبايل</button><button class="btn sec full" id="cl">إغلاق</button></div>';document.body.appendChild(d);d.onclick=ev=>{if(ev.target===d||ev.target.id==='cl')d.remove();if(ev.target.id==='sv')saveToPhone(ph)}})})}
 
 /* Sequence-based schedule: no weekday binding. Next workout = the day after the most recently logged program day; a missed day never skips a workout. */
 function nextDayIdx(prog,sessions){const days=prog.days||[];if(!days.length)return 0;
@@ -1111,7 +1155,7 @@ function render(){
   if(!coach){setup();return}
   document.getElementById('ttl').textContent='Coach Fawzy';
   coachNav();
-  ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,meals:mealsPage,more:morePage,lib:libPage}[view.tab]||coachHome)();
+  ({home:coachHome,clients:coachClients,client:clientPage,newclient:newClient,programs:programsPage,assign:assignPage,edit:editPage,meals:mealsPage,more:morePage,lib:libPage,subs:subsPage}[view.tab]||coachHome)();
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 handleHash();
@@ -1120,20 +1164,21 @@ window.addEventListener('hashchange',()=>{handleHash();render()});
 
 /* Back button: every screen change is a history entry, overlays too, so the phone Back goes one step back inside the app and only exits from the first (home) screen. */
 (function(){let lastKey=null,popping=false,ovs=[],skip=0;
- const K=()=>JSON.stringify(view);
+ const K=()=>JSON.stringify(view);const N=()=>((history.state&&history.state.n)||0);
  const _r=render;
- try{history.replaceState({fc:1,v:JSON.parse(K())},'');lastKey=K()}catch(e){}
+ try{history.replaceState({fc:1,n:N(),v:JSON.parse(K())},'');lastKey=K()}catch(e){}
  render=function(){const r=_r.apply(this,arguments);try{if(popping)return r;const k=K();
-  if(lastKey===null){history.replaceState({fc:1,v:JSON.parse(k)},'');lastKey=k}
-  else if(k!==lastKey){history.pushState({fc:1,v:JSON.parse(k)},'');lastKey=k}}catch(e){}return r};
+  if(lastKey===null){history.replaceState({fc:1,n:N(),v:JSON.parse(k)},'');lastKey=k}
+  else if(k!==lastKey){history.pushState({fc:1,n:N()+1,v:JSON.parse(k)},'');lastKey=k}}catch(e){}return r};
  const isOv=n=>n&&n.nodeType===1&&n.tagName==='DIV'&&/position:\s*fixed/.test(n.style.cssText)&&/inset:\s*0/.test(n.style.cssText);
- new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(n=>{if(isOv(n)){ovs.push(n);history.pushState({fc:1,ov:1},'')}});
+ new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(n=>{if(isOv(n)){ovs.push(n);history.pushState({fc:1,n:N()+1,ov:1},'')}});
   m.removedNodes.forEach(n=>{const i=ovs.indexOf(n);if(i>=0){ovs.splice(i,1);if(history.state&&history.state.ov){skip++;history.back()}}})})).observe(document.body,{childList:true});
  window.addEventListener('popstate',e=>{
   if(skip>0){skip--;return}
   if(ovs.length){const n=ovs.pop();n.remove();return}
   const st=e.state;if(st&&st.v){popping=true;try{view=st.v;lastKey=K();render()}finally{popping=false}}});
+window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}return false};
 })();
 </script>
 </body>
-                                                                                                                   </html>
+     </html>
