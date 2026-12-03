@@ -474,15 +474,16 @@ function buzz(n){try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}}
 const RT={end:0,tot:0,iv:null,ctx:null,name:'',beeps:0,pre:'راحة',q:null};
 function restSec(e){const r=String((e&&e.rest)||'').trim();let m;if((m=r.match(/^(\d+)\s*:\s*(\d{2})$/)))return +m[1]*60+ +m[2];if((m=r.match(/(\d+(?:\.\d+)?)\s*min/i)))return Math.round(m[1]*60);if((m=r.match(/(\d+)/))){const n=+m[1];return n>=10?n:n*60}return 90}
 function rtAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!RT.ctx)RT.ctx=new A();if(RT.ctx.state==='suspended')RT.ctx.resume();return RT.ctx}catch(e){return null}}
-function rtBeep(){RT.beeps++;const c=rtAudio();if(c){try{[0,.28,.56].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=i===2?1175:880;o.connect(g);g.connect(c.destination);const T=c.currentTime+t;g.gain.setValueAtTime(0.0001,T);g.gain.exponentialRampToValueAtTime(.6,T+.02);g.gain.exponentialRampToValueAtTime(.0001,T+.22);o.start(T);o.stop(T+.25)})}catch(e){}}try{navigator.vibrate&&navigator.vibrate([200,100,200,100,350])}catch(e){}}
+function rtBeep(){RT.beeps++;const c=rtAudio();if(c){try{[0,.3,.6,.9,1.2].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=i%2?1175:880;o.connect(g);g.connect(c.destination);const T=c.currentTime+t;g.gain.setValueAtTime(0.0001,T);g.gain.exponentialRampToValueAtTime(.9,T+.02);g.gain.exponentialRampToValueAtTime(.0001,T+.26);o.start(T);o.stop(T+.28)})}catch(e){}}try{navigator.vibrate&&navigator.vibrate([200,100,200,100,350])}catch(e){}}
+function rtNat(){try{if(!window.FcNative||!FcNative.restSet)return;if(!RT.end){FcNative.restCancel();return}FcNative.restSet(RT.end,RT.pre==='راحة'?'الراحة خلصت':'الإطالة خلصت',RT.name?RT.name+' · كمّل':'كمّل')}catch(e){}}
 function rtFmt(n){n=Math.max(0,Math.ceil(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function rtEl(){let el=document.getElementById('rt');if(!el){el=document.createElement('div');el.id='rt';el.setAttribute('dir','rtl');el.innerHTML='<div class="rtn"><div class="rtl"></div><div class="rtt" dir="ltr"></div></div><div class="rtbar"><i></i></div><div class="row rtbt"><button type="button" class="btn sm sec sp" id="rtm">-15 ث</button><button type="button" class="btn sm sec sp" id="rtp">+15 ث</button><button type="button" class="btn sm sp" id="rtx">تخطي</button></div>';document.body.appendChild(el);
-el.querySelector('#rtp').onclick=()=>{RT.end+=15000;RT.tot+=15;rtTick()};el.querySelector('#rtm').onclick=()=>{RT.end=Math.max(Date.now()+1000,RT.end-15000);rtTick()};el.querySelector('#rtx').onclick=rtStop}return el}
-function rtStop(){if(RT.iv){clearInterval(RT.iv);RT.iv=null}RT.end=0;const el=document.getElementById('rt');if(el)el.remove()}
+el.querySelector('#rtp').onclick=()=>{RT.end+=15000;RT.tot+=15;rtTick();rtNat()};el.querySelector('#rtm').onclick=()=>{RT.end=Math.max(Date.now()+1000,RT.end-15000);rtTick();rtNat()};el.querySelector('#rtx').onclick=rtStop}return el}
+function rtStop(){if(RT.iv){clearInterval(RT.iv);RT.iv=null}RT.end=0;rtNat();const el=document.getElementById('rt');if(el)el.remove()}
 function rtTick(){const el=document.getElementById('rt');if(!el||!RT.end)return;const left=(RT.end-Date.now())/1000;
- if(left<=0){clearInterval(RT.iv);RT.iv=null;RT.end=0;rtBeep();el.classList.add('done');if(RT.q&&RT.q.n>0){const q=RT.q;setTimeout(()=>{rtStart(q.sec,q.name+(q.side?' (الجنب التاني)':''),'إطالة');RT.q={sec:q.sec,name:q.name,side:q.side,n:q.n-1}},1200);RT.q=null;el.querySelector('.rtl').textContent=RT.pre==='راحة'?'الراحة خلصت. كمّل المجموعة الجاية':'خلصت. جهّز للي بعدها';el.querySelector('.rtt').textContent='0:00';el.querySelector('.rtbar i').style.width='0%';el.querySelector('.rtbt').style.display='none';return}el.querySelector('.rtl').textContent=RT.pre==='راحة'?'الراحة خلصت. كمّل المجموعة الجاية':'الإطالة خلصت';el.querySelector('.rtt').textContent='0:00';el.querySelector('.rtbar i').style.width='0%';el.querySelector('.rtbt').style.display='none';setTimeout(()=>{if(!RT.end){const x=document.getElementById('rt');if(x)x.remove()}},6000);return}
+ if(left<=0){clearInterval(RT.iv);RT.iv=null;RT.end=0;rtNat();rtBeep();el.classList.add('done');if(RT.q&&RT.q.n>0){const q=RT.q;setTimeout(()=>{rtStart(q.sec,q.name+(q.side?' (الجنب التاني)':''),'إطالة');RT.q={sec:q.sec,name:q.name,side:q.side,n:q.n-1}},1200);RT.q=null;el.querySelector('.rtl').textContent=RT.pre==='راحة'?'الراحة خلصت. كمّل المجموعة الجاية':'خلصت. جهّز للي بعدها';el.querySelector('.rtt').textContent='0:00';el.querySelector('.rtbar i').style.width='0%';el.querySelector('.rtbt').style.display='none';return}el.querySelector('.rtl').textContent=RT.pre==='راحة'?'الراحة خلصت. كمّل المجموعة الجاية':'الإطالة خلصت';el.querySelector('.rtt').textContent='0:00';el.querySelector('.rtbar i').style.width='0%';el.querySelector('.rtbt').style.display='none';setTimeout(()=>{if(!RT.end){const x=document.getElementById('rt');if(x)x.remove()}},6000);return}
  el.querySelector('.rtt').textContent=rtFmt(left);el.querySelector('.rtbar i').style.width=Math.min(100,left/RT.tot*100)+'%'}
-function rtStart(sec,name,pre){RT.pre=pre||'راحة';RT.q=null;rtAudio();if(RT.iv)clearInterval(RT.iv);const old=document.getElementById('rt');if(old)old.remove();RT.tot=sec;RT.end=Date.now()+sec*1000;RT.name=name||'';const el=rtEl();el.classList.remove('done');el.querySelector('.rtl').textContent=RT.pre+' · '+(name||'');el.querySelector('.rtbt').style.display='';rtTick();RT.iv=setInterval(rtTick,250);buzz(15)}
+function rtStart(sec,name,pre){RT.pre=pre||'راحة';RT.q=null;rtAudio();if(RT.iv)clearInterval(RT.iv);const old=document.getElementById('rt');if(old)old.remove();RT.tot=sec;RT.end=Date.now()+sec*1000;RT.name=name||'';const el=rtEl();el.classList.remove('done');el.querySelector('.rtl').textContent=RT.pre+' · '+(name||'');el.querySelector('.rtbt').style.display='';rtTick();RT.iv=setInterval(rtTick,250);buzz(15);rtNat()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RT.end)rtTick()});
 /* Stretch countdown (data-st = sec|passes|name|bothSides) and hold stopwatch (data-sw = exercise index): the stopwatch writes the held seconds into the next empty set box, so it is saved with the session. */
 const SW={t0:0,iv:null,ei:-1};
@@ -962,7 +963,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.41';
+const APPVER='2.42';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1387,4 +1388,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-  </html>
+                                                          </html>
