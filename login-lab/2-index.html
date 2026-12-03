@@ -94,10 +94,10 @@ const synth=u=>u.trim().toLowerCase()+'@'+EMAIL_DOMAIN;
 const validUser=u=>/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u);
 function genPass(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(10));for(let i=0;i<10;i++)s+=a[r[i]%a.length];return s}
 
-let app,authC,db,appClient,authClient;
+let app,authC,db,appClient,authClient,dbClient;
 try{
   app=initializeApp(CFG);authC=getAuth(app);db=getFirestore(app);
-  appClient=initializeApp(CFG,'client');authClient=getAuth(appClient);
+  appClient=initializeApp(CFG,'client');authClient=getAuth(appClient);dbClient=getFirestore(appClient); // client reads/writes go through the CLIENT auth, so rules are really exercised
   log('Firebase ready: '+CFG.projectId,'g');
 }catch(e){log('init failed (config pending?): '+e.message,'e')}
 
@@ -165,9 +165,16 @@ $('bReset').onclick=async()=>{
     const m=await getDocs(collection(db,'clients',curClient.id,'members'));
     await Promise.all(m.docs.map(d=>deleteDoc(d.ref)));
     log('revoked '+m.size+' binding(s)','i');
-    const u=$('uname').value.trim().toLowerCase()||('user'+String(Date.now()).slice(-4));
+    const base=$('uname').value.trim().toLowerCase()||('user'+String(Date.now()).slice(-4));
     const p=genPass();
-    await makeLogin(u,p);showCred(u,p);log('reset done, new login for '+u,'g');
+    // the old username already exists as an auth user, so try a suffixed one
+    let nu=base,err=null;
+    for(const suf of ['','b','c','d','e']){
+      try{nu=base+suf;await makeLogin(nu,p);err=null;break}
+      catch(e){err=e;if(!/email-already-in-use/.test(e.code||''))break}
+    }
+    if(err)throw err;
+    showCred(nu,p);log('reset done, new login for '+nu,'g');
   }catch(e){log('reset: '+e.message,'e')};
 };
 
@@ -180,7 +187,7 @@ $('bLogin').onclick=async()=>{
     const r=await signInWithEmailAndPassword(authClient,synth(u),p);
     const cid=r.user.displayName;
     if(!cid)throw new Error('الحساب ده مش مربوط بعميل');
-    const s=await getDocFromServer(doc(db,'clients',cid)); // server read: reset must show up immediately
+    const s=await getDocFromServer(doc(dbClient,'clients',cid)); // client-bound db + server read: reset must show up immediately
     if(!s.exists())throw new Error('مفيش بيانات للعميل ده');
     me={id:cid,...s.data()};
     $('meInfo').innerHTML='أهلاً <b dir="ltr">'+me.name+'</b> - سعرات: '+(me.kcal||'—')+' - أوزان مسجلة: '+((me.weights||[]).length);
@@ -189,15 +196,15 @@ $('bLogin').onclick=async()=>{
 };
 $('bPull').onclick=async()=>{
   try{if(!me)throw new Error('سجل دخول الأول');
-    const s=await getDocFromServer(doc(db,'clients',me.id));me={id:me.id,...s.data()}; // server read, no cache
+    const s=await getDocFromServer(doc(dbClient,'clients',me.id));me={id:me.id,...s.data()}; // client-bound db, server read
     $('meInfo').innerHTML='أهلاً <b dir="ltr">'+me.name+'</b> - سعرات: '+(me.kcal||'—')+' - أوزان مسجلة: '+((me.weights||[]).length);
     log('pull OK, weights='+(me.weights||[]).length,'g');
   }catch(e){log('pull: '+e.message,'e')};
 };
 $('bPush').onclick=async()=>{
   try{if(!me)throw new Error('سجل دخول الأول');
-    const ref=doc(db,'clients',me.id);
-    await runTransaction(db,async t=>{const s=await t.get(ref);const d=s.data();
+    const ref=doc(dbClient,'clients',me.id);
+    await runTransaction(dbClient,async t=>{const s=await t.get(ref);const d=s.data();
       const w=[...(d.weights||[]),{d:new Date().toISOString().slice(0,10),w:80,t:Date.now()}];
       t.update(ref,{weights:w,updated:Date.now()})});
     log('push OK (weight 80kg)','g');
