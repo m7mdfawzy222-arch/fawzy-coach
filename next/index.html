@@ -189,39 +189,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;lg('prom
 "use strict";
 /* Exercise library: [name, muscle group]. Images live in img/<slug>.jpg when available. */
 /* Built-in coach templates: standard splits using library exercises. */
-const TPLS=[
-{id:'tpl-ppl',name:'Push Pull Legs - 6 days',days:[
- {name:'Push A',ex:[{n:'Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Incline Dumbbell Press',sets:3,reps:'8-10',rest:'90'},{n:'Dumbbell Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Dumbbell Lateral Raise',sets:3,reps:'12-15',rest:'60'},{n:'Triceps Pushdown',sets:3,reps:'10-12',rest:'60'},{n:'Overhead Triceps Extension',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Pull A',ex:[{n:'Wide Grip Lat Pulldown',sets:4,reps:'8-10',rest:'90'},{n:'Seated Cable Row',sets:3,reps:'10-12',rest:'90'},{n:'Face Pull',sets:3,reps:'12-15',rest:'60'},{n:'Barbell Curl',sets:3,reps:'8-10',rest:'60'},{n:'Hammer Curl',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Legs A',ex:[{n:'Barbell Squat',sets:4,reps:'6-8',rest:'150'},{n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120'},{n:'Leg Press',sets:3,reps:'10-12',rest:'120'},{n:'Seated Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Standing Calf Raise',sets:4,reps:'12-15',rest:'60'},{n:'Plank',sets:3,reps:'45s',rest:'60'}]},
- {name:'Push B',ex:[{n:'Incline Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Machine Chest Press',sets:3,reps:'8-10',rest:'90'},{n:'Machine Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Cable Lateral Raise',sets:3,reps:'12-15',rest:'60'},{n:'Rope Pushdown',sets:3,reps:'10-12',rest:'60'},{n:'Triceps Dips',sets:3,reps:'8-10',rest:'90'}]},
- {name:'Pull B',ex:[{n:'Pull Up',sets:4,reps:'6-10',rest:'120'},{n:'Barbell Row',sets:4,reps:'8-10',rest:'90'},{n:'Reverse Pec Deck',sets:3,reps:'12-15',rest:'60'},{n:'EZ Bar Curl',sets:3,reps:'8-10',rest:'60'},{n:'Incline Dumbbell Curl',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Legs B',ex:[{n:'Hack Squat',sets:4,reps:'8-10',rest:'120'},{n:'Stiff Leg Deadlift',sets:3,reps:'8-10',rest:'120'},{n:'Leg Extension',sets:3,reps:'10-12',rest:'90'},{n:'Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Seated Calf Raise',sets:4,reps:'12-15',rest:'60'},{n:'Hanging Leg Raise',sets:3,reps:'10-12',rest:'60'}]}]},
-{id:'tpl-arnold',name:'Arnold Split - 3 days',days:[
- {name:'Chest & Back',ex:[{n:'Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Pull Up',sets:4,reps:'8-10',rest:'90'},{n:'Dumbbell Fly',sets:3,reps:'10-12',rest:'60'},{n:'Barbell Row',sets:3,reps:'8-10',rest:'90'},{n:'Dips',sets:3,reps:'8-10',rest:'90'},{n:'Straight Arm Pulldown',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Shoulders & Arms',ex:[{n:'Barbell Shoulder Press',sets:4,reps:'6-8',rest:'120'},{n:'Dumbbell Lateral Raise',sets:3,reps:'10-12',rest:'60'},{n:'Rear Delt Fly',sets:3,reps:'12-15',rest:'60'},{n:'Barbell Curl',sets:3,reps:'8-10',rest:'60'},{n:'Preacher Curl',sets:3,reps:'10-12',rest:'60'},{n:'Skull Crusher',sets:3,reps:'10-12',rest:'60'},{n:'Triceps Pushdown',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Legs & Calves',ex:[{n:'Barbell Squat',sets:4,reps:'8',rest:'150'},{n:'Leg Press',sets:3,reps:'10',rest:'120'},{n:'Stiff Leg Deadlift',sets:3,reps:'10-12',rest:'120'},{n:'Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Standing Calf Raise',sets:4,reps:'12-15',rest:'60'},{n:'Seated Calf Raise',sets:3,reps:'15-20',rest:'60'}]}]},
-{id:'tpl-bro',name:'Bro Split - 5 days',days:[
- {name:'Chest',ex:[{n:'Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Incline Dumbbell Press',sets:3,reps:'8-10',rest:'90'},{n:'Machine Chest Press',sets:3,reps:'8-10',rest:'90'},{n:'Cable Crossover',sets:3,reps:'12-15',rest:'60'},{n:'Push Up',sets:2,reps:'AMRAP',rest:'60'}]},
- {name:'Back',ex:[{n:'Deadlift',sets:4,reps:'5-6',rest:'180'},{n:'Wide Grip Lat Pulldown',sets:4,reps:'8-10',rest:'90'},{n:'Seated Cable Row',sets:3,reps:'10-12',rest:'90'},{n:'One Arm Dumbbell Row',sets:3,reps:'10-12',rest:'90'},{n:'Back Extension',sets:3,reps:'12-15',rest:'60'}]},
- {name:'Shoulders',ex:[{n:'Dumbbell Shoulder Press',sets:4,reps:'8-10',rest:'90'},{n:'Dumbbell Lateral Raise',sets:4,reps:'12-15',rest:'60'},{n:'Rear Delt Fly',sets:3,reps:'12-15',rest:'60'},{n:'Front Raise',sets:3,reps:'10-12',rest:'60'},{n:'Dumbbell Shrug',sets:3,reps:'12-15',rest:'60'}]},
- {name:'Arms',ex:[{n:'Barbell Curl',sets:3,reps:'8-10',rest:'60'},{n:'Close Grip Bench Press',sets:3,reps:'8-10',rest:'90'},{n:'Hammer Curl',sets:3,reps:'10-12',rest:'60'},{n:'Triceps Pushdown',sets:3,reps:'10-12',rest:'60'},{n:'Concentration Curl',sets:3,reps:'10-12',rest:'60'},{n:'Cable Overhead Triceps Extension',sets:3,reps:'10-12',rest:'60'},{n:'Wrist Curl',sets:3,reps:'12-15',rest:'45'}]},
- {name:'Legs',ex:[{n:'Barbell Squat',sets:4,reps:'6-8',rest:'150'},{n:'Leg Press',sets:4,reps:'10-12',rest:'120'},{n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120'},{n:'Leg Extension',sets:3,reps:'10-12',rest:'90'},{n:'Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Standing Calf Raise',sets:4,reps:'12-15',rest:'60'}]}]},
-{id:'tpl-ul',name:'Upper Lower - 4 days',days:[
- {name:'Upper A',ex:[{n:'Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Wide Grip Lat Pulldown',sets:4,reps:'8-10',rest:'90'},{n:'Dumbbell Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Seated Cable Row',sets:3,reps:'10-12',rest:'90'},{n:'Triceps Pushdown',sets:3,reps:'10-12',rest:'60'},{n:'Barbell Curl',sets:3,reps:'8-10',rest:'60'}]},
- {name:'Lower A',ex:[{n:'Barbell Squat',sets:4,reps:'6-8',rest:'150'},{n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120'},{n:'Leg Extension',sets:3,reps:'10-12',rest:'90'},{n:'Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Standing Calf Raise',sets:4,reps:'12-15',rest:'60'},{n:'Plank',sets:3,reps:'45s',rest:'60'}]},
- {name:'Upper B',ex:[{n:'Incline Barbell Bench Press',sets:4,reps:'6-8',rest:'120'},{n:'Pull Up',sets:4,reps:'8-10',rest:'120'},{n:'Machine Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'One Arm Dumbbell Row',sets:3,reps:'10-12',rest:'90'},{n:'Rope Pushdown',sets:3,reps:'10-12',rest:'60'},{n:'Hammer Curl',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Lower B',ex:[{n:'Deadlift',sets:4,reps:'5-6',rest:'180'},{n:'Leg Press',sets:4,reps:'10-12',rest:'120'},{n:'Stiff Leg Deadlift',sets:3,reps:'10-12',rest:'120'},{n:'Seated Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Seated Calf Raise',sets:4,reps:'12-15',rest:'60'},{n:'Hanging Leg Raise',sets:3,reps:'10-12',rest:'60'}]}]},
-{id:'tpl-fb',name:'Full Body - 3 days',days:[
- {name:'Full Body A',ex:[{n:'Barbell Squat',sets:3,reps:'6-8',rest:'150'},{n:'Barbell Bench Press',sets:3,reps:'8-10',rest:'90'},{n:'Seated Cable Row',sets:3,reps:'10-12',rest:'90'},{n:'Dumbbell Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Plank',sets:3,reps:'45s',rest:'60'}]},
- {name:'Full Body B',ex:[{n:'Deadlift',sets:3,reps:'5-6',rest:'180'},{n:'Incline Dumbbell Press',sets:3,reps:'8-10',rest:'90'},{n:'Wide Grip Lat Pulldown',sets:3,reps:'10-12',rest:'90'},{n:'Walking Lunge',sets:3,reps:'10-12',rest:'90'},{n:'Hanging Leg Raise',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Full Body C',ex:[{n:'Leg Press',sets:3,reps:'10-12',rest:'120'},{n:'Machine Chest Press',sets:3,reps:'8-10',rest:'90'},{n:'Barbell Row',sets:3,reps:'8-10',rest:'90'},{n:'Dumbbell Lateral Raise',sets:3,reps:'12-15',rest:'60'},{n:'Barbell Curl',sets:3,reps:'10-12',rest:'60'},{n:'Triceps Pushdown',sets:3,reps:'10-12',rest:'60'}]}]},
-{id:'tpl-antpost',name:'Anterior Posterior - 4 days',days:[
- {name:'Anterior A',ex:[{n:'Barbell Squat',sets:4,reps:'6-8',rest:'150'},{n:'Barbell Bench Press',sets:4,reps:'8-10',rest:'90'},{n:'Dumbbell Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Leg Extension',sets:3,reps:'10-12',rest:'90'},{n:'Crunch',sets:3,reps:'12-15',rest:'45'}]},
- {name:'Posterior A',ex:[{n:'Deadlift',sets:4,reps:'5-6',rest:'180'},{n:'Wide Grip Lat Pulldown',sets:4,reps:'8-10',rest:'90'},{n:'Seated Cable Row',sets:3,reps:'10-12',rest:'90'},{n:'Leg Curl',sets:3,reps:'10-12',rest:'90'},{n:'Standing Calf Raise',sets:4,reps:'12-15',rest:'60'}]},
- {name:'Anterior B',ex:[{n:'Leg Press',sets:4,reps:'10-12',rest:'120'},{n:'Incline Dumbbell Press',sets:4,reps:'8-10',rest:'90'},{n:'Machine Shoulder Press',sets:3,reps:'8-10',rest:'90'},{n:'Dumbbell Lateral Raise',sets:3,reps:'12-15',rest:'60'},{n:'Hanging Leg Raise',sets:3,reps:'10-12',rest:'60'}]},
- {name:'Posterior B',ex:[{n:'Romanian Deadlift',sets:4,reps:'8-10',rest:'120'},{n:'Pull Up',sets:4,reps:'8-10',rest:'120'},{n:'Barbell Row',sets:3,reps:'8-10',rest:'90'},{n:'Back Extension',sets:3,reps:'12-15',rest:'60'},{n:'Seated Calf Raise',sets:4,reps:'12-15',rest:'60'}]}]}
-];
+const TPLS=[];
 TPLS.push({id:'tpl-own',name:'Mohamed own program (PDF v11)',sched:['1','2','r','0','3','r','0'],days:[
 {name:'Chest + Back (Sat / Wed)',ex:[{n:'Incline Chest Press',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'72% of 1RM (Machine, upper chest)'},
   {n:'Low-to-High Cable Fly',sets:3,reps:'12-15',rest:'90',tempo:'3-1-1',note:'60% of 1RM (upper chest) Last set to failure.'},
@@ -260,6 +228,57 @@ TPLS.push({id:'tpl-own',name:'Mohamed own program (PDF v11)',sched:['1','2','r',
   {n:'Romanian Deadlift',sets:3,reps:'8-10',rest:'120',tempo:'3-1-1',note:'65% of 1RM. Thursday only, added at the end.'},
   {n:'Leg Curl',sets:2,reps:'12',rest:'90',tempo:'3-1-1',note:'60% of 1RM. Thursday only, added at the end.'}],warm:['Treadmill - 10 min (light cardio)'],dyn:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm'],cardio:['Treadmill - Flat Brisk Walk: 25 min right after weights, speed 5.5-6 km/h, no incline']}]});
 const DEFSEC={up:{warm:['Treadmill - 10 min (light cardio)'],dyn:['Arm Circles - 30 sec', 'Band Pull-Aparts - x15', 'Scap Push-Ups - x10', 'Cat-Cow - x8', 'Thoracic Rotations - x8 each side'],stat:['Doorway Chest Stretch - 30 sec', 'Lat Stretch - 30 sec', 'Cross-Body Shoulder Stretch - 30 sec each arm', 'Overhead Triceps Stretch - 30 sec each arm', 'Wall Biceps Stretch - 30 sec each arm']},lg:{warm:['Treadmill - 10 min (light cardio)'],dyn:['Leg Swings - x10 each leg', 'Walking Lunges - x10', 'Bodyweight Squats - x12'],stat:['Hamstring Stretch - 30 sec each leg', 'Quad Stretch - 30 sec each leg', 'Calf Stretch - 30 sec each leg']}};
+/* Built-in templates v2 (2.36): every day has warm-up, dynamic stretches, static stretches and flat cardio, in the same order as the coach's own plan. */
+(()=>{const WK={warm:['Treadmill - 10 min (light cardio)']},FB={dyn:['Arm Circles - 30 sec','Cat-Cow - x8','Leg Swings - x10 each leg','Bodyweight Squats - x12'],stat:['Doorway Chest Stretch - 30 sec','Lat Stretch - 30 sec','Hamstring Stretch - 30 sec each leg','Quad Stretch - 30 sec each leg']};
+const KD={dyn:['Arm Circles - 30 sec','Leg Swings - x8 each leg','Bodyweight Squats - x8'],stat:['Hamstring Stretch - 20 sec each leg','Quad Stretch - 20 sec each leg','Calf Stretch - 20 sec each leg']};
+const CD=['Treadmill - Flat Brisk Walk: 15 min right after weights, speed 5-5.5 km/h, no incline'];
+const D=(name,k,ex,cardio)=>{const q=k==='fb'?FB:k==='kd'?KD:DEFSEC[k];return{name,ex:ex.map(x=>{const o={n:x[0],sets:x[1],reps:x[2],rest:String(x[3])};if(x[4])o.note=x[4];return o}),warm:WK.warm.slice(),dyn:q.dyn.slice(),stat:q.stat.slice(),cardio:cardio||CD.slice()}};
+const U='up',L='lg',F='fb';
+TPLS.unshift(
+{id:'tpl-ppl2',name:'Push Pull Legs - 6 days',days:[
+D('Push A',U,[['Barbell Bench Press',4,'6-8',120],['Incline Dumbbell Press',3,'8-10',90],['Dumbbell Shoulder Press',3,'8-10',90],['Dumbbell Lateral Raise',3,'12-15',60],['Triceps Pushdown',3,'10-12',60],['Cable Overhead Triceps Extension',3,'10-12',60]]),
+D('Pull A',U,[['Wide Grip Lat Pulldown',4,'8-10',90],['Seated Cable Row',3,'10-12',90],['Face Pull',3,'12-15',60],['Barbell Curl',3,'8-10',60],['Hammer Curl',3,'10-12',60]]),
+D('Legs A',L,[['Barbell Squat',4,'6-8',150],['Romanian Deadlift',3,'8-10',120],['Leg Press',3,'10-12',120],['Seated Leg Curl',3,'10-12',90],['Standing Calf Raise',4,'12-15',60],['Cable Rope Crunch',3,'12-15',60]]),
+D('Push B',U,[['Incline Barbell Bench Press',4,'6-8',120],['Machine Chest Press',3,'8-10',90],['Machine Shoulder Press',3,'8-10',90],['Cable Lateral Raise',3,'12-15',60],['Rope Pushdown',3,'10-12',60],['Dips',3,'8-10',90]]),
+D('Pull B',U,[['Pull Up',4,'6-10',120],['Barbell Row',4,'8-10',90],['Reverse Pec Deck',3,'12-15',60],['EZ Bar Curl',3,'8-10',60],['Incline Dumbbell Curl',3,'10-12',60]]),
+D('Legs B',L,[['Hack Squat',4,'8-10',120],['Stiff Leg Deadlift',3,'8-10',120],['Leg Extension',3,'10-12',90],['Leg Curl',3,'10-12',90],['Seated Calf Raise',4,'12-15',60],['Hanging Leg Raise',3,'10-12',60]])]},
+{id:'tpl-cbl3',name:'Chest + Back / Shoulders + Arms / Legs - 3 days',days:[
+D('Chest + Back',U,[['Barbell Bench Press',4,'6-8',120],['Pull Up',4,'8-10',90],['Dumbbell Fly',3,'10-12',60],['Barbell Row',3,'8-10',90],['Dips',3,'8-10',90],['Straight Arm Pulldown',3,'10-12',60]]),
+D('Shoulders + Arms',U,[['Barbell Shoulder Press',4,'6-8',120],['Dumbbell Lateral Raise',3,'10-12',60],['Rear Delt Fly',3,'12-15',60],['Barbell Curl',3,'8-10',60],['Preacher Curl',3,'10-12',60],['Skull Crusher',3,'10-12',60],['Triceps Pushdown',3,'10-12',60]]),
+D('Legs + Calves',L,[['Barbell Squat',4,'8',150],['Leg Press',3,'10',120],['Stiff Leg Deadlift',3,'10-12',120],['Leg Curl',3,'10-12',90],['Standing Calf Raise',4,'12-15',60],['Seated Calf Raise',3,'15-20',60]])]},
+{id:'tpl-split5',name:'Muscle Group Split - 5 days',days:[
+D('Chest',U,[['Barbell Bench Press',4,'6-8',120],['Incline Dumbbell Press',3,'8-10',90],['Machine Chest Press',3,'8-10',90],['Cable Crossover',3,'12-15',60],['Push Up',2,'AMRAP',60]]),
+D('Back',U,[['Deadlift',4,'5-6',180],['Wide Grip Lat Pulldown',4,'8-10',90],['Seated Cable Row',3,'10-12',90],['One Arm Dumbbell Row',3,'10-12',90],['Back Extension (Erector Spinae)',3,'12-15',60]]),
+D('Shoulders',U,[['Dumbbell Shoulder Press',4,'8-10',90],['Dumbbell Lateral Raise',4,'12-15',60],['Rear Delt Fly',3,'12-15',60],['Front Raise',3,'10-12',60],['Dumbbell Shrug',3,'12-15',60]]),
+D('Arms',U,[['Barbell Curl',3,'8-10',60],['Close Grip Bench Press',3,'8-10',90],['Hammer Curl',3,'10-12',60],['Triceps Pushdown',3,'10-12',60],['Concentration Curl',3,'10-12',60],['Cable Overhead Triceps Extension',3,'10-12',60],['Wrist Curl',3,'12-15',45]]),
+D('Legs',L,[['Barbell Squat',4,'6-8',150],['Leg Press',4,'10-12',120],['Romanian Deadlift',3,'8-10',120],['Leg Extension',3,'10-12',90],['Leg Curl',3,'10-12',90],['Standing Calf Raise',4,'12-15',60]])]},
+{id:'tpl-ul4',name:'Upper Lower - 4 days',days:[
+D('Upper A',U,[['Barbell Bench Press',4,'6-8',120],['Wide Grip Lat Pulldown',4,'8-10',90],['Dumbbell Shoulder Press',3,'8-10',90],['Seated Cable Row',3,'10-12',90],['Triceps Pushdown',3,'10-12',60],['Barbell Curl',3,'8-10',60]]),
+D('Lower A',L,[['Barbell Squat',4,'6-8',150],['Romanian Deadlift',3,'8-10',120],['Leg Extension',3,'10-12',90],['Leg Curl',3,'10-12',90],['Standing Calf Raise',4,'12-15',60],['Plank',3,'45 sec',60]]),
+D('Upper B',U,[['Incline Barbell Bench Press',4,'6-8',120],['Pull Up',4,'8-10',120],['Machine Shoulder Press',3,'8-10',90],['One Arm Dumbbell Row',3,'10-12',90],['Rope Pushdown',3,'10-12',60],['Hammer Curl',3,'10-12',60]]),
+D('Lower B',L,[['Deadlift',4,'5-6',180],['Leg Press',4,'10-12',120],['Stiff Leg Deadlift',3,'10-12',120],['Seated Leg Curl',3,'10-12',90],['Seated Calf Raise',4,'12-15',60],['Hanging Leg Raise',3,'10-12',60]])]},
+{id:'tpl-fb3',name:'Full Body - 3 days',days:[
+D('Full Body A',F,[['Barbell Squat',3,'6-8',150],['Barbell Bench Press',3,'8-10',90],['Seated Cable Row',3,'10-12',90],['Dumbbell Shoulder Press',3,'8-10',90],['Plank',3,'45 sec',60]]),
+D('Full Body B',F,[['Deadlift',3,'5-6',180],['Incline Dumbbell Press',3,'8-10',90],['Wide Grip Lat Pulldown',3,'10-12',90],['Walking Lunge',3,'10-12',90],['Hanging Leg Raise',3,'10-12',60]]),
+D('Full Body C',F,[['Leg Press',3,'10-12',120],['Machine Chest Press',3,'8-10',90],['Barbell Row',3,'8-10',90],['Dumbbell Lateral Raise',3,'12-15',60],['Barbell Curl',3,'10-12',60],['Triceps Pushdown',3,'10-12',60]])]},
+{id:'tpl-ap4',name:'Anterior Posterior - 4 days',days:[
+D('Anterior A',L,[['Barbell Squat',4,'6-8',150],['Barbell Bench Press',4,'8-10',90],['Dumbbell Shoulder Press',3,'8-10',90],['Leg Extension',3,'10-12',90],['Cable Rope Crunch',3,'12-15',60]]),
+D('Posterior A',U,[['Deadlift',4,'5-6',180],['Wide Grip Lat Pulldown',4,'8-10',90],['Seated Cable Row',3,'10-12',90],['Leg Curl',3,'10-12',90],['Standing Calf Raise',4,'12-15',60]]),
+D('Anterior B',L,[['Leg Press',4,'10-12',120],['Incline Dumbbell Press',4,'8-10',90],['Machine Shoulder Press',3,'8-10',90],['Dumbbell Lateral Raise',3,'12-15',60],['Hanging Leg Raise',3,'10-12',60]]),
+D('Posterior B',U,[['Romanian Deadlift',4,'8-10',120],['Pull Up',4,'8-10',120],['Barbell Row',3,'8-10',90],['Back Extension (Erector Spinae)',3,'12-15',60],['Seated Calf Raise',4,'12-15',60]])]},
+{id:'tpl-kids',name:'Kids 6-12 - Fun Bodyweight - 3 days',days:[
+D('Day 1',  'kd',[['Bodyweight Squats',2,'8-10',60,'Form first. Knees in line with toes. Light and fun, no heavy loads.'],['Push Up',2,'5-8',60,'On knees if needed. Straight back.'],['Plank',2,'10-20 sec',60],['Walking Lunge',2,'6 each leg',60]],['Jump Rope']),
+D('Day 2','kd',[['Glute Bridge',2,'8-10',60,'Squeeze at the top. Slow and controlled.'],['Band Pull-Aparts',2,'10-12',60,'Light band only.'],['Bodyweight Squats',2,'8-10',60],['Plank',2,'10-20 sec',60]],['Jump Rope']),
+D('Day 3','kd',[['Walking Lunge',2,'6 each leg',60,'Small steps, keep balance.'],['Push Up',2,'5-8',60,'On knees if needed.'],['Glute Bridge',2,'8-10',60],['Cat-Cow',2,'8',45,'Slow breathing.']],['Jump Rope'])]},
+{id:'tpl-beg3',name:'Beginner Machines - 3 days',days:[
+D('Full Body A',F,[['Leg Press',3,'12-15',90,'Light weight. Learn the movement first.'],['Machine Chest Press',3,'10-12',90],['Lat Pulldown',3,'10-12',90],['Machine Shoulder Press',2,'10-12',90],['Cable Rope Crunch',2,'12-15',60]],['Treadmill - Flat Brisk Walk: 15 min, speed 4.5-5 km/h, no incline']),
+D('Full Body B',F,[['Hack Squat',3,'12-15',90],['Seated Cable Row',3,'10-12',90],['Incline Machine Press',3,'10-12',90],['Seated Leg Curl',3,'12-15',90],['Plank',2,'20-30 sec',60]],['Treadmill - Flat Brisk Walk: 15 min, speed 4.5-5 km/h, no incline']),
+D('Full Body C',F,[['Leg Press',3,'12-15',90],['Pec Deck Fly',2,'12-15',60],['Chest-Supported Row',3,'10-12',90],['Leg Extension',2,'12-15',60],['Dumbbell Lateral Raise',2,'12-15',60]],['Treadmill - Flat Brisk Walk: 15 min, speed 4.5-5 km/h, no incline'])]},
+{id:'tpl-low3',name:'Low-Impact, Easy on Joints - 3 days',days:[
+D('Full Body A',F,[['Leg Press',3,'12-15',90,'Light weight, pain-free range. Stop if anything hurts.'],['Machine Chest Press',3,'12-15',90],['Seated Cable Row',3,'12-15',90],['Glute Bridge',2,'12-15',60],['Plank',2,'20-30 sec',60]],['Stationary Bike - 15 min easy pace']),
+D('Full Body B',F,[['Goblet Squat',2,'10-12',90,'Use a bench or box if needed. Pain-free range.'],['Machine Shoulder Press',2,'12-15',90],['Lat Pulldown',3,'12-15',90],['Seated Leg Curl',2,'12-15',60],['Cable Rope Crunch',2,'12-15',60]],['Elliptical - 15 min easy pace']),
+D('Full Body C',F,[['Leg Press',3,'12-15',90],['Pec Deck Fly',2,'12-15',60],['Chest-Supported Row',3,'12-15',90],['Hip Extension',2,'12-15',60],['Plank',2,'20-30 sec',60]],['Stationary Bike - 15 min easy pace'])]}
+);})();
 /* Stretch library + cardio types (spec: coach picks stretch with hold seconds + sets; coach sets cardio type/speed/duration). Stored as plain strings in d.stat / d.cardio so links, sync and client rendering stay compatible. */
 const STRETCHES=[['Doorway Chest Stretch','علوي',30,1],['Lat Stretch','علوي',30,1],['Cross-Body Shoulder Stretch','علوي',30,1],['Overhead Triceps Stretch','علوي',30,1],['Wall Biceps Stretch','علوي',30,1],['Upper Trapezius Stretch','علوي',30,1],['Levator Scapulae Stretch','علوي',30,1],['Neck Side Stretch','علوي',20,1],["Child's Pose",'علوي',30,1],['Cobra Stretch','علوي',20,1],['Forearm Wrist Stretch','علوي',20,1],['Hamstring Stretch','رجل',30,1],['Quad Stretch','رجل',30,1],['Calf Stretch','رجل',30,1],['Hip Flexor Stretch','رجل',30,1],['Glute Stretch','رجل',30,1],['Butterfly Stretch','رجل',30,1],['Pigeon Stretch','رجل',30,1],['Adductor Stretch','رجل',30,1],['IT Band Stretch','رجل',30,1],['Standing Side Stretch','جسم كامل',20,1],['Spinal Twist Stretch','جسم كامل',20,1],['Downward Dog Hold','جسم كامل',30,1]].map(a=>({n:a[0],g:a[1],sec:a[2],sets:a[3]}));
 const CARDIO_T=['Treadmill Walk','Treadmill Incline Walk','Treadmill Run','Outdoor Walk','Outdoor Run','Cycling','Elliptical','StairMaster','Rowing','Swimming','Jump Rope'];
@@ -400,7 +419,11 @@ function dedupeTpl(){ if(!coach||!coach.programs)return 0; coach.gone=coach.gone
     drop.forEach(x=>{ coach.clients.forEach(c=>{if(c.programId===x.id)c.programId=k0.id});
       coach.programs.splice(coach.programs.indexOf(x),1); if(!coach.gone.includes(x.id))coach.gone.push(x.id); rm++ }) });
   return rm }
-function seedTplPrograms(){ if(!coach)return; coach.programs=coach.programs||[]; coach.gone=coach.gone||[]; let add=dedupeTpl();
+const OLDTPL={"tpl-ppl":"1kem61f","tpl-arnold":"1eijej6","tpl-bro":"uaxeyo","tpl-ul":"10ogfap","tpl-fb":"1mzgq3a","tpl-antpost":"1res6uj"},NEWOF={'tpl-ppl':'tpl-ppl2','tpl-arnold':'tpl-cbl3','tpl-bro':'tpl-split5','tpl-ul':'tpl-ul4','tpl-fb':'tpl-fb3','tpl-antpost':'tpl-ap4'};
+function migTpl(){ if(!coach||!coach.programs)return 0; coach.gone=coach.gone||[]; const hs=x=>{let h=5381,t=JSON.stringify(x);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}; let n=0;
+  coach.programs.slice().forEach(p=>{ if(p.owner||!OLDTPL[p.tpl]||hs([p.name,p.days])!==OLDTPL[p.tpl])return; /* untouched old built-in copy only; edited ones and client copies stay */
+    if(coach.clients.some(c=>c.programId===p.id))return; /* assigned to a client: never touched */ coach.programs.splice(coach.programs.indexOf(p),1); if(!coach.gone.includes(p.id))coach.gone.push(p.id); n++ }); return n }
+function seedTplPrograms(){ if(!coach)return; coach.programs=coach.programs||[]; coach.gone=coach.gone||[]; let add=dedupeTpl()+migTpl();
   if(!coach.noSeed)TPLS.forEach(t=>{ if(coach.programs.some(x=>x.tpl===t.id)||coach.gone.includes(t.id))return; const q=JSON.parse(JSON.stringify(t)); q.id=t.id; q.tpl=t.id; q.owner=null; coach.programs.push(q); add++ });
   if(add)save(); }
 function save(){ if(coach)touchMods(); if(coach) store.set('fc_coach',coach); if(coach&&window.SYNC)ensureWatch(); if(me&&!me.own) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
@@ -830,7 +853,7 @@ function enterOwn(){ensureOwn();_realMe=me;me=coach.own;go({tab:'today'})}
 function exitOwn(){me=_realMe;_realMe=null;go({tab:'home'})}
 function programsPage(){
   app.innerHTML='<div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">قوالب (اختياري)</h3><button class="btn sm" id="np">+ برنامج</button></div>'+
-  (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' أيام</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-as="'+p.id+'">تعيين لأكتر من عميل</button><button class="btn sm sec" data-ed="'+p.id+'">تعديل</button>'+(p.tpl?'<button class="btn sm sec" data-rs="'+p.id+'">استعادة الأصلي</button>':'')+'</div></div>').join('')||'<div class="empty">مفيش برامج</div>');
+  (coach.programs.filter(p=>!p.owner).map(p=>'<div class="card"><div class="row"><b class="sp">'+esc(p.name)+'</b><span class="pill">'+p.days.length+' أيام</span></div><div class="mut tag" style="direction:ltr;text-align:left;margin:6px 0">'+p.days.map(d=>esc(d.name)+' ('+d.ex.length+')').join(' · ')+'</div><div class="row" style="gap:6px"><button class="btn sm" style="flex:2" data-as="'+p.id+'">تعيين لعملاء</button><button class="btn sm sec" style="flex:1" data-ed="'+p.id+'">تعديل</button>'+(p.tpl?'<button class="btn sm sec" style="flex:1" data-rs="'+p.id+'">الأصلي</button>':'')+'</div></div>').join('')||'<div class="empty">مفيش برامج</div>');
   document.getElementById('np').onclick=()=>go({tab:'edit',id:null});
   app.insertAdjacentHTML('beforeend','<div style="height:14px"></div><button class="btn sec full" id="dall">مسح كل البرامج</button><div style="height:8px"></div><button class="btn sec full" id="rall">رجّع البرامج الجاهزة</button>');
   document.getElementById('dall').onclick=()=>{const used=new Set(coach.clients.map(c=>c.programId).filter(Boolean));const lib=coach.programs.filter(p=>!p.owner);const del=lib.filter(p=>!used.has(p.id));
@@ -841,7 +864,7 @@ function programsPage(){
   document.getElementById('rall').onclick=()=>{coach.noSeed=false;coach.gone=(coach.gone||[]).filter(id=>!TPLS.some(t=>t.id===id));seedTplPrograms();save();toast('اترجعت البرامج الجاهزة');go({tab:'programs'})};
   app.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>go({tab:'assign',id:b.dataset.as}));
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>go({tab:'edit',id:b.dataset.ed}));
-  app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const q=coach.programs.find(x=>x.id===b.dataset.rs);const t=q&&TPLS.find(x=>x.id===q.tpl);if(!t)return;if(!confirm('استعادة "'+t.name+'" زي ما كان أصلًا؟ التعديلات اللي عملتها على النسخة دي هتتبدل.'))return;const keep=q.id;const fresh=JSON.parse(JSON.stringify(t));fresh.id=keep;fresh.tpl=t.id;fresh.owner=null;coach.programs[coach.programs.findIndex(x=>x.id===keep)]=fresh;save();toast('اتاستعد الأصلي');render()});
+  app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const q=coach.programs.find(x=>x.id===b.dataset.rs);const t=q&&(TPLS.find(x=>x.id===q.tpl)||TPLS.find(x=>x.id===NEWOF[q.tpl]));if(!t)return;if(!confirm('استعادة "'+t.name+'" زي ما كان أصلًا؟ التعديلات اللي عملتها على النسخة دي هتتبدل.'))return;const keep=q.id;const fresh=JSON.parse(JSON.stringify(t));fresh.id=keep;fresh.tpl=q.tpl;fresh.owner=null;coach.programs[coach.programs.findIndex(x=>x.id===keep)]=fresh;save();toast('اتاستعد الأصلي');render()});
 }
 function assignPage(){
   const p=coach.programs.find(x=>x.id===view.id);
@@ -996,7 +1019,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.36';
+const APPVER='2.37';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1402,4 +1425,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-</html>
+ </html>
