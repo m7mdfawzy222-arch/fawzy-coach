@@ -82,7 +82,7 @@ button.sm{padding:7px 12px;min-height:38px;font-size:14px}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,getDocs,collection,writeBatch,runTransaction,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,getDocFromServer,setDoc,updateDoc,deleteDoc,getDocs,collection,writeBatch,runTransaction,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // LAB config - filled after the fawzy-coach-lab project is created.
 const CFG=window.LABCFG||{apiKey:'AIzaSyCFIY8XD0U-rptOYPw_EouhplUuhRYRPng',authDomain:'fawzy-coach-lab.firebaseapp.com',projectId:'fawzy-coach-lab',storageBucket:'fawzy-coach-lab.firebasestorage.app',messagingSenderId:'518039967931',appId:'1:518039967931:web:622775fe90edd81bdb719e'};
@@ -180,7 +180,7 @@ $('bLogin').onclick=async()=>{
     const r=await signInWithEmailAndPassword(authClient,synth(u),p);
     const cid=r.user.displayName;
     if(!cid)throw new Error('الحساب ده مش مربوط بعميل');
-    const s=await getDoc(doc(db,'clients',cid));
+    const s=await getDocFromServer(doc(db,'clients',cid)); // server read: reset must show up immediately
     if(!s.exists())throw new Error('مفيش بيانات للعميل ده');
     me={id:cid,...s.data()};
     $('meInfo').innerHTML='أهلاً <b dir="ltr">'+me.name+'</b> - سعرات: '+(me.kcal||'—')+' - أوزان مسجلة: '+((me.weights||[]).length);
@@ -189,7 +189,7 @@ $('bLogin').onclick=async()=>{
 };
 $('bPull').onclick=async()=>{
   try{if(!me)throw new Error('سجل دخول الأول');
-    const s=await getDoc(doc(db,'clients',me.id));me={id:me.id,...s.data()};
+    const s=await getDocFromServer(doc(db,'clients',me.id));me={id:me.id,...s.data()}; // server read, no cache
     $('meInfo').innerHTML='أهلاً <b dir="ltr">'+me.name+'</b> - سعرات: '+(me.kcal||'—')+' - أوزان مسجلة: '+((me.weights||[]).length);
     log('pull OK, weights='+(me.weights||[]).length,'g');
   }catch(e){log('pull: '+e.message,'e')};
