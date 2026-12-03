@@ -1,0 +1,64 @@
+/* Look A2 "Rail" in the website palette (warm black + orange #FF6B1A). Style layer only. No feature code. */
+:root{--bg:#080604;--bg2:#0e0a06;--card:#080604;--card2:#140f0a;--line:#2a1f14;--line2:#3a2a1c;--tx:#fbf5ee;--mut:#a29686;--ac:#FF6B1A;--ac2:#FF6B1A;--acd:#120800;--grad:linear-gradient(#FF6B1A,#FF6B1A);--r:4px;--sh:none}
+html,body{background:#080604;font-family:'Cairo','InterApp',system-ui,sans-serif;letter-spacing:0}
+body{background:#080604!important;padding-right:58px;padding-bottom:84px;max-width:none}
+body::before{display:none!important}
+header{background:#080604;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #2a1f14;padding:14px 16px 10px;box-shadow:none}
+header svg.lg{display:none}
+header h1{font-size:26px;font-weight:900;line-height:1.22;letter-spacing:-.01em}
+header #slg{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;color:#FF6B1A;order:-1}
+header .sp{display:flex;flex-direction:column}
+main{padding:10px 16px}
+/* rail instead of bottom bar */
+nav{position:fixed;top:0;bottom:0;right:0;left:auto;width:58px;max-width:58px;margin:0;border-radius:0!important;border:0;border-left:1px solid #2a1f14;background:#0b0805;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:16px 0 12px;z-index:30;overflow-y:auto}
+nav button{flex:none;width:58px;min-height:56px;padding:6px 0 4px;font-size:9px;line-height:1.15;color:#7a6c5c;position:relative;overflow:visible}
+nav button svg{width:19px;height:19px;padding:0;margin:0 auto 3px;border-radius:0;background:none!important;box-shadow:none!important;stroke-width:1.6;stroke-linecap:square}
+nav button b{margin:0}
+nav button.on{color:#FF6B1A}
+nav button.on::before{display:block!important;content:'';position:absolute;top:8px;bottom:8px;left:0;right:auto;width:2px;height:auto;border-radius:0;background:#FF6B1A}
+/* flat surfaces */
+.card,.hday{background:transparent;border:0;border-bottom:1px solid #2a1f14;border-radius:0;box-shadow:none;padding:14px 0;margin-bottom:6px}
+.hday{padding:0}
+.card h3{font-size:12px;font-weight:700;color:#a29686;letter-spacing:0;margin:0 0 10px}
+.card h3::before{width:4px;height:4px;border-radius:0;background:#FF6B1A;box-shadow:none;margin-inline-end:8px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:6px 0 14px;border-top:1px solid #2a1f14;border-bottom:1px solid #2a1f14}
+.stat{aspect-ratio:auto;border-radius:0!important;border:0;border-inline-start:1px solid #2a1f14;background:transparent!important;box-shadow:none;padding:12px 4px;display:block;text-align:center}
+.stat:first-child{border-inline-start:0}
+.stat b{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:44px;font-weight:700;line-height:1;color:#FF6B1A}
+.stat .mut,.stat span{font-size:10.5px;color:#a29686}
+.btn{background:transparent;color:#FF6B1A;border:1px solid #FF6B1A;border-radius:4px;box-shadow:none;font-weight:700;font-size:14.5px}
+.btn.sec{background:transparent;color:#fbf5ee;border:1px solid #3a2a1c}
+.btn.bad{border-radius:4px}
+.btn.sm{border-radius:4px}
+.btn.full{border-radius:4px}
+.btn.done{background:#FF6B1A!important;color:#120800!important}
+.fab{background:#FF6B1A;color:#120800;border:0;border-radius:0;min-height:48px;box-shadow:none;left:16px;right:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
+.chip{border-radius:4px;background:transparent;border:1px solid #3a2a1c;color:#a29686}
+.chip.on{background:#FF6B1A;color:#120800;border-color:#FF6B1A;box-shadow:none}
+.pill,.hb,.tag{border-radius:4px}
+.pill.g{background:transparent;border:1px solid #FF6B1A;color:#FF6B1A}
+.pill.w{background:transparent;border:1px solid #E8B04A}
+input,select,textarea{background:#0e0a06;border:1px solid #3a2a1c;border-radius:4px;color:#fbf5ee}
+input:focus,select:focus,textarea:focus{border-color:#FF6B1A;box-shadow:none}
+.av{border-radius:50%;background:#080604;border:1px solid #3a2a1c;box-shadow:none;color:#fbf5ee;font-family:'Barlow Condensed','Cairo',sans-serif;width:40px;height:40px;font-size:16px}
+.client{gap:12px;padding:2px 0}
+.bar,.bar i{border-radius:0}
+.bar{background:#251a12;height:6px}
+.mnum{border-radius:0;background:#FF6B1A;color:#120800;font-family:'Barlow Condensed','Cairo',sans-serif}
+.mcard{padding:14px 0}
+.mtl div{background:transparent;border-radius:0;border-inline-start:1px solid #2a1f14}
+.mtl b{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:19px}
+.swc{border-radius:4px}
+.hses,.alert,.ximg,.xpair .ximg{border-radius:4px}
+.alert{background:transparent;border:1px solid #E8B04A}
+input[type=checkbox]{border-radius:0!important;border-color:#3a2a1c}
+input[type=checkbox]:checked{background:#FF6B1A;border-color:#FF6B1A;box-shadow:none}
+.toast{border-radius:4px;background:#FF6B1A;color:#120800}
+#rt{border-radius:4px;background:#0e0a06;border:1px solid #FF6B1A;bottom:calc(20px + env(safe-area-inset-bottom));right:74px;left:14px;max-width:none}
+.rtb{border-radius:4px}
+.row .btn.sm{min-height:44px}
+svg text{font-family:'Barlow Condensed',Arial}
+html[data-theme=light] body{background:#080604}
+svg [stroke="#6CB8DC"],svg [stroke="#3E8FB8"],svg[stroke="#6CB8DC"]{stroke:#FF6B1A}
+svg [fill="#6CB8DC"],svg [fill="#3E8FB8"]{fill:#FF6B1A}
+svg circle[fill="#6CB8DC"]{fill:#FF6B1A}
