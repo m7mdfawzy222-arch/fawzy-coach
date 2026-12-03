@@ -202,3 +202,13 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2.42 (vc52): rest timer alarm
 - Android APK: when a rest or stretch timer starts, the app schedules an exact alarm (AlarmManager.setAlarmClock, no exact-alarm permission needed, works in Doze and with the screen off). At the end time, if the app is not on screen, a high-priority notification plays the phone's alarm sound on the alarm volume stream with vibration. If the app is open, the page plays its own (now louder, 5 pulses) sound instead. Android 13+ asks for the notifications permission the first time a timer starts. Code: RestAlarmReceiver.java, MainActivity.restSet/restCancel, JS rtNat().
 - Limits: follows the phone's alarm volume and Do Not Disturb. A stretch queue (second side) does not auto-start while the screen is off; it starts when the app is opened. Web/iPhone version: no native alarm, sound only while the page is open. Untested on a real device.
+
+## 2.43-A2 (vc66-75): A2 line, published on the live client link
+- Look: warm black/brown, lifted backgrounds (page #14100c, cards #1d1611), orange #FF6B1A; set table clearly visible; timer orange; coach notes wrapped in bdi; dark exercise photos (2-dark-set.js in next/, HIDEI still hides the flagged ones).
+- Editor: exercise-name suggestions are a custom opaque list (the native datalist popup was see-through and overlapped the sets/reps fields on the phone); exercises reorder with up/down buttons (swap keeps sets/reps/rest/note; sync() runs first so typed edits survive the move).
+- Backup: downloadable backup file + restore from file (v73), and import from pasted code/link (v74) for WhatsApp where file picking is awkward.
+- Mostafa: program made identical to Mohamed's own; old kept unassigned as p-mostafa-nasr.
+- Sync: the page loads 13-sync-p.js (patched: verified-Google coach check, invite used/expiry checks, 3.2s push pacing, photo date/angle validation). Same Firebase project, same collections, no rules change.
+- Published on the live client link /next/ on 2026-12-03: next/index.html is now the A2 build (was 2.42). 2.42 kept as next/archive-2.42-index.html and as a runnable copy at /next-242/1-rollback-242-index.html. Rollback = rename archive-2.42-index.html back to index.html (exact 2.42 bytes md5 c58ee28d43507abded3b8efa88149dfb).
+- APK: next/1-Coach-Fawzy-2.43-A2-v75.apk (vc75, app id app.fawzycoach.coach, same signing identity as all A2 builds). Installs over the old app; never uninstall first.
+- Untested on a real device and iPhone/WebKit; Google sign-in untested in the v75 build.
