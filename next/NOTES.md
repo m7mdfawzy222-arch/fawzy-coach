@@ -173,3 +173,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Exercises without a new pair now show no picture. Added "High-to-Low Cable Fly" to the library.
 - The old app at /fawzy-coach/ and its 1-images.js are removed after the new images were verified live (approved by Mohamed).
 - Flagged by the library agent for later redo: ab, ad, aci, lc, lth, rd, ote, psh, con, wl, cr, tb, dip, fbp.
+
+## 2.37 (versionCode 47): ready-made programs
+- Built-in templates rebuilt (new ids tpl-ppl2, tpl-cbl3, tpl-split5, tpl-ul4, tpl-fb3, tpl-ap4) plus Beginner Machines, Low-Impact and Kids 6-12 (bodyweight, no fixed cardio time). Every day has warm-up, dynamic stretches, static stretches and flat cardio.
+- migTpl(): unassigned, unedited copies of the old templates are replaced. Copies assigned to a client or edited by the coach are never touched.
