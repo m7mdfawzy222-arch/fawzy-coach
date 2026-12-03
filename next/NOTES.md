@@ -182,3 +182,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Static stretches: each stretch with "N sec" gets a play button that counts down N seconds (both sides run twice, sets repeat). Reuses the rest-timer bar.
 - Timed holds (reps containing "sec", for example Plank, Wall Sit): a stopwatch button above the set rows. "Stop and save" writes the held seconds into the next empty set box, which is saved with the session like any other value (draft saved too).
 - Built-in template data and the name map moved out of index.html into tpl.js (index.html was near the 262 KB editor limit). tpl.js loads before the main script.
+
+## 2.39 (versionCode 49): stretch pictures and ready-made meal plans
+- Dynamic and static stretch lists on the workout screen show START/END pictures under each stretch that has a pair. The countdown buttons stay.
+- Ready-made meal plans: the regular plan no longer has baladi bread or tuna. Breakfast bread became oats (40 g dry), dinner tuna became grilled chicken breast with boiled potato in place of the half loaf. The athlete plan already had no flour or tuna. A scan of every kcal level (1400-5000) of both sets finds no bread, pasta, tuna or flour item.
+- Protein swap: under the ready-made plan chooser there is one protein selector per meal with a swappable protein (chicken or beef): chicken, lean beef, turkey, tilapia, salmon, shrimp. Quantities are refitted to the calorie target. Approximate macros.
+- Meals already assigned to clients are not touched. The plans only apply when the coach presses "use this plan".
