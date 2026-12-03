@@ -194,3 +194,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Ready-made plans and client meals: no oats by default (brown toast, توست بني), no baladi bread/flour/pasta, tuna replaced by grilled chicken. Oats only as a swap option.
 - Existing clients (coach.mig239, runs once on coach open): warm-up/dynamic/static added only where missing, never touching exercises/sets/reps; bread items to brown toast, pasta/koshary to cooked rice, tuna to chicken. Original program and meals saved in coach.bk239 per client. More page has a button to restore everyone (sets mig239.undone, no rerun).
 - Untested on a real device or iPhone.
+
+## 2.41 (vc51)
+- Warm-up card now draws START/END pictures for any move matching a library name (also strips quantities like "x30s"); "Treadmill" maps to Treadmill Flat Brisk Walk.
+- Pictures Mohamed flagged as wrong are hidden until corrected ones arrive (HIDEI in index.html): Overhead Triceps Extension (Cable), Low-to-High Cable Fly, Rear Delt Cable Fly, Flat Barbell Bench Press. The image data stays in the bundles, so re-enabling is deleting the name from HIDEI. Untested on a real device or iPhone.
