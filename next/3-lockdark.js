@@ -1,0 +1,1 @@
+(function(){var h=document.documentElement;function f(){if(h.getAttribute('data-theme')==='light')h.removeAttribute('data-theme');var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#050505'}f();try{new MutationObserver(f).observe(h,{attributes:true,attributeFilter:['data-theme']})}catch(e){}document.addEventListener('DOMContentLoaded',f)})();
