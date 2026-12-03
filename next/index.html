@@ -287,8 +287,9 @@ const EXIMG=[["Abduction", "Legs", "abduction"], ["Adduction", "Legs", "adductio
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const LIB=EXIMG.map(e=>({n:e[0],g:e[1],i:null})).concat([{n:"High-to-Low Cable Fly",g:"Chest",i:null}]).concat(EXTRA.filter(e=>!EXIMG.some(x=>x[0].toLowerCase()===e[0].toLowerCase())).map(e=>({n:e[0],g:e[1],i:null})));
 LIB.forEach(e=>{e.i=NEWI[e.n.toLowerCase()]||null});
+/* pictures Mohamed flagged as wrong: hidden until corrected ones arrive */const HIDEI=new Set(['overhead-triceps-extension-cable','low-to-high-cable-fly','rear-delt-cable','flat-barbell-bench-press']);LIB.forEach(e=>{if(HIDEI.has(e.i))e.i=null});
 const libFind=n=>{n=(n||"").trim().toLowerCase();return LIB.find(e=>e.n.toLowerCase()===n)||null};
-const exImg=(n,c)=>{const e=libFind(n);if(!(e&&e.i))return '';const P='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';return '<div class="xpair"><figure><img class="ximg" data-s="'+e.i+'-s" alt="'+esc(n)+' START" src="'+P+'"><figcaption>START</figcaption></figure><figure><img class="ximg" data-s="'+e.i+'-e" alt="'+esc(n)+' END" src="'+P+'"><figcaption>END</figcaption></figure></div>'};
+const exImg=(n,c)=>{if(/^treadmill$/i.test(String(n).trim()))n='Treadmill Flat Brisk Walk';const e=libFind(n);if(!(e&&e.i))return '';const P='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';return '<div class="xpair"><figure><img class="ximg" data-s="'+e.i+'-s" alt="'+esc(n)+' START" src="'+P+'"><figcaption>START</figcaption></figure><figure><img class="ximg" data-s="'+e.i+'-e" alt="'+esc(n)+' END" src="'+P+'"><figcaption>END</figcaption></figure></div>'};
 let imgLoad=null;
 const EXF=['1-ex-abs.js','2-ex-arms.js','3-ex-back.js','4-ex-chest.js','5-ex-legs.js','6-ex-shoulders.js','7-ex-stretch.js','8-ex-warm-up.js'];
 function hydrate(){const els=[...document.querySelectorAll('img[data-s]')];if(!els.length)return;
@@ -782,7 +783,7 @@ function clientPage(){
 
 const SECN={warm:'إحماء (Warm-up)',dyn:'إطالات ديناميك (Dynamic)',stat:'إطالات ثابتة (Static)',cardio:'كارديو (Cardio)'};
 const tkKey=k=>today()+'|'+view.day+'|'+k;
-function secHTML(d,keys){return keys.map(k=>{const a=(d[k]||[]).filter(x=>String(x).trim());if(!a.length)return '';const tk=!!(me&&me.ticks);const done=tk&&me.ticks[tkKey(k)];return '<details class="card dsec" data-sec="'+k+'"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">'+SECN[k]+(k==='warm'&&tk?' - 10 دقايق':'')+' <span class="mut" style="margin-inline-start:8px">'+a.length+'</span>'+(tk?'<span class="tkm" style="margin-inline-start:auto">'+(done?'✓':'')+'</span>':'')+'</summary>'+(tk?'<label class="chk" style="min-height:44px"><input type="checkbox" class="tk" data-k="'+k+'"'+(done?' checked':'')+'><span class="sp">تم</span></label>':'')+'<ul style="margin:6px 0;padding-inline-start:20px" dir="auto">'+a.map(x=>{const o=k==='stat'?stParse(x):{};return '<li style="margin:4px 0">'+esc(x)+(o.sec?' <button type="button" class="btn sm sec stb" style="margin-inline-start:8px;white-space:nowrap" data-st="'+o.sec+'|'+(o.sets||1)*(o.side?2:1)+'|'+esc(o.n)+'|'+(o.side?1:0)+'">▶ '+o.sec+' ث</button>':'')+((k==='dyn'||k==='stat')?'<div style="max-width:300px;direction:ltr">'+exImg(k==='stat'?o.n:String(x).split(/\s+-\s+/)[0].trim())+'</div>':'')+'</li>'}).join('')+'</ul></details>'}).join('')}
+function secHTML(d,keys){return keys.map(k=>{const a=(d[k]||[]).filter(x=>String(x).trim());if(!a.length)return '';const tk=!!(me&&me.ticks);const done=tk&&me.ticks[tkKey(k)];return '<details class="card dsec" data-sec="'+k+'"><summary style="min-height:40px;display:flex;align-items:center;font-weight:800">'+SECN[k]+(k==='warm'&&tk?' - 10 دقايق':'')+' <span class="mut" style="margin-inline-start:8px">'+a.length+'</span>'+(tk?'<span class="tkm" style="margin-inline-start:auto">'+(done?'✓':'')+'</span>':'')+'</summary>'+(tk?'<label class="chk" style="min-height:44px"><input type="checkbox" class="tk" data-k="'+k+'"'+(done?' checked':'')+'><span class="sp">تم</span></label>':'')+'<ul style="margin:6px 0;padding-inline-start:20px" dir="auto">'+a.map(x=>{const o=k==='stat'?stParse(x):{};return '<li style="margin:4px 0">'+esc(x)+(o.sec?' <button type="button" class="btn sm sec stb" style="margin-inline-start:8px;white-space:nowrap" data-st="'+o.sec+'|'+(o.sets||1)*(o.side?2:1)+'|'+esc(o.n)+'|'+(o.side?1:0)+'">▶ '+o.sec+' ث</button>':'')+((k==='warm'||k==='dyn'||k==='stat')?'<div style="max-width:300px;direction:ltr">'+exImg(k==='stat'?o.n:String(x).split(/\s+-\s+/)[0].replace(/\s*[x×]\s*\d.*$/i,'').replace(/\s*\(.*$/,'').trim())+'</div>':'')+'</li>'}).join('')+'</ul></details>'}).join('')}
 
 /* ===== Personal page (برنامجي): private, lives in coach.own, never a client, never synced ===== */
 let _realMe=null;
@@ -961,7 +962,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.40';
+const APPVER='2.41';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1386,4 +1387,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-</html>
+  </html>
