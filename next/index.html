@@ -15,6 +15,11 @@ body{padding-bottom:92px;max-width:640px;margin:0 auto;min-height:100vh;backgrou
 header{position:sticky;top:0;z-index:5;background:rgba(8,13,20,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(0,0,0,.28)}
 header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
 .ximg{width:100%;border-radius:14px;margin:8px 0;background:var(--card2);display:block;box-shadow:var(--sh)}
+.mcard{padding:18px 16px;margin-bottom:16px}.mhd{display:flex;align-items:center;gap:12px}.mnum{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--grad);color:#06121c;font-weight:800;font-size:17px;flex:none}.mhd b{font-size:17px}.mkc{text-align:end;line-height:1.15}.mkc b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.mkc small{color:var(--mut);font-size:11.5px}
+.mtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}.mtl div{background:var(--card2);border-radius:12px;padding:9px 6px;text-align:center}.mtl b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.mtl small{color:var(--mut);font-size:11.5px}
+.mit{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}.mit .sp{min-width:0}.mit .nm{font-size:15px;font-weight:600}.mit .sub{font-size:12.5px;color:var(--mut);margin-top:3px}.mit .btn{width:42px;height:42px;padding:0;flex:none;font-size:20px}
+.swh{font-size:12.5px;color:var(--mut);margin:14px 0 8px}.sws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.swc{background:transparent;border:1px solid var(--line2);color:var(--tx);border-radius:12px;padding:10px 4px;min-height:44px;font-size:13.5px;font-weight:600}.swc.on{border-color:var(--ac2);color:var(--ac2);background:rgba(108,184,220,.1)}.swd{font-style:normal;font-size:11px;color:var(--ac2);border:1px solid var(--ac2);border-radius:99px;padding:1px 8px;margin-inline-start:6px;font-weight:600}.swo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}.swo .swc{padding:9px 13px;font-weight:500}
+.fph{display:flex;align-items:baseline;justify-content:space-between;margin:20px 4px 12px}.fph h3{margin:0;font-size:19px}.fph span{color:var(--mut);font-size:12.5px}
 .xpair{direction:ltr;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.xpair figure{margin:0}.xpair .ximg{margin:0;aspect-ratio:4/5;object-fit:cover;width:100%}.xpair figcaption{text-align:center;font-size:11px;color:var(--mut,#8aa);letter-spacing:1px;margin-top:3px}.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--card2);flex:none;border:1px solid var(--line)}
 .chip{display:inline-block;min-height:40px;padding:11px 15px;border-radius:99px;background:var(--card2);color:var(--mut);font-size:13px;margin:0 0 6px 6px;border:1px solid transparent;font-family:inherit;cursor:pointer}.chip.on{background:var(--grad);color:var(--acd);font-weight:800;box-shadow:0 3px 10px rgba(62,143,184,.30)}
 .brand{text-align:center;padding:20px 10px;color:var(--mut)}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;display:block;font-size:15px;font-weight:800}
@@ -332,8 +337,24 @@ const OLDTPL={"tpl-ppl":"1kem61f","tpl-arnold":"1eijej6","tpl-bro":"uaxeyo","tpl
 function migTpl(){ if(!coach||!coach.programs)return 0; coach.gone=coach.gone||[]; const hs=x=>{let h=5381,t=JSON.stringify(x);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)}; let n=0;
   coach.programs.slice().forEach(p=>{ if(p.owner||!OLDTPL[p.tpl]||hs([p.name,p.days])!==OLDTPL[p.tpl])return; /* untouched old built-in copy only; edited ones and client copies stay */
     if(coach.clients.some(c=>c.programId===p.id))return; /* assigned to a client: never touched */ coach.programs.splice(coach.programs.indexOf(p),1); if(!coach.gone.includes(p.id))coach.gone.push(p.id); n++ }); return n }
+/* 2.40: existing clients. Additive for training (warm-up, dynamic and static stretches are added only where a day has none; no exercise, set or rep is touched). Meals: bread and flour foods become brown toast (pasta/koshary: cooked rice) with the same calories, tuna becomes grilled chicken with the same protein. Original program and meals are kept per client in coach.bk239 and can be restored from the More page. */
+const MIG_OK=/توست بني|brown toast/i,MIG_FLOUR=/عيش|خبز|توست|فينو|صامولي|bread|toast|مكرونة|مكرونه|معكرونة|pasta|macaroni|spaghetti|noodle|شعرية|دقيق|flour|بشاميل|كشري|koshary|بسكويت|biscuit|بيتزا|pizza/i,MIG_PASTA=/مكرونة|مكرونه|معكرونة|pasta|macaroni|spaghetti|noodle|شعرية|بشاميل|كشري|koshary|بيتزا|pizza/i,MIG_TUNA=/تونة|تونه|tuna/i;
+function migSecs(d){const t=(d.ex||[]).map(e=>e.n).join(' '),lg=/squat|leg |lunge|deadlift|calf|hip thrust|glute/i.test(t+' '),up=/press|row|pull|curl|raise|fly|pushdown|dip|shrug|crunch|extension/i.test(t);
+  const U=DEFSEC.up,L=DEFSEC.lg;return lg&&up?{dyn:['Arm Circles - 30 sec','Cat-Cow - x8','Leg Swings - x10 each leg','Bodyweight Squats - x12'],stat:['Doorway Chest Stretch - 30 sec','Lat Stretch - 30 sec','Hamstring Stretch - 30 sec each leg','Quad Stretch - 30 sec each leg']}:lg?L:U}
+function migDay(d){let n=[];const q=migSecs(d);if(!(d.warm&&d.warm.length)){d.warm=['Treadmill - 10 min (light cardio)'];n.push('warm')}if(!(d.dyn&&d.dyn.length)){d.dyn=q.dyn.slice();n.push('dyn')}if(!(d.stat&&d.stat.length)){d.stat=q.stat.slice();n.push('stat')}return n}
+function migItem(it){const nm=String(it.nm||it.name||'');const mk=(o,gm)=>({name:o[0]+' '+gm+' g',kcal:Math.round(o[1]*gm/100),p:+(o[2]*gm/100).toFixed(1),c:+(o[3]*gm/100).toFixed(1),f:+(o[4]*gm/100).toFixed(1)});
+  if(MIG_TUNA.test(nm)&&+it.p>0){const o=PSRC.chicken;return mk(o,Math.max(10,Math.round(+it.p/o[2]*100/5)*5))}
+  if(!MIG_OK.test(nm)&&MIG_FLOUR.test(nm)&&+it.kcal>0){const o=MIG_PASTA.test(nm)?SWOPT.carb.rice:SWOPT.carb.toast;return mk(o,Math.max(10,Math.round(+it.kcal/o[1]*100/5)*5))}return null}
+function migClients(dry){if(!coach||!coach.clients)return[];const L=[];coach.bk239=coach.bk239||{};
+  coach.clients.forEach(c=>{const p=coach.programs.find(x=>x.id===c.programId),days=p?JSON.parse(JSON.stringify(p.days||[])):[],meals=JSON.parse(JSON.stringify(c.meals||[]));let dn=0;const dsec=[];days.forEach(d=>{const r=migDay(d);if(r.length){dn++}});
+    const rep=[];meals.forEach(m=>(m.items||[]).forEach((it,i)=>{const r=migItem(it);if(r){rep.push(String(it.nm||it.name||'').slice(0,28)+' -> '+r.name);m.items[i]=r}}));
+    if(!dn&&!rep.length)return;L.push((c.name||'?')+': '+(dn?'stretches/warm-up added to '+dn+' of '+days.length+' days':'training unchanged')+(rep.length?'; meals: '+rep.length+' item(s) replaced ('+rep.join(', ')+')':'; meals unchanged'));
+    if(dry)return;if(!coach.bk239[c.id])coach.bk239[c.id]={at:Date.now(),name:c.name,pid:p?p.id:null,days:p?JSON.parse(JSON.stringify(p.days||[])):null,meals:JSON.parse(JSON.stringify(c.meals||[]))};
+    if(p&&dn)p.days=days;if(rep.length)c.meals=meals});return L}
+function undoMig(){let n=0;Object.keys(coach.bk239||{}).forEach(id=>{const b=coach.bk239[id],c=coach.clients.find(x=>x.id===id);if(!c)return;const p=coach.programs.find(x=>x.id===b.pid);if(p&&b.days)p.days=JSON.parse(JSON.stringify(b.days));c.meals=JSON.parse(JSON.stringify(b.meals||[]));n++});coach.mig239={undone:true,at:Date.now(),lines:[]};save();return n}
 function seedTplPrograms(){ if(!coach)return; coach.programs=coach.programs||[]; coach.gone=coach.gone||[]; let add=dedupeTpl()+migTpl();
   if(!coach.noSeed)TPLS.forEach(t=>{ if(coach.programs.some(x=>x.tpl===t.id)||coach.gone.includes(t.id))return; const q=JSON.parse(JSON.stringify(t)); q.id=t.id; q.tpl=t.id; q.owner=null; coach.programs.push(q); add++ });
+  if(!coach.mig239&&coach.clients&&coach.clients.length){const ln=migClients();coach.mig239={at:Date.now(),lines:ln};add++}
   if(add)save(); }
 function save(){ if(coach)touchMods(); if(coach) store.set('fc_coach',coach); if(coach&&window.SYNC)ensureWatch(); if(me&&!me.own) store.set('fc_client',me); if(me&&me.synced&&!coach) schedulePush(); if(coach) schedCoachPush(); }
 /* Coach: every plan change (targets, program, meals) is uploaded on its own a few seconds after it happens,
@@ -780,6 +801,8 @@ function programsPage(){
     if(!confirm('هتمسح '+del.length+' برنامج من القايمة'+(lib.length-del.length?' ('+(lib.length-del.length)+' برنامج متعيّن لعملاء هيفضل زي ما هو)':'')+'. مفيش حاجة من بيانات العملاء بتتمسح. متأكد؟'))return;
     try{localStorage.setItem('fc_coach_backup_'+Date.now(),JSON.stringify(coach))}catch(e){}
     coach.gone=coach.gone||[];del.forEach(p=>{if(!coach.gone.includes(p.id))coach.gone.push(p.id)});coach.programs=coach.programs.filter(p=>!del.includes(p));coach.noSeed=true;save();coachBackupSync();toast('اتمسح '+del.length);go({tab:'programs'})};
+  if(coach.bk239&&Object.keys(coach.bk239).length&&!(coach.mig239&&coach.mig239.undone))app.insertAdjacentHTML('beforeend','<div class="card"><h3>تحديث العملاء (2.40)</h3><p class="mut" dir="ltr" style="text-align:left">'+esc(((coach.mig239&&coach.mig239.lines)||[]).join(' | '))+'</p><button class="btn sec full" id="ubk">رجّع برامج وأكل العملاء زي ما كانت قبل التحديث</button></div>');
+  const ubk=document.getElementById('ubk');if(ubk)ubk.onclick=()=>{if(!confirm('ترجّع برنامج وأكل كل العملاء اللي اتغيروا زي ما كانوا قبل التحديث؟'))return;toast('اترجع لـ '+undoMig()+' عميل');render()};
   document.getElementById('rall').onclick=()=>{coach.noSeed=false;coach.gone=(coach.gone||[]).filter(id=>!TPLS.some(t=>t.id===id));seedTplPrograms();save();toast('اترجعت البرامج الجاهزة');go({tab:'programs'})};
   app.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>go({tab:'assign',id:b.dataset.as}));
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>go({tab:'edit',id:b.dataset.ed}));
@@ -938,7 +961,7 @@ function editPage(){
     if(cl){try{const u=await SYNC.user();if(SYNC.isCoach(u))await cpush(cl,progFor(cl))}catch(e){}}
     toast(noimg.length?'اتحفظ. من غير صورة: '+noimg.join(', '):'تم الحفظ');go(cl?{tab:'client',id:cl.id}:{tab:'programs'})};
 }
-const APPVER='2.39';
+const APPVER='2.40';
 function parseImport(txt){
   let t=String(txt==null?'':txt).replace(/^\uFEFF/,'').trim();
   const tryP=s=>{try{const v=JSON.parse(s);return (v&&typeof v==='object')?v:null}catch(e){return null}};
@@ -1129,12 +1152,12 @@ let foodEdit=null;
 /* Ready-made meal plans, two sets. Built from average portions, approximate (not lab-verified). Quantities are solved per calorie level. Item: [name, qty, unit, kcal, p, c, f per unit (per 1 g x100 for grams), group] group 0 fixed, 1 carbs/fats (solved to hit kcal), 2 protein (scales gently) */
 const PLAN_SETS={
  reg:{label:'للناس العاديين',min:1400,max:4000,ref:2000,base:[
- ['الفطار',[['بيض مسلوق',2,'egg',78,6.3,.6,5.3,0],['شوفان (وزن جاف)',40,'g',379,13.2,67.7,6.5,1],['فول مدمس',150,'g',110,7.3,17.3,1.3,1],['زيت زيتون',5,'g',884,0,0,100,1]]],
+ ['الفطار',[['بيض مسلوق',2,'egg',78,6.3,.6,5.3,0],['توست بني',60,'g',250,10,43,3.5,1],['فول مدمس',150,'g',110,7.3,17.3,1.3,1],['زيت زيتون',5,'g',884,0,0,100,1]]],
  ['الغدا',[['صدور فراخ مشوية',150,'g',165,31,0,3.6,2],['أرز مطبوخ',200,'g',130,2.7,28,.3,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
  ['سناك',[['زبادي يوناني',170,'g',59,10,3.6,.4,2],['موز',1,'banana',105,1.3,27,.4,0],['لوز',20,'g',579,21,22,50,1]]],
  ['العشا',[['صدور فراخ مشوية',120,'g',165,31,0,3.6,2],['بطاطس مسلوقة',150,'g',87,1.9,20.1,.1,1],['جبنة قريش',150,'g',98,11,3.4,4.3,2],['سلطة خيار وطماطم',200,'g',20,1,4,0,0]]]]},
  ath:{label:'رياضيين (حفاظ على العضل)',min:1400,max:5000,ref:2700,base:[
- ['الفطار',[['بيض كامل',3,'egg',78,6.3,.6,5.3,0],['شوفان (وزن جاف)',70,'g',379,13.2,67.7,6.5,1],['موز',1,'banana',105,1.3,27,.4,0],['زبدة فول سوداني طبيعية',15,'g',588,25,20,50,1]]],
+ ['الفطار',[['بيض كامل',3,'egg',78,6.3,.6,5.3,0],['توست بني',100,'g',250,10,43,3.5,1],['موز',1,'banana',105,1.3,27,.4,0],['زبدة فول سوداني طبيعية',15,'g',588,25,20,50,1]]],
  ['الغدا',[['صدور فراخ مشوية (مطبوخ)',200,'g',165,31,0,3.6,2],['أرز بني مطبوخ',250,'g',112,2.3,23.5,.8,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
  ['سناك',[['زبادي يوناني',250,'g',59,10,3.6,.4,2],['لوز',25,'g',579,21,22,50,1],['تمر',40,'g',282,2.5,75,.4,1]]],
  ['العشا',[['لحمة بقري قليلة الدهن (مطبوخ)',180,'g',190,27,0,8,2],['بطاطا مشوية',250,'g',90,2,20.7,.2,1],['سلطة خضار',150,'g',25,1,5,.2,0],['زيت زيتون',10,'g',884,0,0,100,1]]],
@@ -1143,6 +1166,22 @@ const PSRC={chicken:['صدور فراخ مشوية',165,31,0,3.6],beef:['لحم�
 const PSLBL={chicken:'فراخ',beef:'لحمة بقري',turkey:'ديك رومي',fish:'سمك بلطي',salmon:'سلمون',shrimp:'جمبري'};
 const isSwp=(g,n)=>g===2&&/فراخ|لحمة/.test(n);
 const PLAN_CACHE={};
+/* Quick swaps for a meal: carb, protein or fat. Options per 100 g: [name,kcal,p,c,f]. The swapped amount keeps the same grams of the swapped macro. Approximate. */
+const SWOPT={carb:{rice:['أرز أبيض مطبوخ',130,2.7,28,.3],brown:['أرز بني مطبوخ',112,2.3,23.5,.8],potato:['بطاطس مسلوقة',87,1.9,20.1,.1],sweet:['بطاطا مشوية',90,2,20.7,.2],toast:['توست بني',250,10,43,3.5],oats:['شوفان (وزن جاف)',379,13.2,67.7,6.5],banana:['موز',89,1.1,22.8,.3],dates:['تمر',282,2.5,75,.4]},
+ pro:{chicken:PSRC.chicken,beef:PSRC.beef,turkey:PSRC.turkey,fish:PSRC.fish,salmon:PSRC.salmon,shrimp:PSRC.shrimp,egg:['بيض كامل',143,12.6,.7,9.5],cottage:['جبنة قريش',98,11,3.4,4.3],yogurt:['زبادي يوناني',59,10,3.6,.4]},
+ fat:{olive:['زيت زيتون',884,0,0,100],almond:['لوز',579,21,22,50],pb:['زبدة فول سوداني طبيعية',588,25,20,50],avocado:['أفوكادو',160,2,9,15],tahini:['طحينة',595,17,21,54],walnut:['عين جمل',654,15,14,65]}};
+const SWG={carb:['','كارب','c',3],pro:['','بروتين','p',2],fat:['','دهون','f',4]};
+function swSlots(items){const used=new Set(),r={};const best=(g,k,th)=>{let bi=-1,bv=th-1e-9;items.forEach((it,i)=>{if(used.has(i))return;const v=+(it[k]||0);if(v>bv){bv=v;bi=i}});if(bi>=0){used.add(bi);r[g]=bi}};best('pro','p',10);best('carb','c',15);best('fat','f',5);return r}
+function mealSwapped(m,sw){sw=sw||{};const sl=swSlots(m.items);return m.items.map((it,i)=>{for(const g of ['pro','carb','fat']){if(sl[g]===i&&sw[g]&&SWOPT[g][sw[g]]){const o=SWOPT[g][sw[g]],G=SWG[g],tgt=+(it[G[2]]||0),per=o[G[3]];if(per>0&&tgt>0){const gm=Math.max(5,Math.round(tgt/per*100/5)*5);return {name:o[0]+' '+gm+' g',kcal:Math.round(o[1]*gm/100),p:+(o[2]*gm/100).toFixed(1),c:+(o[3]*gm/100).toFixed(1),f:+(o[4]*gm/100).toFixed(1),sw:g}}}}return it})}
+function planCards(){const S=me.swaps||{};const sp=n=>{const m=/^(.*?)\s*(\d+(?:\.\d+)?)\s*(g|ml)$/.exec(String(n));return m?[m[1],m[2]+' '+m[3]]:[n,'']};
+ const all=mealSum(me.meals.flatMap((m,mi)=>mealSwapped(m,(S[mi]||{}))));
+ return '<div class="fph"><h3>خطة الكابتن</h3><span dir="ltr">'+Math.round(all.kcal)+' kcal / day</span></div>'+me.meals.map((m,mi)=>{const sw=S[mi]||{},items=mealSwapped(m,sw),t=mealSum(items),sl=swSlots(m.items),op=(view.swo||'').split('.');
+ return '<div class="card mcard"><div class="mhd"><span class="mnum">'+(mi+1)+'</span><b class="sp">'+esc(m.name)+'</b><div class="mkc" dir="ltr"><b>'+Math.round(t.kcal)+'</b><small>kcal</small></div></div>'+
+ '<div class="mtl" dir="ltr"><div><b>'+Math.round(t.p)+' g</b><small>Protein</small></div><div><b>'+Math.round(t.c)+' g</b><small>Carbs</small></div><div><b>'+Math.round(t.f)+' g</b><small>Fat</small></div></div>'+
+ items.map((it,ii)=>{const q=sp(foodName(it));return '<div class="mit"><div class="sp"><div class="nm">'+esc(q[0])+(it.sw?'<i class="swd">بديل</i>':'')+'</div><div class="sub" dir="ltr">'+(q[1]?q[1]+' · ':'')+it.kcal+' kcal · P '+it.p+' g</div></div><button class="btn sm" data-pl="'+mi+'.'+ii+'" aria-label="سجل">+</button></div>'}).join('')+
+ '<div class="swh">بدّل عنصر في الوجبة</div><div class="sws">'+['pro','carb','fat'].filter(g=>sl[g]!=null).map(g=>'<button type="button" class="swc'+(sw[g]?' on':'')+'" data-swb="'+mi+'.'+g+'">'+SWG[g][1]+'</button>').join('')+'</div>'+
+ (op[0]==mi&&sl[op[1]]!=null?'<div class="swo">'+['<button type="button" class="swc'+(sw[op[1]]?'':' on')+'" data-swo="'+mi+'.'+op[1]+'.">الأصلي</button>'].concat(Object.keys(SWOPT[op[1]]).map(k=>'<button type="button" class="swc'+(sw[op[1]]===k?' on':'')+'" data-swo="'+mi+'.'+op[1]+'.'+k+'">'+esc(SWOPT[op[1]][k][0])+'</button>')).join('')+'</div>':'')+
+ '<button class="btn sec full" style="margin-top:14px" data-pm="'+mi+'">سجل الوجبة كلها</button></div>'}).join('')}
 function mealPlanFor(kcal,set,sw){set=set||'reg';sw=sw||{};const P=PLAN_SETS[set],key=set+kcal,nsw=Object.keys(sw).some(k=>sw[k]&&sw[k]!=='chicken');if(!nsw&&PLAN_CACHE[key])return JSON.parse(JSON.stringify(PLAN_CACHE[key]));
  const k=kcal/P.ref;let kp=0;
  const build=sv=>P.base.map(([name,items],mi)=>({name,items:items.map(([n,q,u,a,b,c,d,g])=>{if(nsw&&isSwp(g,n)&&sw[mi]&&PSRC[sw[mi]]){const R=PSRC[sw[mi]];n=R[0];a=R[1];b=R[2];c=R[3];d=R[4]}
@@ -1166,13 +1205,13 @@ function mealsPage(){
   app.innerHTML='<button class="btn sm sec" id="back">← رجوع</button><div style="height:10px"></div>'+
   '<div class="card"><h3>إجمالي الخطة مقابل الهدف</h3>'+bars(tot,c.kcal,c.protein)+'</div>'+
     '<div class="card"><h3>خطط أكل جاهزة</h3><p class="mut">مجموعتين: للناس العاديين (1400 إلى 4000 kcal) ولرياضيين عايزين يحافظوا على العضل (1400 إلى 5000 kcal، بروتين عالي، أكل نضيف بالجرام، من غير تونة ولا عيش ولا مكرونة ولا أي حاجة من الدقيق). خطة كل +100 سعر. الكميات تقريبية (مش من قاعدة بيانات مؤكدة). اختار خطة وتتملي لوحدها وبعدين عدّل أي حاجة.</p><select id="rms" style="margin-bottom:8px">'+Object.keys(PLAN_SETS).map(k=>'<option value="'+k+'">'+PLAN_SETS[k].label+'</option>').join('')+'</select><div class="row" style="gap:8px"><select id="rmk" class="sp"></select><button class="btn sm" id="rmu">استخدم الخطة دي</button></div><div class="mut" id="rmv" style="margin-top:6px"></div><div id="rps" style="margin-top:8px"></div></div>'+
-  c.meals.map((m,mi)=>{const t=mealSum(m.items);return '<div class="card"><div class="row"><input class="mn2" data-m="'+mi+'" value="'+esc(m.name)+'" style="font-weight:800"><button class="btn sm bad" data-dm="'+mi+'">حذف</button></div>'+
+  c.meals.map((m,mi)=>{const t=mealSum(m.items);return '<div class="card mcard"><div class="row"><span class="mnum">'+(mi+1)+'</span><input class="mn2" data-m="'+mi+'" value="'+esc(m.name)+'" style="font-weight:800"><button class="btn sm bad" data-dm="'+mi+'">حذف</button></div>'+
    (m.items.map((it,ii)=>{const key=mi+'.'+ii;
     if(mealEdit===key){const inp=(id,v,u)=>'<input id="'+id+'" inputmode="decimal" value="'+v+'" style="width:76px;padding:8px 6px"><span class="mut">'+u+'</span>';
      const ctl=it.cnt?inp('me_c',it.q,esc(it.cnt)):inp('me_g',it.q,'g')+(it.pc?inp('me_p',+(it.q/it.pc[1]).toFixed(2),esc(it.pc[0])):'');
      return '<div class="chk"><span class="sp">'+esc(it.nm)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+ctl+'</span><button class="btn sm" data-mesv="'+key+'">حفظ</button><button class="btn sm sec" data-mecx>×</button></div>'}
     return '<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' kcal · '+it.p+' g</span><button class="btn sm sec" data-meed="'+key+'">✏</button><button class="btn sm bad" data-di="'+key+'">×</button></div>'}).join('')||'<div class="empty">لسه مفيش أصناف</div>')+
-   '<div class="mut">الوجبة: '+Math.round(t.kcal)+' kcal · بروتين '+Math.round(t.p)+' g · كارب '+Math.round(t.c)+' · دهون '+Math.round(t.f)+'</div></div>'}).join('')+
+   '<div class="mch" dir="ltr"><span>'+Math.round(t.kcal)+' kcal</span><span>P '+Math.round(t.p)+' g</span><span>C '+Math.round(t.c)+' g</span><span>F '+Math.round(t.f)+' g</span></div></div>'}).join('')+
   '<button class="btn sec full" id="am">+ وجبة</button><div style="height:12px"></div>'+
   (c.meals.length?'<div class="row" style="align-items:center;gap:8px"><span>أضف صنف لوجبة:</span><select id="tm" style="flex:1">'+c.meals.map((m,mi)=>'<option value="'+mi+'"'+(mi===sel?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></div><div style="height:8px"></div>'+foodPicker():'<div class="card"><div class="mut">ضيف وجبة الأول، وبعدين ضيف أصنافها من البحث.</div></div>')+
   '<div style="height:10px"></div><button class="btn full" id="svm">حفظ الخطة وإرسالها للعميل</button>';
@@ -1205,7 +1244,7 @@ function clientFood(){normTargets();
     return '<div class="chk"><span class="sp">'+esc(f.nm||f.name)+'</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+ctl+'</span><button class="btn sm" data-esv="'+f.id+'">حفظ</button><button class="btn sm sec" data-ecx>×</button></div>'};
   const yest=new Date(Date.now()-864e5).toISOString().slice(0,10),yItems=me.foods.filter(f=>f.d===yest&&!f.del);
   app.innerHTML='<div class="card"><h3>النهارده</h3>'+bars(t,me.kcal,me.protein,me.carb,me.fat)+(yItems.length?'<button class="btn sec full" id="ry" style="margin-top:8px">كرر أكل أمس ('+yItems.length+' صنف)</button>':'')+'</div>'+
-  (me.synced?'<div class="card"><div class="row" style="align-items:center"><span class="mut" style="flex:1">'+(me.syncedAt?'آخر تحديث للخطة: '+new Date(me.syncedAt).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'})+' · '+((me.meals||[]).length)+' وجبات':'لسه ما اتحدّثتش من السحابة')+(me.syncErr?' · في مشكلة اتصال ('+esc(me.syncErr)+')':'')+'</span><button class="btn sm sec" id="rfp">تحديث الخطة</button></div></div>':'')+(me.meals&&me.meals.length?'<div class="card"><h3>خطة الكابتن</h3>'+me.meals.map((m,mi)=>{const t2=mealSum(m.items);return '<div style="margin-bottom:10px"><div class="row"><b>'+esc(m.name)+'</b> <span class="mut">'+Math.round(t2.kcal)+' kcal · بروتين '+Math.round(t2.p)+' g</span><span class="sp"></span><button class="btn sm sec" data-pm="'+mi+'">سجل الوجبة كلها</button></div>'+m.items.map((it,ii)=>'<div class="chk"><span class="sp">'+esc(foodName(it))+'</span><span class="mut">'+it.kcal+' kcal · '+it.p+' g</span><button class="btn sm" data-pl="'+mi+'.'+ii+'">+</button></div>').join('')+'</div>'}).join('')+'<div class="mut">دوس + عشان تسجل الصنف في أكلك النهارده، وبعدها تقدر تعدل الكمية من ✏ أو تضيف أي حاجة من البحث.</div></div>':'')+
+  (me.synced?'<div class="card"><div class="row" style="align-items:center"><span class="mut" style="flex:1">'+(me.syncedAt?'آخر تحديث للخطة: '+new Date(me.syncedAt).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'})+' · '+((me.meals||[]).length)+' وجبات':'لسه ما اتحدّثتش من السحابة')+(me.syncErr?' · في مشكلة اتصال ('+esc(me.syncErr)+')':'')+'</span><button class="btn sm sec" id="rfp">تحديث الخطة</button></div></div>':'')+(me.meals&&me.meals.length?planCards():'')+
   foodPicker()+'<div class="card"><h3>إضافة يدوية</h3><input id="fn" placeholder="الوجبة (مثلاً: فراخ وأرز)"><div class="row" style="margin-top:8px"><input id="fk" inputmode="numeric" placeholder="سعرات"><input id="fp" inputmode="numeric" placeholder="بروتين g"></div><div style="height:10px"></div><button class="btn full" id="fa">إضافة</button></div>'+
   '<div class="card"><h3>وجبات النهارده</h3>'+(list.map(f=>f.id===foodEdit?editRow(f):'<div class="chk"><span class="sp">'+esc(foodName(f))+'</span><span class="mut">'+f.kcal+' kcal · '+f.p+' g</span><button class="btn sm sec" data-ed="'+f.id+'">✏</button><button class="btn sm bad" data-rm="'+f.id+'">×</button></div>').join('')||'<div class="empty">لسه مفيش وجبات</div>')+'</div>';
   bindFoodPicker();
@@ -1215,8 +1254,8 @@ function clientFood(){normTargets();
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{me.foods.forEach(f=>{if(f.id===b.dataset.rm)f.del=true});save();render()});
   const ry=document.getElementById('ry');if(ry)ry.onclick=()=>{yItems.forEach(it=>{const cp=Object.assign({},it,{id:uid(),d:today(),t:Date.now()});delete cp.del;addFood(me,cp)});save();toast('اتكرر أكل أمس');render()};
   app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{foodEdit=b.dataset.ed;render()});
-  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const[mi,ii]=b.dataset.pl.split('.');const it=me.meals[+mi].items[+ii];addFood(me,planFood(it));save();toast('اتسجلت');render()});
-  app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{me.meals[+b.dataset.pm].items.forEach(it=>{addFood(me,planFood(it))});save();toast('اتسجلت الوجبة');render()});
+  app.querySelectorAll('[data-swb]').forEach(b=>b.onclick=()=>{view.swo=view.swo===b.dataset.swb?'':b.dataset.swb;render()});app.querySelectorAll('[data-swo]').forEach(b=>b.onclick=()=>{const[mi,g,k]=b.dataset.swo.split('.');me.swaps=me.swaps||{};const q=me.swaps[mi]=me.swaps[mi]||{};if(k)q[g]=k;else delete q[g];save();view.swo='';render()});app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const[mi,ii]=b.dataset.pl.split('.');const it=mealSwapped(me.meals[+mi],(me.swaps||{})[mi])[+ii];addFood(me,planFood(it));save();toast('اتسجلت');render()});
+  app.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{mealSwapped(me.meals[+b.dataset.pm],(me.swaps||{})[+b.dataset.pm]).forEach(it=>{addFood(me,planFood(it))});save();toast('اتسجلت الوجبة');render()});
   app.querySelectorAll('[data-ecx]').forEach(b=>b.onclick=()=>{foodEdit=null;render()});
   app.querySelectorAll('[data-esv]').forEach(b=>b.onclick=()=>{const f2=me.foods.find(x=>x.id===b.dataset.esv);if(!f2)return;const pos=v=>{v=num(v);return v==null||v<=0?null:v};
     if(f2.u){let q;if(f2.cnt)q=pos(document.getElementById('fe_c').value);
@@ -1347,4 +1386,4 @@ window.__fcBack=function(){try{if(N()>0){history.back();return true}}catch(e){}r
 })();
 </script>
 </body>
-  </html>
+</html>
