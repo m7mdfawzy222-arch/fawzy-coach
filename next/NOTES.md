@@ -202,3 +202,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2.42 (vc52): rest timer alarm
 - Android APK: when a rest or stretch timer starts, the app schedules an exact alarm (AlarmManager.setAlarmClock, no exact-alarm permission needed, works in Doze and with the screen off). At the end time, if the app is not on screen, a high-priority notification plays the phone's alarm sound on the alarm volume stream with vibration. If the app is open, the page plays its own (now louder, 5 pulses) sound instead. Android 13+ asks for the notifications permission the first time a timer starts. Code: RestAlarmReceiver.java, MainActivity.restSet/restCancel, JS rtNat().
 - Limits: follows the phone's alarm volume and Do Not Disturb. A stretch queue (second side) does not auto-start while the screen is off; it starts when the app is opened. Web/iPhone version: no native alarm, sound only while the page is open. Untested on a real device.
+
+## 2.43 (vc53): rest alarm on the alarm stream
+- The end-of-timer sound is now played directly by the app on the ALARM audio stream (MediaPlayer, USAGE_ALARM, the phone's alarm ringtone, about 7 s, with a wake lock), not by the notification channel. So muting the app's notification sound does not silence it. A new silent high-importance channel (rest_timer_alarm2) carries only the banner and vibration. It also plays when the app is open. Skip/stop/+15 cancel the alarm and stop the sound.
+- Still follows the phone's alarm volume; Do Not Disturb that blocks alarms mutes it. Untested on a real device.
