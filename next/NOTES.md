@@ -198,3 +198,7 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2.41 (vc51)
 - Warm-up card now draws START/END pictures for any move matching a library name (also strips quantities like "x30s"); "Treadmill" maps to Treadmill Flat Brisk Walk.
 - Pictures Mohamed flagged as wrong are hidden until corrected ones arrive (HIDEI in index.html): Overhead Triceps Extension (Cable), Low-to-High Cable Fly, Rear Delt Cable Fly, Flat Barbell Bench Press. The image data stays in the bundles, so re-enabling is deleting the name from HIDEI. Untested on a real device or iPhone.
+
+## 2.42 (vc52): rest timer alarm
+- Android APK: when a rest or stretch timer starts, the app schedules an exact alarm (AlarmManager.setAlarmClock, no exact-alarm permission needed, works in Doze and with the screen off). At the end time, if the app is not on screen, a high-priority notification plays the phone's alarm sound on the alarm volume stream with vibration. If the app is open, the page plays its own (now louder, 5 pulses) sound instead. Android 13+ asks for the notifications permission the first time a timer starts. Code: RestAlarmReceiver.java, MainActivity.restSet/restCancel, JS rtNat().
+- Limits: follows the phone's alarm volume and Do Not Disturb. A stretch queue (second side) does not auto-start while the screen is off; it starts when the app is opened. Web/iPhone version: no native alarm, sound only while the page is open. Untested on a real device.
