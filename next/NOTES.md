@@ -212,3 +212,19 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Published on the live client link /next/ on 2026-12-03: next/index.html is now the A2 build (was 2.42). 2.42 kept as next/archive-2.42-index.html and as a runnable copy at /next-242/1-rollback-242-index.html. Rollback = rename archive-2.42-index.html back to index.html (exact 2.42 bytes md5 c58ee28d43507abded3b8efa88149dfb).
 - APK: next/1-Coach-Fawzy-2.43-A2-v75.apk (vc75, app id app.fawzycoach.coach, same signing identity as all A2 builds). Installs over the old app; never uninstall first.
 - Untested on a real device and iPhone/WebKit; Google sign-in untested in the v75 build.
+
+## 2.44 (vc76): second-round fixes
+
+- Sessions saved twice in one day no longer collide. Each save stamps its own time into the session key: the page writes the sets with `t: Date.now()` and the sync module appends `#<t>` to `skey`. Sessions saved by older builds keep their existing key and are not touched. Side effect: editing a set that already synced arrives as a new entry, so the coach sees the corrected numbers instead of the old ones.
+- P14 (cloud backup could stop halfway): the size test now counts UTF-8 bytes (Firestore's limit is 1 MiB of bytes, and Arabic is 2 bytes per character), and a doc that is too big is skipped by itself instead of aborting the loop, so the clients after it, the programs and `meta` still upload.
+- P15 (safety copy could fill the device): the old backup copies are pruned before the new copy is written, so a full device cannot keep old copies and drop the live data.
+- P16 (`store.get` returned stale data): `get` returns the in-memory value after a failed write, and `mem` is cleared once a write lands.
+- P17 (last unescaped client-controlled values in the coach UI): the client card weight and last-workout line and the food rows are escaped, and the photo file name is validated (`YYYY-MM-DD` date, angle front/back/right/left) before it reaches the native save plugin.
+- P19 (cryptic size error for clients): a client doc that reaches the limit now fails with a named `client-doc-full` error instead of `invalid-argument`, and the client sees an Arabic message telling them to ask the coach for an archive.
+- P20: the refresh button gives up after about 20 seconds instead of spinning forever.
+- P21: the photo fallback writes the legacy photo doc only when it does not exist yet, so it cannot overwrite an older one.
+- Not in this build: P18 (two coach devices can overwrite each other's backup) is written and tested but held until Mohamed gives an explicit OK. P22 (a shared phone can lose the previous client's unsynced logs) is skipped because it needs a two-step claim flow.
+- No Firestore rules changes in this build.
+- APK: next/1-2-Coach-Fawzy-2.44-v76.apk (vc76, 8,002,026 bytes, md5 be5f9dc6395f9c067aa54ed317725500, same signing identity as v75). Installs over v75; never uninstall first. Web twin: next/index.html and next/13-sync-p.js. 2.43 is kept as next/archive-2.43-index.html and next/archive-2.43-sync-p.js for rollback.
+- Upload note: the first upload of this APK landed in the repo as a 2-byte placeholder, so the phone said "problem parsing the package". The file was deleted and re-uploaded; the served copy is now 8,002,026 bytes and byte-identical to the signed build.
+- Untested on a real device and on iPhone/WebKit.
