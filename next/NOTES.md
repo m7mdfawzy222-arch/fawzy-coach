@@ -177,3 +177,8 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 ## 2.37 (versionCode 47): ready-made programs
 - Built-in templates rebuilt (new ids tpl-ppl2, tpl-cbl3, tpl-split5, tpl-ul4, tpl-fb3, tpl-ap4) plus Beginner Machines, Low-Impact and Kids 6-12 (bodyweight, no fixed cardio time). Every day has warm-up, dynamic stretches, static stretches and flat cardio.
 - migTpl(): unassigned, unedited copies of the old templates are replaced. Copies assigned to a client or edited by the coach are never touched.
+
+## 2.38 (published): timers
+- Static stretches: each stretch with "N sec" gets a play button that counts down N seconds (both sides run twice, sets repeat). Reuses the rest-timer bar.
+- Timed holds (reps containing "sec", for example Plank, Wall Sit): a stopwatch button above the set rows. "Stop and save" writes the held seconds into the next empty set box, which is saved with the session like any other value (draft saved too).
+- Built-in template data and the name map moved out of index.html into tpl.js (index.html was near the 262 KB editor limit). tpl.js loads before the main script.
