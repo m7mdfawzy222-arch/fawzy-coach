@@ -188,3 +188,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - Ready-made meal plans: the regular plan no longer has baladi bread or tuna. Breakfast bread became oats (40 g dry), dinner tuna became grilled chicken breast with boiled potato in place of the half loaf. The athlete plan already had no flour or tuna. A scan of every kcal level (1400-5000) of both sets finds no bread, pasta, tuna or flour item.
 - Protein swap: under the ready-made plan chooser there is one protein selector per meal with a swappable protein (chicken or beef): chicken, lean beef, turkey, tilapia, salmon, shrimp. Quantities are refitted to the calorie target. Approximate macros.
 - Meals already assigned to clients are not touched. The plans only apply when the coach presses "use this plan".
+
+## 2.40 (vc50)
+- Client food page redesigned: numbered meal cards, kcal and P/C/F tiles, per-meal quick swaps (protein, carb, fat) kept in me.swaps (non-destructive, same grams of the swapped macro). Macros approximate.
+- Ready-made plans and client meals: no oats by default (brown toast, توست بني), no baladi bread/flour/pasta, tuna replaced by grilled chicken. Oats only as a swap option.
+- Existing clients (coach.mig239, runs once on coach open): warm-up/dynamic/static added only where missing, never touching exercises/sets/reps; bread items to brown toast, pasta/koshary to cooked rice, tuna to chicken. Original program and meals saved in coach.bk239 per client. More page has a button to restore everyone (sets mig239.undone, no rerun).
+- Untested on a real device or iPhone.
