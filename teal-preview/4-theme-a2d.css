@@ -1,0 +1,92 @@
+/* Look A2 "Rail" in the website palette (warm black + orange #6BA5A8). Style layer only. No feature code. */
+:root{--bg:#0A1113;--bg2:#0B1618;--card:#0A1113;--card2:#0F1B1D;--line:#1B2A2E;--line2:#23373B;--tx:#EFF5F6;--mut:#8C999C;--ac:#6BA5A8;--ac2:#6BA5A8;--acd:#050809;--grad:linear-gradient(#6BA5A8,#6BA5A8);--r:4px;--sh:none}
+html,body{background:#0A1113;font-family:'Cairo','InterApp',system-ui,sans-serif;letter-spacing:0}
+body{background:#0A1113!important;padding-right:58px;padding-bottom:84px;max-width:none}
+body::before{display:none!important}
+header{background:#0A1113;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #1B2A2E;padding:14px 16px 10px;box-shadow:none}
+header svg.lg{display:none}
+header h1{font-size:26px;font-weight:900;line-height:1.22;letter-spacing:-.01em}
+header #slg{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;color:#6BA5A8;order:-1}
+header .sp{display:flex;flex-direction:column}
+main{padding:10px 16px}
+/* rail instead of bottom bar */
+nav{position:fixed;top:0;bottom:0;right:0;left:auto;width:58px;max-width:58px;margin:0;border-radius:0!important;border:0;border-left:1px solid #1B2A2E;background:#0A1416;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:16px 0 12px;z-index:30;overflow-y:auto}
+nav button{flex:none;width:58px;min-height:56px;padding:6px 0 4px;font-size:9px;line-height:1.15;color:#637073;position:relative;overflow:visible}
+nav button svg{width:19px;height:19px;padding:0;margin:0 auto 3px;border-radius:0;background:none!important;box-shadow:none!important;stroke-width:1.6;stroke-linecap:square}
+nav button b{margin:0}
+nav button.on{color:#6BA5A8}
+nav button.on::before{display:block!important;content:'';position:absolute;top:8px;bottom:8px;left:0;right:auto;width:2px;height:auto;border-radius:0;background:#6BA5A8}
+/* flat surfaces */
+.card,.hday{background:transparent;border:0;border-bottom:1px solid #1B2A2E;border-radius:0;box-shadow:none;padding:14px 0;margin-bottom:6px}
+.hday{padding:0}
+.card h3{font-size:12px;font-weight:700;color:#8C999C;letter-spacing:0;margin:0 0 10px}
+.card h3::before{width:4px;height:4px;border-radius:0;background:#6BA5A8;box-shadow:none;margin-inline-end:8px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:6px 0 14px;border-top:1px solid #1B2A2E;border-bottom:1px solid #1B2A2E}
+.stat{aspect-ratio:auto;border-radius:0!important;border:0;border-inline-start:1px solid #1B2A2E;background:transparent!important;box-shadow:none;padding:12px 4px;display:block;text-align:center}
+.stat:first-child{border-inline-start:0}
+.stat b{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:44px;font-weight:700;line-height:1;color:#6BA5A8}
+.stat .mut,.stat span{font-size:10.5px;color:#8C999C}
+.btn{background:transparent;color:#6BA5A8;border:1px solid #6BA5A8;border-radius:4px;box-shadow:none;font-weight:700;font-size:14.5px}
+.btn.sec{background:transparent;color:#EFF5F6;border:1px solid #23373B}
+.btn.bad{border-radius:4px}
+.btn.sm{border-radius:4px}
+.btn.full{border-radius:4px}
+.btn.done{background:#6BA5A8!important;color:#050809!important}
+.fab{background:#6BA5A8;color:#050809;border:0;border-radius:0;min-height:48px;box-shadow:none;left:16px;right:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
+.chip{border-radius:4px;background:transparent;border:1px solid #23373B;color:#8C999C}
+.chip.on{background:#6BA5A8;color:#050809;border-color:#6BA5A8;box-shadow:none}
+.pill,.hb,.tag{border-radius:4px}
+.pill.g{background:transparent;border:1px solid #6BA5A8;color:#6BA5A8}
+.pill.w{background:transparent;border:1px solid #E8B04A}
+input,select,textarea{background:#0B1618;border:1px solid #23373B;border-radius:4px;color:#EFF5F6}
+input:focus,select:focus,textarea:focus{border-color:#6BA5A8;box-shadow:none}
+.av{border-radius:50%;background:#0A1113;border:1px solid #23373B;box-shadow:none;color:#EFF5F6;font-family:'Barlow Condensed','Cairo',sans-serif;width:40px;height:40px;font-size:16px}
+.client{gap:12px;padding:2px 0}
+.bar,.bar i{border-radius:0}
+.bar{background:#192729;height:6px}
+.mnum{border-radius:0;background:#6BA5A8;color:#050809;font-family:'Barlow Condensed','Cairo',sans-serif}
+.mcard{padding:14px 0}
+.mtl div{background:transparent;border-radius:0;border-inline-start:1px solid #1B2A2E}
+.mtl b{font-family:'Barlow Condensed','Cairo',sans-serif;font-size:19px}
+.swc{border-radius:4px}
+.hses,.alert,.ximg,.xpair .ximg{border-radius:4px}
+.alert{background:transparent;border:1px solid #E8B04A}
+input[type=checkbox]{border-radius:0!important;border-color:#23373B}
+input[type=checkbox]:checked{background:#6BA5A8;border-color:#6BA5A8;box-shadow:none}
+.toast{border-radius:4px;background:#6BA5A8;color:#050809}
+#rt{border-radius:4px;background:#0B1618;border:1px solid #6BA5A8;bottom:calc(20px + env(safe-area-inset-bottom));right:74px;left:14px;max-width:none}
+.rtb{border-radius:4px}
+.row .btn.sm{min-height:44px}
+svg text{font-family:'Barlow Condensed',Arial}
+html[data-theme=light] body{background:#0A1113}
+svg [stroke="#88B9BB"],svg [stroke="#58969A"],svg[stroke="#88B9BB"]{stroke:#6BA5A8}
+svg [fill="#88B9BB"],svg [fill="#58969A"]{fill:#6BA5A8}
+svg circle[fill="#88B9BB"]{fill:#6BA5A8}
+/* 2.43-A2 workout table: clearly visible set rows */
+.setrow.rt{padding:6px 0;border-top:1px solid #23373B;margin-bottom:0;gap:8px}
+.setrow.rt:last-of-type{border-bottom:1px solid #23373B}
+.setrow span{color:#6BA5A8;font-weight:900;font-size:16px}
+.setrow input{background:#0F191A!important;border:1.5px solid #517C85!important;color:#EFF5F6!important;font-size:19px;font-weight:800;border-radius:4px;min-height:48px}
+.setrow input:focus{border-color:#6BA5A8!important;background:#132121!important}
+.setrow input.pre{border-color:#6BA5A8!important}
+.rtb{border:1.5px solid #6BA5A8;background:#6BA5A822;color:#6BA5A8;border-radius:4px}
+.rtb:active{background:#6BA5A8;color:#050809}
+#rt .rtl,#rt *{color:#EFF5F6}
+#rt{border-color:#6BA5A8}
+.card bdi{unicode-bidi:isolate}
+/* A2 v69: same warm look, backgrounds lifted a little so cards, inputs and the set table stand out */
+:root{--bg:#121B1C;--bg2:#152023;--card:#162224;--card2:#1C282B;--line:#25373B;--line2:#38494D}
+body{background:#121B1C!important}
+header{background:#121B1C!important;border-bottom-color:#25373B!important}
+nav{background:#0E1719!important;border-left-color:#25373B!important}
+.card,.hday{background:#162224!important;border:1px solid #27393D!important;border-radius:4px!important;padding:14px 12px!important;margin-bottom:10px!important}
+.stat{border-inline-start-color:#27393D!important}
+.btn.sec{border-color:#445A5F!important;background:#1C282B!important}
+input,select,textarea{background:#1C2B2E!important;border:1.5px solid #516B70!important;color:#EFF5F6!important}
+input:focus,select:focus,textarea:focus{border-color:#6BA5A8!important}
+.setrow.rt{border-top:1px solid #314245;background:#142529;padding:6px 6px}
+.setrow.rt:nth-of-type(even){background:#1B2A2E}
+.setrow input{background:#213235!important;border:1.5px solid #67858B!important;color:#EFF5F6!important;font-size:19px;font-weight:800}
+.setrow input:focus{background:#24383B!important;border-color:#6BA5A8!important}
+.setrow input.pre{border-color:#6BA5A8!important}
+#rt{background:#1C282B!important;border-color:#6BA5A8!important}
