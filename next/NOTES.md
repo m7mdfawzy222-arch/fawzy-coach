@@ -228,3 +228,14 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - APK: next/1-2-Coach-Fawzy-2.44-v76.apk (vc76, 8,002,026 bytes, md5 be5f9dc6395f9c067aa54ed317725500, same signing identity as v75). Installs over v75; never uninstall first. Web twin: next/index.html and next/13-sync-p.js. 2.43 is kept as next/archive-2.43-index.html and next/archive-2.43-sync-p.js for rollback.
 - Upload note: the first upload of this APK landed in the repo as a 2-byte placeholder, so the phone said "problem parsing the package". The file was deleted and re-uploaded; the served copy is now 8,002,026 bytes and byte-identical to the signed build.
 - Untested on a real device and on iPhone/WebKit.
+
+
+## 2.45 / 2.46 (v77, v78) - client username/password login (LAB backend only)
+- Client logs in with username + password (min 10 chars). Coach stays on Google. Invite-link path unchanged.
+- Backend for client login = LAB project fawzy-coach-lab ONLY. Live project and its rules were not touched. Nothing sent to clients.
+- v77 superseded by v78 after security review: APPVER bumped to 2.46, password min 10 on both lab page and app, photos hidden for lab clients (they called the production photo function), lab page no longer auto-creates the coach account (create it once by hand in Firebase Auth), lockout text now honest (60s speed bump on the device, not an account lockout).
+- Lab rules: members/{uid} binding required (invite based create), clients get/update gated by isMember. A client who changes displayName reads nothing.
+- Known: lab coach account coach@lab.fawzycoach.app must be created deliberately first, otherwise anyone could sign up that email in the lab project. Turn off self sign-up in lab Auth once clients are created from the lab page.
+- LESSON: renaming a binary (APK) in GitHub's web editor empties it to 2 bytes (v76 failure). Keep the prefixed upload name (3-7-Coach-Fawzy-2.46-v78.apk). Always verify served bytes with sha256.
+- Rollback: next/archive-2.45-index.html (v77 page), archive-2.44-index.html / archive-2.44-sync-p.js (v76). Old APKs kept.
+- Untested: APKs on a real phone, iPhone/WebKit.
