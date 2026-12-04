@@ -254,3 +254,11 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - tryClaim now calls SYNC.lab.signOut() before the production client record is set.
 - Untested on a phone. The create/reset/revoke path was NOT run end to end because the lab coach account did not exist yet (UI and the lab sign-in error path were smoke tested in a browser).
 - Rollback: archive-2.47-index.html / archive-2.47-sync-p.js (v79).
+
+## 2.49 (v81) - reviewer fixes for the coach-side login (LAB only). v80 is superseded: do not use it.
+- create now sends the real program (progFor(c)), built in the page and passed to SYNC.labCoach as data. v80 sent c.prog, which is never set, so the client got no program.
+- reset order: refresh the lab client doc, create the NEW login first, then delete every other member doc (all except the new uid). A failure never leaves the client with no binding.
+- reset refreshes the lab client doc with the same body as create before making the login.
+- revoke wording: it disconnects devices but does not delete the Auth account.
+- Still untested end to end (lab coach account not created yet) and on a phone.
+- Rollback: archive-2.48-index.html / archive-2.48-sync-p.js (v80), archive-2.47-* (v79).
