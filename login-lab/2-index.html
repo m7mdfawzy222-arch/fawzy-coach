@@ -130,10 +130,8 @@ $('bCoachPass').onclick=async()=>{
   if(!pw){log('اكتب كلمة سر مدرب التجربة الأول','e');return}
   try{await signInWithEmailAndPassword(authC,'coach@lab.fawzycoach.app',pw);log('lab coach signed in','g')}
   catch(e){
-    if(/invalid-credential|user-not-found|wrong-password/.test(e.code||'')){
-      try{const r=await createUserWithEmailAndPassword(authC,'coach@lab.fawzycoach.app',pw);log('lab coach created: '+r.user.email,'g')}
-      catch(e2){log('create lab coach: '+e2.message,'e')}
-    }else log('lab coach sign-in: '+e.message,'e');
+    if(/invalid-credential|user-not-found|wrong-password/.test(e.code||''))log('حساب مدرب التجربة مش موجود أو كلمة السر غلط. الحساب بيتعمل مرة واحدة من محمد، مش من الصفحة.','e');
+    else log('lab coach sign-in: '+e.message,'e');
   }};
 $('bCoachOut').onclick=async()=>{await signOut(authC);log('coach out','i')};
 onAuthStateChanged(authC,u=>{$('coachState').textContent=u?('مسجل: '+u.email):'مش مسجل'});
@@ -156,7 +154,7 @@ $('bMkClient').onclick=async()=>{try{await mkClient()}catch(e){note('mkMsg','م�
 async function makeLogin(uname,pass){
   if(!curClient)throw new Error('اعمل عميل TEST الأول');
   if(!validUser(uname))throw new Error('اسم المستخدم لازم إنجليزي حروف وأرقام (3-30)');
-  if(!pass||pass.length<8)throw new Error('كلمة السر 8 حروف على الأقل');
+  if(!pass||pass.length<10)throw new Error('كلمة السر 10 حروف على الأقل');
   // 1) create the auth user on the secondary app instance (coach session untouched)
   const appSec=initializeApp(CFG,'sec'+Date.now());
   const authSec=getAuth(appSec);
