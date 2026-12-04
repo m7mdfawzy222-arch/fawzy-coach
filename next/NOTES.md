@@ -239,3 +239,9 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - LESSON: renaming a binary (APK) in GitHub's web editor empties it to 2 bytes (v76 failure). Keep the prefixed upload name (3-7-Coach-Fawzy-2.46-v78.apk). Always verify served bytes with sha256.
 - Rollback: next/archive-2.45-index.html (v77 page), archive-2.44-index.html / archive-2.44-sync-p.js (v76). Old APKs kept.
 - Untested: APKs on a real phone, iPhone/WebKit.
+
+## 2.47 (v79)
+- Photos for lab clients: guarded in three places (savePhoto early return, photoPush call needs !me.lab, SYNC.photoPush throws lab-no-photos while a lab session is signed in). Reviewer passed this path.
+- TODO next build: call SYNC.lab.signOut() in tryClaim before the production client record is set. Without it, a device used as a lab client that later claims a real invite keeps the lab session and photoPush would throw.
+- Lab write rules need the production hardening (append-only logs, entry caps, img/photoMeta/rests validation) before any real use.
+- Files: next/3-8-Coach-Fawzy-2.47-v79.apk (keep the prefixed upload name, never rename an APK in the web editor). Rollback: archive-2.46-index.html / archive-2.46-sync-p.js.
