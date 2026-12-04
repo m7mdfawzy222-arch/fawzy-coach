@@ -245,3 +245,12 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - TODO next build: call SYNC.lab.signOut() in tryClaim before the production client record is set. Without it, a device used as a lab client that later claims a real invite keeps the lab session and photoPush would throw.
 - Lab write rules need the production hardening (append-only logs, entry caps, img/photoMeta/rests validation) before any real use.
 - Files: next/3-8-Coach-Fawzy-2.47-v79.apk (keep the prefixed upload name, never rename an APK in the web editor). Rollback: archive-2.46-index.html / archive-2.46-sync-p.js.
+
+## 2.48 (v80) - coach creates client username/password inside the app (LAB project only)
+- Client page (coach only) has a card "دخول العميل بيوزرنيم وباسورد". It opens a sheet: create, reset (unbind devices + new login), revoke devices.
+- Uses the LAB project only. The coach types the lab coach password (coach@lab.fawzycoach.app) each time. It is used for one sign-in on a throw-away auth instance, then cleared. The client password is typed or generated (12 chars, crypto random) and shown once. Nothing is stored or logged.
+- Copies name, targets, program and meals to lab clients/lab-<id> (no logs, no photos). Use TEST clients only: lab self sign-up is open and the lab write rules are not production-hardened.
+- Binding uses the invite-claim batch (same as the lab page). Old auth users cannot be deleted from a client SDK, so reset unbinds them (no reads) and picks a new username if needed.
+- tryClaim now calls SYNC.lab.signOut() before the production client record is set.
+- Untested on a phone. The create/reset/revoke path was NOT run end to end because the lab coach account did not exist yet (UI and the lab sign-in error path were smoke tested in a browser).
+- Rollback: archive-2.47-index.html / archive-2.47-sync-p.js (v79).
