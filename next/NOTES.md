@@ -262,3 +262,10 @@ Not tested on a device: 2.3 onward (no emulator available). Web copy is tested i
 - revoke wording: it disconnects devices but does not delete the Auth account.
 - Still untested end to end (lab coach account not created yet) and on a phone.
 - Rollback: archive-2.48-index.html / archive-2.48-sync-p.js (v80), archive-2.47-* (v79).
+
+## 2.50 (v82) - update client button + client refresh (LAB only)
+- Why: program, meals and targets were copied to the lab client doc only at create/reset. Edits on the coach side never reached the client. That was a missing feature, not a client-path bug.
+- Coach sheet: new button "حدّث بيانات العميل". Needs the lab coach password (typed, used once, not stored). SYNC.labCoach.update writes name, targets, program and meals only. It never touches logs, photos or logins. It fails with a clear message if the lab client does not exist.
+- Client: open and resume already ran clientSync (it reads the lab doc and applies prog/meals/targets). v82 now also re-renders and shows a toast when that data changed, unless the client is typing in a field.
+- Rollback: archive-2.49-index.html / archive-2.49-sync-p.js (v81).
+- Untested end to end on a phone. Needs a real lab coach login to try the update button.
