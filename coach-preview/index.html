@@ -369,7 +369,13 @@ async function coachBackupSync(manual){
   try{const u=await SYNC.user();if(!SYNC.isCoach(u))return {status:'signedout'};
     // safety copy of the device data before merging anything
     const ts=Date.now();try{Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_')&&!k.startsWith('fc_coach_backup_reset_')).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('fc_coach_backup_reset_')).sort().slice(0,-2).forEach(k=>localStorage.removeItem(k));localStorage.setItem('fc_coach_backup_'+ts,JSON.stringify(coach))}catch(e){}
-    const remote=await SYNC.coachBackupPull();const st=SYNC.mergeCoach(coach,remote);
+    const remote=await SYNC.coachBackupPull();
+    if(COACHWEB){ /* cloud is the source of truth for the hide list: keep only ids hidden on THIS device since the last pull, so un-hiding in the cloud takes effect; hidden clients are dropped from the local cache only (safety copy above), never from the cloud */
+      const lastR=store.get('rgone',null);const adds=lastR?(coach.gone||[]).filter(i=>!lastR.includes(i)):[];
+      coach.gone=[...new Set([...(remote.gone||[]),...adds])];
+      const gs=new Set(coach.gone);coach.clients=(coach.clients||[]).filter(c=>!gs.has(c.id));
+      store.set('rgone',remote.gone||[])}
+    const st=SYNC.mergeCoach(coach,remote);
     const r=await SYNC.coachBackupPush(coach,bkSigs);store.set('fc_bk_sigs',r.sigs);store.set('fc_coach',coach);
     st.uploaded=r.n.up;st.tooBig=r.n.tooBig;if(r.n.tooBig&&r.n.tooBig.length){try{toast('مش داخل النسخة السحابية (كبير أوي): '+r.n.tooBig.join(', '))}catch(e){}}st.status='ok';st.at=Date.now();store.set('fc_bk_last',{at:st.at,addedClients:st.addedClients,uploaded:st.uploaded});
     if(st.addedClients||st.addedPrograms)render();return st}
